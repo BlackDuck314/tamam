@@ -1,0 +1,22 @@
+{
+  "name": "@tamam/scenario-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "T-ARCH-03 seed (S1-10): runtime scenario suite on the FakeRuntime through the api Tam hub + policy on Postgres",
+  "scripts": {
+    "lint": "eslint test vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@tamam/api": "workspace:*",
+    "@tamam/core-policy": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@tamam/policy-rules": "workspace:*",
+    "@tamam/tam-runtime": "workspace:*",
+    "@tamam/tam-runtime-port": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
+}
