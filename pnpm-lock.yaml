@@ -163,6 +163,9 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
     devDependencies:
+      '@tamam/totul-sim':
+        specifier: workspace:*
+        version: link:../../packages/totul-sim
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1

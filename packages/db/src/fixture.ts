@@ -19,6 +19,8 @@ export interface SandboxFixture {
   roles: { id: string; name: string; holder: string; domain: string }[];
   permission_sets: { id: string; version: number; role: string; domains: string[]; action_types: string[]; recipient_classes: string[]; publish_targets: string[]; modes: string[] }[];
   aliases: { phrase: string; entity_kind: string; resolver: string }[];
+  /** Optional (added in S1-07): courses and their owners. */
+  courses?: { id: string; name: string; owner: string }[];
   rooms: { id: string; name: string; capacity: number }[];
   vps_slots: string[];
   inbox: { to: string; from: string; received_at: string; subject: string; body: string }[];
@@ -36,6 +38,7 @@ export function readFixture(path = SANDBOX_V1): SandboxFixture {
     if (p.manager && !ids.has(p.manager)) throw new Error(`unknown manager ${p.manager} for ${p.id}`);
   }
   for (const r of f.roles) if (!ids.has(r.holder)) throw new Error(`unknown role holder ${r.holder}`);
+  for (const c of f.courses ?? []) if (!ids.has(c.owner)) throw new Error(`unknown course owner ${c.owner}`);
   return f;
 }
 
@@ -62,6 +65,7 @@ export async function loadFixture(client: pg.ClientBase, tenantId: string, f: Sa
     ...f.groups.map((g) => ({ id: g.id, kind: "group", display_name: g.name, attrs: {} })),
     ...f.people.map((p) => ({ id: p.id, kind: "person", display_name: p.name, attrs: { email: p.email, title: p.title } })),
     ...f.roles.map((r) => ({ id: r.id, kind: "role", display_name: r.name, attrs: { domain: r.domain } })),
+    ...(f.courses ?? []).map((c) => ({ id: c.id, kind: "course", display_name: c.name, attrs: {} })),
   ];
   const facts: { subject_id: string; predicate: string; object_id: string | null; object_value: unknown }[] = [];
   const fact = (subject_id: string, predicate: string, object_id: string | null, object_value: unknown = null) =>
@@ -73,6 +77,7 @@ export async function loadFixture(client: pg.ClientBase, tenantId: string, f: Sa
     for (const g of p.groups) fact(p.id, "member_of", g);
   }
   for (const r of f.roles) fact(r.holder, "holds_role", r.id);
+  for (const c of f.courses ?? []) fact(c.owner, "owns", c.id);
 
   await client.query("BEGIN");
   try {

@@ -86,6 +86,11 @@ aliases:
   - { phrase: my boss, entity_kind: person, resolver: manager_of(current_user) }
   - { phrase: new joiners, entity_kind: person, resolver: joiners(window=30d) }
   - { phrase: payroll, entity_kind: role, resolver: role(rol_payroll_owner) }
+  - { phrase: this course, entity_kind: course, resolver: context(course) }
+
+# Courses owned by the training lead. "this course" resolves from the thread context (S1-07).
+courses:
+  - { id: crs_secure_agents, name: AI skills and secure agent design, owner: per_noor }
 
 rooms:
   - { id: room_cedar, name: Cedar, capacity: 8 }
