@@ -142,7 +142,21 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
-  services/core-brakes: {}
+  services/core-brakes:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
 
   services/core-policy:
     dependencies:
@@ -200,6 +214,9 @@ importers:
       '@tamam/core-approval':
         specifier: workspace:*
         version: link:../../services/core-approval
+      '@tamam/core-brakes':
+        specifier: workspace:*
+        version: link:../../services/core-brakes
       '@tamam/core-policy':
         specifier: workspace:*
         version: link:../../services/core-policy
