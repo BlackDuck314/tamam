@@ -324,6 +324,19 @@ importers:
       '@tamam/model-gateway':
         specifier: workspace:*
         version: link:../model-gateway
+    devDependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
 
   tests/arch: {}
 

@@ -6,7 +6,7 @@ import { freshDatabase } from "@tamam/db/testing";
 import {
   createGateway, createGatewayServer, gatewayClient, GatewayError, parseRoutingConfig, type Gateway, type JsonSchema,
 } from "../src/index.js";
-import { fakeProvider, RAW_CONFIG, vaultFor, type FakeProvider } from "./fake-provider.js";
+import { fakeProvider, RAW_CONFIG, vaultFor, type FakeProvider } from "../src/testing.js";
 
 const T = "ten_gw";
 let db: Awaited<ReturnType<typeof freshDatabase>>;

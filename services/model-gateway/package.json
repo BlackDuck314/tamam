@@ -6,7 +6,9 @@
   "description": "Model gateway v1: provider-neutral routing, metering, caps, halt (S1-06). The ONLY package allowed to talk to model providers.",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client.ts"
+    "./client": "./src/client.ts",
+    "./schema": "./src/schema.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "lint": "eslint src test",

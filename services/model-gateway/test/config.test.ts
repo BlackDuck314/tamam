@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildBody, ConfigError, parseAndValidate, parseRoutingConfig, validate, type JsonSchema } from "../src/index.js";
-import { RAW_CONFIG } from "./fake-provider.js";
+import { RAW_CONFIG } from "../src/testing.js";
 
 const clone = () => structuredClone(RAW_CONFIG) as unknown as { providers: Record<string, Record<string, unknown>>; roles: Record<string, unknown> };
 

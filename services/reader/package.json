@@ -15,5 +15,10 @@
   "dependencies": {
     "@tamam/model-gateway": "workspace:*"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
 }

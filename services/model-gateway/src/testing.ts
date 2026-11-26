@@ -1,7 +1,7 @@
-/** A local fake OpenAI-compatible provider (127.0.0.1, random port). No real model is ever called in tests. */
+/** Test-only (export "./testing"). A local fake OpenAI-compatible provider (127.0.0.1, random port). No real model is ever called in tests. */
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import type { RoutingConfig, SecretResolver } from "../src/index.js";
+import type { RoutingConfig, SecretResolver } from "./index.js";
 
 export interface Seen { path: string; auth: string | undefined; body: Record<string, unknown> }
 export type Reply = string | { status: number } | ((seen: Seen) => Promise<string> | string);
