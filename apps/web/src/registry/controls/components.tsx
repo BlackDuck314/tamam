@@ -1,0 +1,70 @@
+/**
+ * FIXED controls registry (FR-WS-6, INV-9). These are the only components that may carry action
+ * controls. They are bound to server-side records (approval `apv_…`, brakes state, policy decision),
+ * are instantiated by shell code only, and are NOT reachable from model output: the generative
+ * renderer looks names up in GENERATIVE_REGISTRY and nothing in ../generative imports this folder.
+ *
+ * Visual grammar (ux-spec §5.2): 2 px solid --fx-border frame, radius 6, lock glyph, monospaced hash.
+ */
+import type { BrakesState } from "../../api/threadApi.js";
+
+export interface ApprovalRecord {
+  id: `apv_${string}`;
+  verb: "Send" | "Send invite" | "Publish" | "Activate" | "Approve approach";
+  effect: string;
+  recipients: string[];
+  contentExcerpt: string;
+  contentSha256: string;
+  policy: { ruleId: string; preconditions: string[] };
+  approvers: { name: string; status: "pending" | "approved" }[];
+  expiresAt?: string;
+}
+
+export function FxApprovalFrame({ record, brakes, onApprove }: { record: ApprovalRecord; brakes: BrakesState; onApprove: (id: string) => void }) {
+  const held = brakes.held;
+  const hashShort = record.contentSha256.slice(0, 8);
+  return (
+    <section className="fx-frame" data-registry="controls" aria-label={`Approval: ${record.effect}`}>
+      <header className="fx-head">
+        <span className="fx-lock" aria-hidden="true">🔒</span>
+        <h3>Approval needed</h3>
+        <span className="mono muted small" dir="ltr">{record.id}</span>
+      </header>
+      <dl className="fx-grid">
+        <dt>Effect</dt><dd>{record.effect}</dd>
+        <dt>Recipients</dt>
+        <dd>{record.recipients.map((r) => <span key={r} className="chip">{r}</span>)}</dd>
+        <dt>Content</dt><dd className="quoted">{record.contentExcerpt}</dd>
+        <dt>Content hash</dt><dd className="mono" dir="ltr">sha256:{hashShort}…</dd>
+        <dt>Policy</dt><dd>{record.policy.ruleId} · {record.policy.preconditions.map((p) => `✓ ${p}`).join(" · ")}</dd>
+        <dt>Approver</dt><dd>{record.approvers.map((a) => `${a.name} (${a.status})`).join(", ")}</dd>
+      </dl>
+      {held ? <p className="fx-held" role="status">Actions are held by {brakes.by}. Approval is disabled until the kill switch is released.</p> : null}
+      <div className="fx-actions">
+        <button type="button" className="btn btn-fx" disabled={held} aria-label={`${record.verb}: ${record.effect}`} onClick={() => onApprove(record.id)}>
+          {record.verb}
+        </button>
+      </div>
+    </section>
+  );
+}
+
+export function FxKillSwitchBanner({ brakes }: { brakes: BrakesState }) {
+  if (!brakes.held) return null;
+  return (
+    <div className="fx-killbanner" role="alert" data-registry="controls">
+      <span aria-hidden="true">⏸</span> Actions held by {brakes.by} at {brakes.at}. Nothing external will happen until IT releases the kill switch.
+    </div>
+  );
+}
+
+export function FxPolicyNotice({ domain, owner, auditId }: { domain: string; owner: string; auditId: string }) {
+  return (
+    <section className="fx-policy" role="note" data-registry="controls">
+      <p><strong>Outside your permissions.</strong> This is outside your automation permissions (domain {domain}). Owner: {owner}.</p>
+      <p className="mono muted small" dir="ltr">{auditId}</p>
+    </section>
+  );
+}
+
+export const CONTROLS_REGISTRY = Object.freeze({ FxApprovalFrame, FxKillSwitchBanner, FxPolicyNotice });
