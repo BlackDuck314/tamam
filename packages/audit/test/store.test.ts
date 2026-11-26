@@ -6,7 +6,7 @@ import { append, fromJson, readEvents, toCsv, toJson, verifyChain, verifyEvents,
 
 let db: Awaited<ReturnType<typeof freshDatabase>>;
 let c: pg.Client;
-const base = { component: "core-actor", actorIdentity: "svc:core-actor", env: "test" } as const;
+const base = { component: "core-actor", actorIdentity: "svc:core-actor", env: "test", correlation: { thr: "thr_test" } } as const;
 const ev = (tenantId: string, eventType: string, extra: Partial<AppendInput> = {}): AppendInput => ({ ...base, tenantId, eventType, ...extra });
 
 /** Run fn in a transaction as tamam_app (the service role: EXECUTE on audit functions only). */
@@ -30,6 +30,21 @@ beforeAll(async () => {
   await c.query("GRANT SELECT, INSERT ON public.ops TO tamam_app");
 });
 afterAll(async () => db?.drop());
+
+describe("FR-OB-1: every event carries a correlation ID", () => {
+  it("append refuses an event without one (missing, empty, or no prefixed id)", async () => {
+    for (const correlation of [undefined, {}, { thr: "" }, { note: "no id here" }, { n: 5 }]) {
+      await expect(asApp(c, () => append(c, { ...ev("ten_corr", "x.y"), correlation: correlation as never })))
+        .rejects.toThrow(/no correlation ID \(FR-OB-1\)/);
+    }
+  });
+  it("the database refuses one too (CHECK backstop for any other writer)", async () => {
+    await expect(asApp(c, () => c.query(`SELECT audit.insert_event('ten_corr', 1, now(), '{}'::jsonb, 'x', 'x.y', 'svc:x', '{}'::jsonb, NULL, false, 'test',
+      '\\x0000000000000000000000000000000000000000000000000000000000000000'::bytea, sha256('x'))`))).rejects.toThrow(/events_correlation_has_id/);
+    await expect(asApp(c, () => c.query(`SELECT audit.insert_event('ten_corr', 1, now(), '{"run":"run_1"}'::jsonb, 'x', 'x.y', 'svc:x', '{}'::jsonb, NULL, false, 'test',
+      '\\x0000000000000000000000000000000000000000000000000000000000000000'::bytea, sha256('x'))`))).resolves.toBeDefined();
+  });
+});
 
 describe("audit.append is in-transaction", () => {
   it("commits together with the state change", async () => {

@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { sha256, type Json } from "@tamam/canonical";
 import type pg from "pg";
 import { computeHash, verifyEvents, type AuditEnv, type AuditEvent, type VerifyResult } from "./chain.js";
@@ -19,11 +20,28 @@ export interface AppendInput {
 }
 
 /**
+ * FR-OB-1: every event carries at least one correlation ID: a prefixed id such as `thr_..`, `run_..`, `apv_..`, `op_..`,
+ * `llm_..`, or (for control-plane events with no domain object) a minted `req_..` / `brk_..` / `rec_..`.
+ * Mirrored by the `events_correlation_has_id` CHECK (migration 0091).
+ */
+export const CORRELATION_ID = /^[a-z][a-z0-9]*_[A-Za-z0-9]/;
+export function hasCorrelationId(c: { [k: string]: Json } | undefined): boolean {
+  return !!c && Object.values(c).some((v) => typeof v === "string" && CORRELATION_ID.test(v));
+}
+/** Mint a correlation id for an event that has no domain object to correlate on. */
+export function newCorrelationId(prefix: "req" | "brk" | "rec" | "prb" | "hlt"): string {
+  return `${prefix}_${randomBytes(8).toString("hex")}`;
+}
+
+/**
  * audit.append — call INSIDE the transaction that makes the state change, so both commit or
  * neither does. Refuses to run outside a transaction block (SAVEPOINT requires one).
  * The tenant's chain head is locked until the caller's transaction ends.
  */
 export async function append(client: Queryable, input: AppendInput): Promise<AuditEvent> {
+  if (!hasCorrelationId(input.correlation)) {
+    throw new Error(`audit.append: ${input.eventType} has no correlation ID (FR-OB-1)`);
+  }
   try {
     await client.query("SAVEPOINT tamam_audit_append");
   } catch (e) {

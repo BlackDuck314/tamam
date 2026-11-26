@@ -16,7 +16,7 @@ async function appendAs(tenantId: string, n: number) {
   await c.query("BEGIN");
   await c.query("SET LOCAL ROLE tamam_app");
   for (let i = 0; i < n; i++) {
-    await append(c, { tenantId, component: "core-actor", eventType: "actor.op.done", actorIdentity: "svc:core-actor", env: "test", payload: { i }, body: `body ${tenantId} ${i}` });
+    await append(c, { tenantId, component: "core-actor", eventType: "actor.op.done", actorIdentity: "svc:core-actor", env: "test", correlation: { op: `op_${tenantId}_${i}` }, payload: { i }, body: `body ${tenantId} ${i}` });
   }
   await c.query("COMMIT");
 }

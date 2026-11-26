@@ -9,7 +9,7 @@
  * here; one repair retry; still invalid → `{ok:false, reason:"schema_invalid"}` and the caller marks "needs human".
  */
 import { randomBytes } from "node:crypto";
-import { append, type AuditEnv } from "@tamam/audit";
+import { append, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import { withTenant } from "@tamam/db";
 import type pg from "pg";
 import { GatewayError, WORKER_ROLES, type ChatMessage, type CompletionRequest, type ModelCaller } from "./client.js";
@@ -187,7 +187,7 @@ export function createGateway(opts: GatewayOptions): Gateway {
         if (tenantId !== "*") {
           await append(client, {
             tenantId, component: COMPONENT, eventType: engaged ? "model.halted" : "model.resumed", actorIdentity: by, env: opts.env,
-            sim: opts.sim ?? false, payload: { provider, reason: reason ?? null }, ts: now(),
+            sim: opts.sim ?? false, correlation: { hlt: newCorrelationId("hlt") }, payload: { provider, reason: reason ?? null }, ts: now(),
           });
         }
       }, "tamam_app"));

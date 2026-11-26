@@ -38,11 +38,11 @@ export async function syncDirectory(brain: Brain, tenantId: string, dir: TotulDi
 
     async function ensureEntity(id: string, kind: string, name: string, attrs: Record<string, unknown> = {}): Promise<void> {
       await q(`INSERT INTO brain.entities (id, tenant_id, kind, display_name, attrs) VALUES ($1,$2,$3,$4,$5)
-               ON CONFLICT (id) DO UPDATE SET display_name = EXCLUDED.display_name, attrs = brain.entities.attrs || EXCLUDED.attrs`,
+               ON CONFLICT (tenant_id, id) DO UPDATE SET display_name = EXCLUDED.display_name, attrs = brain.entities.attrs || EXCLUDED.attrs`,
       [id, tenantId, kind, name, JSON.stringify(attrs)]);
     }
     async function ensureExists(id: string, kind: string): Promise<void> {
-      await q(`INSERT INTO brain.entities (id, tenant_id, kind, display_name) VALUES ($1,$2,$3,$1) ON CONFLICT (id) DO NOTHING`, [id, tenantId, kind]);
+      await q(`INSERT INTO brain.entities (id, tenant_id, kind, display_name) VALUES ($1,$2,$3,$1) ON CONFLICT (tenant_id, id) DO NOTHING`, [id, tenantId, kind]);
     }
     async function insertFact(subject: string, predicate: string, objectId: string | null, value: unknown, supersedes: string | null): Promise<void> {
       await q(`INSERT INTO brain.facts (id, tenant_id, subject_id, predicate, object_id, object_value, source, observed_at, confidence, status, confirmed_by, confirmed_at, supersedes)

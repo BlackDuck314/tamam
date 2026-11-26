@@ -14,7 +14,7 @@ it("each Sim call becomes a chained audit event with sim=true", async () => {
   const sim = makeSim({
     recorder: (call) => append(c, {
       tenantId: call.session, component: "totul-sim", eventType: `totul.${call.capability}.${call.method}`,
-      actorIdentity: `sim:${call.identity}`, env: "sandbox", sim: call.sim, ts: call.at,
+      actorIdentity: `sim:${call.identity}`, env: "sandbox", sim: call.sim, ts: call.at, correlation: { req: `req_sim${call.method}` },
       payload: { ok: call.ok, error: call.error ?? null },
     }).then(() => undefined),
   });

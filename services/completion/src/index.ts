@@ -9,7 +9,7 @@
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { append, type AuditEnv } from "@tamam/audit";
+import { append, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import { canonicalize } from "@tamam/canonical";
 import { withTenant } from "@tamam/db";
 import type pg from "pg";
@@ -87,7 +87,7 @@ export async function redeem(ctx: CompletionCtx, token: unknown): Promise<Redeem
   const c = ctx.client;
   const reject = async (tenant: string, reason: Rejection, jti: string | null): Promise<RedeemResult> => {
     await withTenant(c, tenant, () => append(c, { tenantId: tenant, component: COMPONENT, eventType: "completion.rejected", actorIdentity: IDENTITY, env: ctx.env,
-      sim: ctx.sim ?? false, ts: now, payload: { reason, jti } }), "tamam_app");
+      sim: ctx.sim ?? false, ts: now, correlation: { req: newCorrelationId("req") }, payload: { reason, jti } }), "tamam_app");
     return { ok: false, reason };
   };
   if (!v.ok) return reject("_public", v.reason, null);

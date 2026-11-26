@@ -7,7 +7,7 @@
  * `ops.alerts` + `alert.raised`, in one transaction, raised once per external item; then the alert hook is called.
  * Read-only toward Totul, so Sim and real behave the same (real tenant: PENDING-REAL).
  */
-import { append, type AuditEnv } from "@tamam/audit";
+import { append, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import { withTenant } from "@tamam/db";
 import type { TotulMailRead } from "@tamam/totul-port/read";
 import type pg from "pg";
@@ -33,6 +33,7 @@ export async function reconcileMail(deps: ReconcilerDeps, input: ReconcileInput)
   const t = input.tenantId;
   const items = (await Promise.all(input.senders.map((s) => deps.mail.listSentBy(s, input.since)))).flat();
   const base = { tenantId: t, component: COMPONENT, actorIdentity: RECONCILER_IDENTITY, env: deps.env, sim: deps.sim };
+  const rec = newCorrelationId("rec");
   return withTenant(c, t, async () => {
     const { rows } = await c.query<{ external_ref: string }>(
       "SELECT external_ref FROM ops.actor_ops WHERE tenant_id = $1 AND op = 'mail.send' AND state = 'done' AND external_ref = ANY($2)",
@@ -48,12 +49,12 @@ export async function reconcileMail(deps: ReconcilerDeps, input: ReconcileInput)
         [`rcf_${item.id}`, t, item.id, JSON.stringify(detail)]);
       if (ins.rowCount !== 1) continue; // already raised in an earlier run
       const payload = { kind: detail.kind, external_ref: item.id, from: item.from, to: item.to, subject: item.subject, sent_at: detail.sentAt };
-      await append(c, { ...base, eventType: "reconciler.unexplained_action", correlation: { ext: item.id }, payload });
+      await append(c, { ...base, eventType: "reconciler.unexplained_action", correlation: { ext: item.id, rec }, payload });
       await c.query("INSERT INTO ops.alerts (tenant_id, kind, severity, detail) VALUES ($1, 'reconciler.unexplained_action', 'critical', $2)", [t, JSON.stringify(payload)]);
-      await append(c, { ...base, eventType: "alert.raised", correlation: { ext: item.id }, payload: { kind: "reconciler.unexplained_action", external_ref: item.id } });
+      await append(c, { ...base, eventType: "alert.raised", correlation: { ext: item.id, rec }, payload: { kind: "reconciler.unexplained_action", external_ref: item.id } });
       raised.push(detail);
     }
-    await append(c, { ...base, eventType: "reconciler.run",
+    await append(c, { ...base, eventType: "reconciler.run", correlation: { rec },
       payload: { checked: items.length, explained: items.length - unexplained.length, unexplained: unexplained.length, since: input.since.toISOString() } });
     return { checked: items.length, explained: items.length - unexplained.length, unexplained: unexplained.length, raised };
   }, "tamam_app").then(async (r) => {

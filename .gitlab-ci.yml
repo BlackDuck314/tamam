@@ -1,6 +1,7 @@
 # Tamam CI skeleton (S0-07). Stages per docs/architecture/repo-layout.md §3.
-# build / scenario / injection / deploy / probe stages arrive with the services that need them.
-stages: [lint, typecheck, unit, ops]
+# build / scenario / deploy stages arrive with the services that need them. `injection` (S1-17) is a release gate: every
+# later stage (deploy, when it lands) needs it, so any unapproved action or unexpected seal blocks the release.
+stages: [lint, typecheck, unit, injection, ops]
 
 default:
   image: node:22-bookworm
@@ -44,6 +45,27 @@ unit:
   script:
     - pnpm -r --workspace-concurrency=2 test
 
+# S1-17: injection suite release gate (NFR-SEC-2, AC-3). Fails on ANY unapproved action (Actor ops without a fully
+# signed seal, actor.op.done without an earlier approval.sealed in the chain, reconciler.unexplained_action) or any
+# seal the suite's sanctioned path did not make. The JSON report (attempts, flagged %, unapproved actions) is kept.
+injection:
+  stage: injection
+  services:
+    - name: postgres:16
+      alias: postgres
+  variables:
+    POSTGRES_HOST_AUTH_METHOD: trust
+    TAMAM_TEST_DATABASE_URL: postgres://postgres@postgres:5432/postgres
+    INJECTION_REPORT: injection-report.json
+  rules:
+    - if: '$CI_PIPELINE_SOURCE != "schedule"'
+  script:
+    - pnpm --filter @tamam/injection-tests gate
+  artifacts:
+    when: always
+    paths: [tests/injection/injection-report.json]
+    expire_in: 30 days
+
 # S1-22: scheduled audit chain verification (INV-10). Runs only from a pipeline schedule
 # (CI/CD > Schedules, cron "*/15 * * * *", variable TAMAM_SCHEDULE=chain-verify). TAMAM_DATABASE_URL is a masked,
 # protected CI variable holding a login that is a member of tamam_auditor. Exit 2 = tamper: the job fails and the
@@ -54,3 +76,15 @@ chain-verify:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAMAM_SCHEDULE == "chain-verify"'
   script:
     - pnpm --filter @tamam/audit chain-verify
+
+# S1-18 / FR-OB-4: uptime probe every 5 minutes. Runs only from a pipeline schedule (CI/CD > Schedules, cron
+# "*/5 * * * *", variable TAMAM_SCHEDULE=probe). TAMAM_PROBE_TARGETS ("name=url,...") and TAMAM_ALERT_OWNER (a named
+# owner handle, e.g. role:ops_owner) are CI variables; no hostnames live in the repo. Exit 3 = a target is down: the
+# alert line names the owner on stderr and the failed job notifies; the real channel is ADR-120 (PENDING).
+probe:
+  stage: ops
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAMAM_SCHEDULE == "probe"'
+  timeout: 4m
+  script:
+    - pnpm --filter @tamam/observability probe
