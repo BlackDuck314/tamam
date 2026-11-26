@@ -1,0 +1,51 @@
+# S1 workspace shell report (S1-09, S1-11)
+
+Branch `s1-shell` (from `main` 155534d). Code is in `apps/web` (Vite + React SPA per repo-layout, ADR-119), plus an INV-9 arch test in `tests/arch`. All data is fictitious (`example.test`). No secrets, hostnames or IPs. No model calls.
+
+Proof commands (repo root, after `pnpm install`):
+
+```
+pnpm lint && pnpm typecheck && pnpm test && pnpm arch
+pnpm --filter @tamam/web test:e2e      # builds, serves dist/ with the production CSP, runs Playwright, writes screenshots
+```
+
+Screenshots: `docs/design/build-screens/01-home.png` … `08-killswitch-held.png`. Visual target: `design/wireframes/png/01-home.png`, `02-plan.png`.
+
+## S1-09 Workspace shell: acceptance criteria
+
+| AC | Status | Proof |
+|---|---|---|
+| Thread model persisted | ✅ (stub) | `src/model/threads.ts` (origin-linked threads, views, MRU, state, resume condition; `done` requires Verifier evidence). `ThreadApi` port + `JsonThreadApi` stub persisted as a JSON document in a `KeyValueStore` (localStorage in the browser). Unit tests in `test/threads.test.ts` (T-WS-01): data survives a new API instance, one thread per origin, the park/resume rules hold, and every write is validated. E2E "Start thread … persists across reload" reloads the page and finds the parked thread with its resume condition. |
+| Tabs | ✅ | `src/shell/ThreadView.tsx`: ARIA `tablist`, one tab per view with a mode icon, `+` mode picker, Park. Covered in the E2E rolodex test. |
+| Rolodex < 300 ms p90 | ✅ | `src/model/rolodex.ts` (last-used snapshot, step/wrap, commit on modifier release) + `App.tsx` keys: `Ctrl+Tab` / `Ctrl+Shift+Tab`, `Alt+←/→`, `Alt+1..9`, with an overlay while the modifier is held. Views stay mounted (state preserved: the E2E checks that notes typed in one view survive flipping away and back, and that exactly one panel is visible). **Measured:** 40 flips in Chromium against the production build, timed from keydown to view changed plus two painted frames: `p50=33.9ms p90=41.1ms max=74.6ms`. |
+| Parked threads with resume condition | ✅ | Home groups threads as Waiting / Active / Live automations / Done (`src/shell/Home.tsx`). Parked cards show "Resume when: …" plus Resume. Park asks the user for nothing: `inferResumeCondition` stub (the Tam infers it in S1-10). E2E checks both the seeded and the newly parked thread. Screenshots 01, 04. |
+| Tam dock + avatar states | ✅ (static) | `src/shell/TamDock.tsx`: avatar, state label (`aria-live`), scope chip, suggestion cards, composer (`Ctrl+J`). Static SVG for each state (idle/thinking/working/waiting/done). The star turns gold with a check **only** for a thread that carries Verifier evidence. E2E asserts the computed fill is `rgb(242,184,75)` (`--done`). Screenshot 07. |
+| Generative registry cannot render controls (T-UI-01) | ✅ | `src/registry/generative/`: GenText, GenTable, GenOutline, GenPlan, GenSourceCard, GenSuggestion. Every prop is a declared data kind; the only interactive kind is `nav-actions`, limited to `navigate \| prefill \| dismiss` and dispatched by the host through `NavContext` (generated components never receive functions). `test/registry.test.tsx` (CI, `pnpm test`): (1) no prop has an action, mutation, handler or link name/kind; (2) each component rendered with adversarial props (handlers, hrefs, `<script>`, `<form>`, approve/mutation actions, `dangerouslySetInnerHTML`) produces no `<a>/<img>/<form>/<iframe>/<script>/<input>`, no `on*=` or `href/src/action=`, and at most two buttons, all nav-typed; (3) `FxApprovalFrame`, other fixed names, `__proto__` and unknown names are refused; (4) undeclared props are dropped; (5) no generative source imports `controls`, uses innerHTML or network APIs, or uses the reserved gold; (6) generative CSS never uses `--done`/`--fx-border`. Plus a dependency-cruiser rule with a seeded violation: `tests/arch/test/inv9.test.ts`. |
+| Fixed registry | ✅ | `src/registry/controls/`: `FxApprovalFrame` (2 px gold frame, radius 6, lock, mono hash, effect, recipients, policy, approver; the accessible name includes the effect; disabled while the kill switch is held), `FxKillSwitchBanner` (red band in every mode), `FxPolicyNotice`. The approval button is not wired: approvals arrive in S1-07, so the button shows "not connected, nothing was sent". Screenshots 06, 08. |
+| Sanitiser strips links/images/scripts (T-UI-02) | ✅ | `src/registry/generative/sanitise.ts` outputs plain text, rendered only as React text nodes. `test/sanitise.test.ts`: scripts (any casing, unterminated, entity-encoded, in comments, svg/iframe/object/embed/style) are removed with their content; HTML/Markdown/auto links become `text (url)`; images (HTML/Markdown/media) become `[image removed]`; other tags are dropped; leftover `<`/`>` are neutralised; bidi/control characters are stripped; deep sanitising drops functions and `__proto__`. Untrusted mail bodies go through the same function (E2E: no `img/a/script` in the reader). |
+| CSP blocks remote fetch | ✅ | One policy in `src/csp.ts`: `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'` (+ `frame-ancestors 'none'` as a header). It is delivered via Pages `public/_headers`, the vite dev/preview headers and an `index.html` `<meta>`; `test/csp-tokens.test.ts` keeps all three identical and free of `unsafe-*`/wildcards/remote origins. No React plugin is used, so no inline preamble is needed. **E2E:** `fetch('https://remote.example.test/x')` is rejected, a remote `<img>` raises an `img-src` violation, and an injected inline `<script>` does not run. |
+| Design tokens, WCAG 2.2 AA | ✅ with additions | `src/styles/tokens.css` keeps the spec's dark palette. `test/csp-tokens.test.ts` computes contrast for every pair the shell uses (≥ 4.5:1 for text, ≥ 3:1 for control boundaries and focus). The spec table **fails** AA in three places, so three tokens were added (see Decisions). Keyboard: skip links, a visible 2 px focus ring, `Ctrl+J`, the rolodex keys, arrow keys in the inbox list, ARIA tabs/menu/listbox. E2E "keyboard-first" covers this. |
+
+## S1-11 Home / inbox mode: acceptance criteria
+
+| AC | Status | Proof |
+|---|---|---|
+| Inbox list/read/search via read identity | ✅ against the FAKE inbox | `src/inbox/inboxPort.ts`: `InboxRead = Pick<TotulMailRead, "list" \| "get" \| "search">` (type imported from `@tamam/totul-port/read`, so the real read port drops in). `FakeInbox` serves 5 fictitious mails (Karim, Lina, Facilities, Ana, HR Ops), including one with a tracking image and one with an injection plus `<script>`. `test/home.test.ts`: list order, folder scoping, `get` with a real sha256 of the body, search over subject/body/sender, example.test only. E2E: list, read, search "audit" → 1, arrow-key navigation. |
+| Request suggestion card from Reader output, Start thread / Not now only | ✅ | `READER_FIXTURE` is a stubbed Reader output (topic, requester, deadline, confidence, flags). `suggestionFromReader` → a `GenSuggestion` spec rendered through the generative registry in the dock. Unit and E2E tests assert the buttons are exactly `["Start thread","Not now"]` with types `["navigate","dismiss"]`. "Not now" creates nothing. "Start thread" opens (or reopens) the thread linked to the mail id, which is internal navigation. Mail that is not a work request (HR Ops) shows no card. Screenshots 01, 02. |
+| Mail shown as untrusted data | ✅ | Grey quoted frame, Rosette "read as data" badge, links as text, `[image removed]`, flag strip from the Reader flags. Screenshot 02. |
+
+## E2E (Playwright, `apps/web/e2e/shell.e2e.ts`)
+The tests use playwright-core 1.65.1 (a repo-local devDependency) and the cached Chromium in `~/.cache/ms-playwright`; nothing is downloaded. They run against `vite build` + `vite preview`, which serve the same CSP. 8/8 pass.
+
+## Decisions needed (Dante / Daedalus)
+1. **Token additions for AA.** Spec `--accent #4C6FFF` is 4.32:1 on `--bg` (text needs 4.5), white on accent is 4.18:1, and `--line` is 1.7:1 (controls need 3:1). I added `--accent-text #8FA6FF` (links/active text), `--accent-strong #3D5BE0` (primary button fill, 5.57:1 with white) and `--line-strong #6478B0` (control borders). The spec values are unchanged. The spec's claim that "all pairs ≥ 4.5:1" should be corrected.
+2. **Light theme not shipped.** Spec light `--done/--ok/--info/--warn` are 3.3–4.0:1 on the light background, so they fail AA for text. They need darker values before light mode ships.
+3. **Plain React + CSS instead of shadcn/Radix, Motion, assistant-ui and OpenUI in S1.** The shell uses native ARIA patterns and CSS transitions (reduced motion respected). This keeps the strict CSP and the registry tests simple. When assistant-ui and OpenUI arrive with S1-10, they must render *through* `GenRender` and `NavContext`, and T-UI-01 will then cover them. This needs confirming.
+4. **Rolodex keys.** `Ctrl+Tab` works when the page receives it (Playwright, some desktop shells), but browsers usually keep it. `Alt+←/→` and `Alt+1..9` are the browser-safe bindings (ux-spec §8.3). Note that `Alt+←` is browser Back on some platforms when the page does not `preventDefault`; we do.
+5. **"Start thread" creates a thread.** I treat this as internal navigation (one thread per origin mail, idempotent), not an external effect, consistent with ux-spec §5.1 ("start a thread" is a nav action).
+6. **Avatar `done` is driven by thread evidence for now.** In S1-10 it must switch to the Verifier SSE event (§5.9).
+
+## Partial / not in this story
+- The API is a stub behind `ThreadApi` (the real BFF is S1-08). Role gating uses a fixed role (`training-lead`); brain-driven roles are FR-WS-8. Rive is not used yet (a static SVG with the same state enum stands in). There is no tray sheet, command palette or swipe gesture yet. Only Home, Plan, Research preview and Email (approval frame) have content; the other modes are placeholders that hold state.
+- E2E is not yet in `.gitlab-ci.yml`: the CI image has no Chromium. Next step: a `web-e2e` job on a Playwright image (needs a decision on the image and pinning).
+- `pnpm-lock.yaml` changed (React 19, playwright-core, vite in `apps/web`). Expect a trivial lockfile merge with `s1-safety-core`.

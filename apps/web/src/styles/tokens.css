@@ -1,0 +1,48 @@
+/*
+ * Tamam design tokens (docs/design/ux-spec.md §6.1), dark theme (default).
+ * Gold (--done, --fx-border) is RESERVED: approval frames (fixed registry) and the "done" moment only.
+ * test/tokens.test.ts parses this file and checks WCAG 2.2 AA contrast for every pair the shell uses.
+ *
+ * Additions to the spec table (needed for AA, see docs/design/s1-shell-report.md):
+ *   --accent-text    accent used as text/links on navy (spec accent #4C6FFF is 4.32:1 on --bg, < 4.5)
+ *   --accent-strong  primary button fill with white text (white on #4C6FFF is 4.18:1)
+ *   --line-strong    boundaries of interactive controls (WCAG 1.4.11 needs 3:1; --line is decorative only)
+ */
+:root {
+  --bg: #0B1530;
+  --surface: #122046;
+  --surface-2: #1A2B5A;
+  --line: #2A3C70;
+  --line-strong: #6478B0;
+  --text: #E8ECF8;
+  --text-muted: #9AA6C8;
+  --accent: #4C6FFF;
+  --accent-text: #8FA6FF;
+  --accent-strong: #3D5BE0;
+  --on-accent: #FFFFFF;
+  --done: #F2B84B;
+  --fx-border: #F2B84B;
+  --ok: #3CC48D;
+  --info: #36C2C8;
+  --warn: #FF9A4D;
+  --untrusted: #E7609A;
+  --danger: #FF5A5F;
+
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fs-12: 12px; --fs-14: 14px; --fs-16: 16px; --fs-20: 20px; --fs-24: 24px; --fs-32: 32px;
+  --lh: 1.45;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px;
+
+  --r-input: 6px; --r-card: 10px; --r-panel: 16px; --r-full: 999px; --r-fx: 6px;
+
+  --t-press: 120ms; --t-rolodex: 180ms; --t-panel: 240ms; --t-done: 1200ms; --t-breathe: 4000ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+
+  --rail-w: 56px; --dock-w: 320px; --dock-w-collapsed: 72px; --topbar-h: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --t-press: 0ms; --t-rolodex: 0ms; --t-panel: 0ms; --t-done: 0ms; --t-breathe: 0ms; }
+}

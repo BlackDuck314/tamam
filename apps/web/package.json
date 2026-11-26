@@ -1,0 +1,27 @@
+{
+  "name": "@tamam/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Workspace SPA: shell, threads, tabs, rolodex, Tam dock, Home/inbox, two UI registries (INV-9)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --strictPort --port 4317",
+    "lint": "eslint src test e2e",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "vite build && vitest run --config vitest.e2e.config.ts"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tamam/totul-port": "workspace:*",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "1.65.1",
+    "vite": "7.3.8"
+  }
+}
