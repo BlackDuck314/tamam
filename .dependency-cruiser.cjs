@@ -34,6 +34,27 @@ module.exports = {
       },
     },
     {
+      name: "llm-clients-only-in-gateway",
+      comment: "§11/§14: provider SDKs and model clients live only in services/model-gateway (never in core-*, brain, policy, Actor, Reader, api).",
+      severity: "error",
+      from: { pathNot: "^services/model-gateway/" },
+      to: { path: LLM_PATH },
+    },
+    {
+      name: "gateway-client-only-outside-gateway",
+      comment: "§11/INV-3: outside the gateway, only its credential-free client entry (types + HTTP client) may be imported.",
+      severity: "error",
+      from: { pathNot: "^services/model-gateway/" },
+      to: { path: "^services/model-gateway/src/", pathNot: "^services/model-gateway/src/(client|schema)\\.ts$" },
+    },
+    {
+      name: "no-model-path-in-brain",
+      comment: "INV-8/INV-14: the brain is deterministic; it must not reach a model.",
+      severity: "error",
+      from: { path: "^services/brain/" },
+      to: { path: "^(packages/tam-runtime-port|services/model-gateway|services/tam-runtime|services/reader|services/research-worker)/|(^|node_modules/)@tamam/(tam-runtime-port|model-gateway)(/|$)" },
+    },
+    {
       name: "inv8-totul-write-only-in-actor",
       comment: "@tamam/totul-port/write is importable only by services/core-actor and packages/totul-sim (repo-layout §2).",
       severity: "error",

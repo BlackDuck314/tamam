@@ -1,0 +1,25 @@
+{
+  "name": "@tamam/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "api (S1-08): authN (Cloudflare Access / OIDC / dev-local), roles from permission sets, signed approval links",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/canonical": "workspace:*",
+    "@tamam/core-approval": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}

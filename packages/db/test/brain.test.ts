@@ -35,7 +35,7 @@ async function insertFact(over: Record<string, unknown>): Promise<void> {
 describe("migrations", () => {
   it("are recorded and a second run applies nothing", async () => {
     const { rows } = await c.query("SELECT name FROM schema_migrations ORDER BY name");
-    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql", "0004_ops.sql"]);
+    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql", "0004_ops.sql", "0005_platform.sql"]);
     expect(await migrate(c)).toEqual([]);
   });
   it("create the §5.1 tables and the confirmed-facts view, with RLS enabled", async () => {
@@ -45,7 +45,9 @@ describe("migrations", () => {
       { relname: "aliases", relkind: "r", relrowsecurity: true },
       { relname: "entities", relkind: "r", relrowsecurity: true },
       { relname: "facts", relkind: "r", relrowsecurity: true },
+      { relname: "joined_emitted", relkind: "r", relrowsecurity: true },
       { relname: "permission_sets", relkind: "r", relrowsecurity: true },
+      { relname: "sync_state", relkind: "r", relrowsecurity: true },
       { relname: "v_confirmed_facts", relkind: "v", relrowsecurity: false },
       { relname: "v_permission_sets", relkind: "v", relrowsecurity: false },
     ]);

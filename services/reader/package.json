@@ -1,0 +1,19 @@
+{
+  "name": "@tamam/reader",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reader service (S1-05, INV-2/INV-3): untrusted mail text in, schema-valid structured output out. No secrets, no tools.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/model-gateway": "workspace:*"
+  },
+  "devDependencies": {}
+}

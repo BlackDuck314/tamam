@@ -39,6 +39,16 @@ describe("architecture rules (dependency-cruiser)", () => {
     const writeViolations = v.filter((x) => x.rule.name === "inv8-totul-write-only-in-actor").map((x) => x.from);
     expect(writeViolations).toEqual(["services/ingest/src/seeded-violation.ts"]);
   });
+  it("keep model clients and gateway internals inside services/model-gateway (S1-06)", async () => {
+    const v = (await run(seededRoot, ["services"], false)).map((x) => [x.from, x.to, x.rule.name]);
+    expect(v).toContainEqual(["services/brain/src/seeded-violation.ts", "openai", "llm-clients-only-in-gateway"]);
+    expect(v).toContainEqual(["services/core-actor/src/seeded-violation.ts", "openai", "llm-clients-only-in-gateway"]);
+    expect(v).toContainEqual(["services/brain/src/seeded-violation.ts", "services/model-gateway/src/client.ts", "no-model-path-in-brain"]);
+    expect(v).toContainEqual(["services/reader/src/seeded-violation.ts", "services/model-gateway/src/providers.ts", "gateway-client-only-outside-gateway"]);
+    // Allowed: the gateway's own client import of a provider SDK, and the Reader's import of the client entry.
+    expect(v.filter((x) => x[0] === "services/model-gateway/src/providers.ts")).toEqual([]);
+    expect(v).not.toContainEqual(["services/reader/src/seeded-violation.ts", "services/model-gateway/src/client.ts", "gateway-client-only-outside-gateway"]);
+  });
   it("find no violations in the real workspace, while resolving workspace package imports", async () => {
     const res = await cruiseResult(repoRoot, ["services", "packages", "tests"], true);
     expect(res.summary.violations).toEqual([]);

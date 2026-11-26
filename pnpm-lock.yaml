@@ -126,6 +126,47 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  services/api:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/canonical':
+        specifier: workspace:*
+        version: link:../../packages/canonical
+      '@tamam/core-approval':
+        specifier: workspace:*
+        version: link:../core-approval
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+
+  services/brain:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@tamam/totul-port':
+        specifier: workspace:*
+        version: link:../../packages/totul-port
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+
   services/completion:
     dependencies:
       '@tamam/audit':
@@ -261,6 +302,28 @@ importers:
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1
+
+  services/model-gateway:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+
+  services/reader:
+    dependencies:
+      '@tamam/model-gateway':
+        specifier: workspace:*
+        version: link:../model-gateway
 
   tests/arch: {}
 

@@ -1,0 +1,24 @@
+{
+  "name": "@tamam/brain",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Brain service (S1-07): REST + read-only MCP + resolve + directory sync",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@tamam/totul-port": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}
