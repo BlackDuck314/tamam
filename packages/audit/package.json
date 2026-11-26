@@ -1,0 +1,23 @@
+{
+  "name": "@tamam/audit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "audit.append client, hash-chain verify, JSON/CSV export (INV-10)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/canonical": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@tamam/db": "workspace:*",
+    "@types/pg": "^8.23.1"
+  }
+}

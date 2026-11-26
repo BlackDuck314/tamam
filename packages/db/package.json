@@ -1,0 +1,23 @@
+{
+  "name": "@tamam/db",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SQL migrations, RLS policies, sandbox fixture loader",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
+}
