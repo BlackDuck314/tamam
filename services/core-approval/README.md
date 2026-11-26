@@ -1,5 +1,9 @@
 # @tamam/core-approval
 
-Safety-core service (scaffold, S0-07). No LLM client may be imported here: enforced by
-`.dependency-cruiser.cjs` rule `inv4-no-llm-client-in-safety-core` and ESLint `no-restricted-imports`.
-Implementation lands in Sprint 1 (see docs/architecture/backlog-sprint0-1.md).
+Approval service v0 (S1-03). No LLM client (`inv4-no-llm-client-in-safety-core`, ESLint `no-restricted-imports`).
+
+- `requestApproval` stores the exact canonical mail `{from,to,cc,subject,body}` and seals `mailContentHash` from
+  `@tamam/totul-port`, so approval, Actor and Totul share one hash. Recipients must equal the decided recipient ids' confirmed emails (INV-2).
+- `signoff` records each approver (fixed control or signed link); the last approval seals; expiry is enforced.
+- `issueOpEnvelope` signs an Ed25519 op envelope (`svc:core-approval`) for a sealed, unexpired approval; `exp` never outlives the seal.
+- Every state change is audited in the same transaction.

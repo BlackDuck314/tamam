@@ -1,0 +1,57 @@
+# Tamam policy rule table v1 (S1-02, FR-SC-3, FR-PO-1/2, INV-12).
+# Deterministic: evaluated top to bottom, first match wins; no match = refuse (R-DEFAULT).
+# The policy version recorded on every decision is the SHA-256 of this file's bytes.
+version: 1
+
+# Domains Tamam never automates, whatever the caller's permission set says (03 §FR-PO-2, AC-10).
+refused_domains:
+  payroll: R-DOM-001
+  finance: R-DOM-002
+  hr_record: R-DOM-003
+  access_rights: R-DOM-004
+
+# Who to point the requester at when a domain is refused (resolved via confirmed holds_role facts).
+domain_owner_roles:
+  payroll: rol_payroll_owner
+
+# Approver matrix. Approver expressions resolve against confirmed brain facts only (INV-14):
+#   owner              the requester (pressing the fixed Send control is the sign-off)
+#   manager(owner)     whoever holds a confirmed manager_of fact over the requester
+#   role(<role id>)    the confirmed holder of that role
+rules:
+  - id: R-MAIL-001
+    action: mail.send
+    recipient_class: internal
+    outcome: allow_with_owner_approval
+    approvers: [owner]
+  - id: R-MAIL-002
+    action: mail.send
+    recipient_class: external
+    outcome: refuse
+  - id: R-TMPL-001
+    action: mail.send_template
+    recipient_class: internal
+    outcome: allow_with_owner_approval
+    approvers: [owner]
+  - id: R-TMPL-002
+    action: mail.send_template
+    recipient_class: external
+    outcome: refuse
+  - id: R-CAL-001
+    action: calendar.create_event
+    recipient_class: internal
+    outcome: allow_with_owner_approval
+    approvers: [owner]
+  - id: R-CAL-002
+    action: calendar.create_event
+    recipient_class: external
+    outcome: refuse
+  - id: R-FLOW-001
+    action: flow.activate
+    recipient_class: internal
+    outcome: needs_approvals
+    approvers: [owner, manager(owner)]
+  - id: R-FLOW-002
+    action: flow.activate
+    recipient_class: external
+    outcome: refuse

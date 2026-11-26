@@ -1,0 +1,11 @@
+{
+  "name": "@tamam/completion",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Signed, single-use, expiring completion tokens and the POST /c/complete endpoint (S1-15)",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "lint": "eslint src", "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": { "@tamam/audit": "workspace:*", "@tamam/canonical": "workspace:*", "@tamam/db": "workspace:*", "pg": "^8.23.1" },
+  "devDependencies": { "@types/pg": "^8.23.1" }
+}

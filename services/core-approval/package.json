@@ -4,7 +4,21 @@
   "private": true,
   "type": "module",
   "description": "Safety core: approval (no LLM client, INV-4)",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "lint": "eslint src", "typecheck": "tsc -p tsconfig.json" },
-  "dependencies": {}
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/canonical": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@tamam/totul-port": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1"
+  }
 }

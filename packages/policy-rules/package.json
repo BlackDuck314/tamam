@@ -1,0 +1,10 @@
+{
+  "name": "@tamam/policy-rules",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Versioned YAML policy rule tables + strict loader (S1-02)",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "lint": "eslint src test", "typecheck": "tsc -p tsconfig.json", "test": "vitest run" },
+  "dependencies": { "@tamam/canonical": "workspace:*", "yaml": "^2.9.1" }
+}
