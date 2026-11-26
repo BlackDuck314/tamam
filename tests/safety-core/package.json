@@ -16,6 +16,7 @@
     "@tamam/core-approval": "workspace:*",
     "@tamam/core-brakes": "workspace:*",
     "@tamam/core-policy": "workspace:*",
+    "@tamam/core-reconciler": "workspace:*",
     "@tamam/core-verifier": "workspace:*",
     "@tamam/db": "workspace:*",
     "@tamam/policy-rules": "workspace:*",
