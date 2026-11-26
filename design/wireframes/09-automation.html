@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tamam · Automation designer (scenes 12, 13)</title><link rel="stylesheet" href="shell.css"></head><body>
+<div id="content">
+<div class="col card" style="width:290px">
+ <div class="row"><span data-tam="tamam" data-size="26"></span><b>Describe the flow</b><span class="sp"></span><span class="gen">dock merged here</span></div>
+ <div class="msg me">I want all new joiners to get an email inviting them to this course in their first week, a reminder if they don't take it by week three, a notification to me when they complete it, and a monthly engagement report.</div>
+ <div class="msg">Drawn. "New joiners" = directory start date reached. "Email" = Totul mail via Tamam's sender, template class training-notice. Report goes to you and Karim.</div>
+ <div class="msg me">Make the reminder day 18, and let me approve the report before it goes to Karim.</div>
+ <div class="msg">Done: Wait changed 21 → 18; Approval block added before "Email report". Version v0.3 draft.</div>
+ <div class="composer" style="margin:auto 0 0">Describe a change…</div>
+</div>
+<div class="col" style="flex:1">
+ <div class="row"><b>new-joiner-ai-enrolment</b><span class="pill warn">v0.3 draft</span><span class="muted sm">validated ✓ against action catalogue</span><span class="sp"></span><a class="btn">List view</a><a class="btn">▶ Test (dry run)</a></div>
+ <div class="card" style="flex:1;padding:4px;min-height:0"><svg id="flow" viewBox="0 0 980 540" width="100%" height="100%" aria-label="Flowchart"></svg></div>
+ <div class="row" style="gap:12px;align-items:stretch">
+  <div class="card sm" style="flex:1.2"><b>Dry run</b> · simulated joiner "Test Joiner" · <span class="pill ok">no external sends</span><br>Day 0 → invite to test.joiner@example.test (template training-notice/invite)<br>Day 18 → not completed → reminder to test.joiner@example.test<br>Completion → notify noor@example.test · 1st of month → report draft → <b>waits for Noor</b> → karim@, noor@</div>
+  <div class="fx" style="flex:1"><div class="fxh">🔒 Activate flow v1 <span class="sp"></span><span class="mono muted">sha256:71ae…</span></div>
+   <dl style="grid-template-columns:90px 1fr"><dt>Effect</dt><dd>Standing approval for v1 only</dd><dt>Recipients</dt><dd>class: new joiners (all-staff) + Noor, Karim</dd><dt>Approvers</dt><dd>Noor ☐ · Karim ☐ (one-tap link)</dd><dt>Policy</dt><dd>mails beyond team → four-eyes</dd></dl>
+   <button class="go">Activate</button></div>
+ </div>
+</div>
+<div class="col" style="width:200px">
+ <div class="card col" style="flex:1"><b>Palette</b><div class="sm muted">Allowed for training-lead</div>
+  <div class="hdr">Triggers</div><div class="pill ok">Person joined</div><div class="pill ok">Course completed</div><div class="pill" style="color:#b48cff;border-color:#b48cff">Schedule</div>
+  <div class="hdr">Flow</div><div class="pill">Wait</div><div class="pill warn">Condition</div><div class="pill gold">🔒 Approval</div>
+  <div class="hdr">Actions</div><div class="pill info">Send templated email</div><div class="pill info">Notify owner</div><div class="pill info">Compile report</div>
+  <div class="sm muted" style="margin-top:auto">Other domains (payroll, IT, finance) are not shown.</div></div>
+ <div class="card sm"><b>Inspector · Wait</b><br>until day <span class="pill gold">18</span> after start<br><span class="muted">was 21 (default)</span></div>
+</div>
+<script>
+(function(){var s=document.getElementById("flow"),o="";
+var C={trigger:"#3CC48D",wait:"#9AA6C8",action:"#4C6FFF",cond:"#FF9A4D",appr:"#F2B84B",sched:"#b48cff"};
+function b(x,y,k,t,sub,sel){var w=170,h=62,c=C[k];if(k==="cond"){o+='<polygon points="'+(x+w/2)+','+(y-8)+' '+(x+w+6)+','+(y+h/2)+' '+(x+w/2)+','+(y+h+8)+' '+(x-6)+','+(y+h/2)+'" fill="#122046" stroke="'+c+'" stroke-width="2"/>';}
+ else o+='<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+(k==="appr"?4:10)+'" fill="#122046" stroke="'+c+'" stroke-width="'+(sel?3:2)+'"'+(sel?' stroke-dasharray="6 3"':'')+'/><rect x="'+x+'" y="'+y+'" width="6" height="'+h+'" rx="3" fill="'+c+'"/>';
+ o+='<text x="'+(x+w/2)+'" y="'+(y+26)+'" text-anchor="middle" fill="#E8ECF8" font-size="13" font-weight="600">'+t+'</text><text x="'+(x+w/2)+'" y="'+(y+44)+'" text-anchor="middle" fill="#9AA6C8" font-size="10.5">'+sub+'</text>';
+ if(k!=="cond")o+='<text x="'+(x+w-10)+'" y="'+(y+15)+'" text-anchor="end" fill="#9AA6C8" font-size="10">✎</text>';}
+function a(x1,y1,x2,y2,l){o+='<path d="M'+x1+' '+y1+' L'+x2+' '+y2+'" stroke="#5a6ba0" stroke-width="2" marker-end="url(#ar)" fill="none"/>'+(l?'<text x="'+((x1+x2)/2+4)+'" y="'+((y1+y2)/2-4)+'" fill="#9AA6C8" font-size="10">'+l+'</text>':'');}
+o+='<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#5a6ba0"/></marker></defs>';
+o+='<text x="10" y="22" fill="#9AA6C8" font-size="11">ENROL</text>';
+b(10,40,"trigger","Trigger: new joiner","directory start date reached");a(180,71,205,71);
+b(205,40,"wait","Wait ≤ 7 days","first working week");a(375,71,400,71);
+b(400,40,"action","Send course invite","template: invite");a(570,71,600,71);
+b(600,40,"wait","Wait until week 3","day 18 (edited from 21)",1);a(770,71,790,140);
+b(790,140,"cond","Not completed?","completion record");a(875,210,875,250,"yes");
+b(790,250,"action","Send reminder","max 1 per joiner");
+o+='<text x="10" y="222" fill="#9AA6C8" font-size="11">COMPLETE</text>';
+b(10,240,"trigger","Trigger: completed","signed event from site");a(180,271,220,271);
+b(220,240,"action","Notify owner","Noor Haddad");
+o+='<text x="10" y="372" fill="#9AA6C8" font-size="11">REPORT</text>';
+b(10,390,"sched","Schedule: monthly","1st of month 08:00");a(180,421,205,421);
+b(205,390,"action","Compile report","from Tamam records");a(375,421,400,421);
+b(400,390,"appr","🔒 Noor approves","added by Noor");a(570,421,600,421);
+b(600,390,"action","Email report","to Noor + Karim");
+o+='<text x="10" y="525" fill="#9AA6C8" font-size="10.5">Each block shows its brain resolution. Click ✎ to edit, drag to move; arrow keys move the selected block.</text>';
+s.innerHTML=o;})();
+</script>
+</div>
+<script>window.PAGE={scenes:"12, 13",thread:"New-joiner AI course",threadState:"published",threadStateCls:"gold",noDock:1,tabs:[{label:"Plan",href:"02-plan.html"},{label:"Research desk",href:"03-research.html"},{label:"Deck",href:"04-deck.html"},{label:"Email",href:"05-email.html"},{label:"Design",href:"07-design.html"},{label:"Build",href:"08-build.html"},{label:"Automation",on:1,href:"09-automation.html"}]};</script>
+<script src="shell.js"></script></body></html>

@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tamam · IT admin cockpit (scenes 15–17)</title><link rel="stylesheet" href="shell.css"></head><body>
+<div id="content">
+<div class="col" style="flex:1">
+ <div class="card row" style="padding:18px"><span data-tam="khatam" data-size="40"></span><div><div style="font-size:20px;font-weight:600">All quiet</div><div class="muted">1 flow live · 0 unapproved actions (reconciler 14:00) · 0 needs attention</div></div><span class="sp"></span>
+  <div class="card" style="border:2px solid var(--danger);text-align:center;width:230px"><b>Kill switch</b><div class="sm muted">Holds all Actor ops ≤ 5 s</div><button class="btn" style="background:var(--danger);color:#fff;border:0;margin-top:6px;font-weight:700">■ Hold all actions</button><div class="sm muted">confirm with reason · release: it-admin</div></div></div>
+ <div class="card"><b>Live flows</b><table><tr><th>Flow</th><th>Version</th><th>Standing approval</th><th>Runs today</th><th>Rate limit</th></tr>
+  <tr><td>new-joiner-ai-enrolment (Noor)</td><td class="mono">v1 71ae…</td><td>Noor + Karim · apv_F1</td><td>1</td><td>1 / 50</td></tr>
+  <tr><td>safety-induction-reminders (Noor)</td><td class="mono">v3 0c4d…</td><td>Noor · apv_S3</td><td>0</td><td>0 / 50</td></tr></table></div>
+ <div class="card"><b>Recent Actor operations</b><table><tr><th>When</th><th>Op</th><th>Target</th><th>Approval</th><th>Verifier</th></tr>
+  <tr><td>Sun 6 Dec 08:00</td><td>mail.send invite</td><td>yusuf@example.test</td><td>apv_F1 (standing)</td><td><span class="pill gold">✓ read back</span></td></tr>
+  <tr><td>Thu 3 Dec 10:11</td><td>vps.deploy</td><td>training-portal</td><td>apv_P9</td><td><span class="pill gold">✓ hash match</span></td></tr>
+  <tr><td>Tue 1 Dec 09:02</td><td>calendar.create_event</td><td>Noor, Karim</td><td>apv_7Q3</td><td><span class="pill gold">✓</span></td></tr></table></div>
+</div>
+<div class="col" style="width:330px">
+ <div class="card"><b>Did not do</b> <span class="pill">3</span><div class="sm" style="margin-top:6px">⛔ payroll block refused (Noor, scene 14)<br>⛔ unsigned completion event rejected<br>⚑ injected instruction in web source ignored</div></div>
+ <div class="card"><b>Noor's automation card</b><div class="done-toast sm" style="margin-top:6px"><span data-tam="tamam" data-size="24" data-done></span><b>Tamam — Yusuf invited (week 1).</b></div><div class="done-toast sm" style="margin-top:6px"><span data-tam="tamam" data-size="24" data-done></span><b>Tamam — Yusuf completed.</b> 5/5</div><div class="sm muted" style="margin-top:6px">Reminder day 18 → 1 joiner · October report draft waiting for Noor</div></div>
+ <div class="card sm"><b>VPS slots &amp; allow-lists</b><br>training-portal · role training-lead ✓<br>link allow-list: 12 domains</div>
+</div>
+</div>
+<script>window.PAGE={scenes:"15, 16, 17",rail:"cockpit",user:"Lina Ortiz · it-admin",clock:"Sun 6 Dec",tamState:"idle",scope:"Tenant ops · read",
+dock:'<div class="sm muted">The Tam has no role in control paths here. The kill switch and releases are fixed controls.</div><div class="sugg"><div class="t">Explain today\'s runs</div><div class="sm muted">Generated summary, linked to events.</div></div>'};</script>
+<script src="shell.js"></script></body></html>

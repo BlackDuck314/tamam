@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tamam · Email + scheduling (scene 6)</title><link rel="stylesheet" href="shell.css"></head><body>
+<div id="content">
+<div class="col" style="flex:1.3">
+ <div class="card col">
+  <div class="row sm"><span class="muted" style="width:60px">To</span><span class="pill">👤 Karim Mansour · internal</span></div>
+  <div class="row sm"><span class="muted" style="width:60px">Cc</span><span class="muted">—</span></div>
+  <div class="row sm"><span class="muted" style="width:60px">Subject</span>New-joiner AI course: approach for your review</div>
+  <div style="border-top:1px solid var(--line);padding-top:10px;font-size:13px">Hi Karim,<br><br>Attached is a 9-slide outline for the new-joiner course on AI skills and secure agent design. I've booked 30 minutes so we can agree the approach. Main question: is a ~45-minute self-paced course right?<br><br>Thanks,<br>Noor Haddad · Training lead</div>
+  <div class="row sm"><span class="pill">📎 deck-v0.2.pdf · <span class="mono">sha256:4be1…a9</span></span><span class="gen">Tam draft · edited by Noor</span></div>
+ </div>
+ <div class="row" style="gap:12px;align-items:stretch">
+  <div class="fx" style="flex:1"><div class="fxh">🔒 Send email <span class="sp"></span><span class="mono muted">apv_7Q2…</span></div>
+   <dl><dt>Effect</dt><dd>Send 1 email to 1 internal recipient</dd><dt>Recipients</dt><dd>karim@example.test</dd><dt>Content</dt><dd>Subject + body <span class="mono">sha256:c01d…</span><br>Attachment <span class="mono">sha256:4be1…</span></dd><dt>Policy</dt><dd>internal-mail.owner ✓</dd><dt>Approver</dt><dd>Noor Haddad (you)</dd></dl>
+   <button class="go" onclick="location.href='06-parked.html'">Send</button></div>
+  <div class="fx" style="flex:1"><div class="fxh">🔒 Send invite <span class="sp"></span><span class="mono muted">apv_7Q3…</span></div>
+   <dl><dt>Effect</dt><dd>Create 1 event, invite 1 person</dd><dt>Attendees</dt><dd>Noor, Karim</dd><dt>When</dt><dd>Tue 1 Dec 10:00–10:30</dd><dt>Where</dt><dd>Video call (tenant default)</dd><dt>Approver</dt><dd>Noor Haddad (you)</dd></dl>
+   <button class="go">Send invite</button></div>
+ </div>
+ <div class="done-toast"><span data-tam="tamam" data-size="28" data-done></span><b>Tamam — sent to Karim; review booked Tue 10:00</b><span class="sp"></span><a href="12-audit.html">Evidence</a><span class="muted sm">appears after Verifier read-back</span></div>
+</div>
+<div class="col" style="flex:1">
+ <div class="card"><b>Find a time</b> <span class="muted sm">today / tomorrow · 30 min · working hours</span>
+  <svg viewBox="0 0 420 110" width="100%" aria-label="free busy strip">
+   <g font-size="10" fill="#9AA6C8"><text x="0" y="12">09</text><text x="66" y="12">10</text><text x="140" y="12">11</text><text x="210" y="12">12</text><text x="280" y="12">14</text><text x="350" y="12">16</text></g>
+   <text x="0" y="38" font-size="11" fill="#E8ECF8">Noor</text><rect x="40" y="26" width="380" height="18" rx="3" fill="#1A2B5A"/><rect x="40" y="26" width="20" height="18" fill="#2A3C70"/><rect x="190" y="26" width="60" height="18" fill="#2A3C70"/>
+   <text x="0" y="66" font-size="11" fill="#E8ECF8">Karim</text><rect x="40" y="54" width="380" height="18" rx="3" fill="#1A2B5A"/><rect x="105" y="54" width="70" height="18" fill="#2A3C70"/><rect x="300" y="54" width="80" height="18" fill="#2A3C70"/>
+   <rect x="66" y="22" width="36" height="54" fill="none" stroke="#F2B84B" stroke-width="2"/><text x="40" y="100" font-size="10" fill="#9AA6C8">grey = busy · gold = chosen slot</text></svg>
+  <div class="row wrap"><span class="pill gold">● Tue 10:00</span><span class="pill">Tue 14:30</span><span class="pill">Wed 09:00</span></div>
+ </div>
+ <div class="card sm"><b>Rules</b><br><span class="muted">Internal recipients only in this build. An external address turns amber and needs a second approver.</span></div>
+</div>
+</div>
+<script>window.PAGE={scenes:"6",thread:"New-joiner AI course",tabs:[{label:"Plan",href:"02-plan.html"},{label:"Research desk",href:"03-research.html"},{label:"Deck",href:"04-deck.html"},{label:"Email",on:1,href:"05-email.html"}],tamState:"waiting",tray:2,scope:"Thread · deck v0.2 · calendars (free/busy)",
+dock:'<div class="msg me">Send it to Karim and find us a slot today or tomorrow.</div><div class="msg">Drafted the email and attached deck v0.2 as PDF. Three slots fit both calendars; Tue 10:00 is first. Nothing goes out until you tap Send and Send invite.</div><div class="sm muted">My draft has no send button. Only the fixed controls can send.</div>'};</script>
+<script src="shell.js"></script></body></html>

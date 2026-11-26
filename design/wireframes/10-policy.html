@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Tamam · Policy refusal (scene 14)</title><link rel="stylesheet" href="shell.css"></head><body>
+<div id="content">
+<div class="col card" style="width:340px">
+ <div class="row"><span data-tam="tamam" data-size="26"></span><b>Describe the flow</b></div>
+ <div class="msg me">Also, when someone joins, set up their payroll record and email the bank details form.</div>
+ <div class="card" style="border:2px solid var(--muted);border-radius:6px">
+  <div class="row"><b>⛔ Not permitted by policy</b><span class="sp"></span><span class="mono muted sm">policy.refused · pol_r42</span></div>
+  <p class="sm">Payroll actions are outside your automation permissions (domain <b>training</b>). Owner of payroll automations: <b>the payroll team</b>.</p>
+  <div class="sm muted">Rule: role training-lead → domains [training] · permission set v7</div>
+  <div class="row" style="margin-top:8px"><a class="btn">Draft a request to payroll</a><span class="muted sm">(sends only after your Send tap)</span></div>
+  <div class="sm muted" style="margin-top:6px">Fixed notice, not generated text.</div>
+ </div>
+ <div class="msg">I didn't add anything. Your v1 flow is unchanged.</div>
+</div>
+<div class="col" style="flex:1">
+ <div class="row"><b>new-joiner-ai-enrolment</b><span class="pill ok">v1 live</span><span class="sp"></span><span class="pill">Did not do +1</span></div>
+ <div class="card lattice" style="flex:1;display:grid;place-items:center">
+  <svg viewBox="0 0 640 260" width="80%">
+   <rect x="20" y="40" width="170" height="60" rx="10" fill="#122046" stroke="#3CC48D" stroke-width="2"/><text x="105" y="76" text-anchor="middle" fill="#E8ECF8" font-size="13">Trigger: new joiner</text>
+   <path d="M190 70H250" stroke="#5a6ba0" stroke-width="2"/><rect x="250" y="40" width="170" height="60" rx="10" fill="#122046" stroke="#4C6FFF" stroke-width="2"/><text x="335" y="76" text-anchor="middle" fill="#E8ECF8" font-size="13">Send course invite</text>
+   <path d="M105 100V170" stroke="#FF5A5F" stroke-width="2" stroke-dasharray="5 4"/>
+   <rect x="20" y="170" width="250" height="60" rx="10" fill="none" stroke="#FF5A5F" stroke-width="2" stroke-dasharray="6 4"/><text x="145" y="198" text-anchor="middle" fill="#FF9A9C" font-size="13">Set up payroll record</text><text x="145" y="216" text-anchor="middle" fill="#9AA6C8" font-size="11">not drawn: domain payroll, not in palette</text>
+   <text x="290" y="196" fill="#9AA6C8" font-size="11">API-injected payroll blocks are also</text><text x="290" y="212" fill="#9AA6C8" font-size="11">rejected at save and at activation.</text>
+  </svg>
+ </div>
+</div>
+<div class="col" style="width:200px"><div class="card col"><b>Palette</b><div class="sm muted">Allowed for training-lead</div><div class="pill ok">Person joined</div><div class="pill ok">Course completed</div><div class="pill info">Send templated email</div><div class="pill info">Notify owner</div><div class="pill info">Compile report</div><div class="sm muted">No payroll actions are offered.</div></div></div>
+</div>
+<script>window.PAGE={scenes:"14",thread:"New-joiner AI course",threadState:"automation live",threadStateCls:"ok",noDock:1,tabs:[{label:"Build",href:"08-build.html"},{label:"Automation",on:1,href:"09-automation.html"}]};</script>
+<script src="shell.js"></script></body></html>
