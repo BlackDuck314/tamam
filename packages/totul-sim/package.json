@@ -1,0 +1,25 @@
+{
+  "name": "@tamam/totul-sim",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TotulSim [SIM]: in-process Totul simulator",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/canonical": "workspace:*",
+    "@tamam/totul-port": "workspace:*"
+  },
+  "devDependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
+}
