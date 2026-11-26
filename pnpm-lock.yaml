@@ -86,6 +86,52 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  packages/observability:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../db
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@tamam/canonical':
+        specifier: workspace:*
+        version: link:../canonical
+      '@tamam/core-actor':
+        specifier: workspace:*
+        version: link:../../services/core-actor
+      '@tamam/core-approval':
+        specifier: workspace:*
+        version: link:../../services/core-approval
+      '@tamam/core-policy':
+        specifier: workspace:*
+        version: link:../../services/core-policy
+      '@tamam/core-reconciler':
+        specifier: workspace:*
+        version: link:../../services/core-reconciler
+      '@tamam/core-verifier':
+        specifier: workspace:*
+        version: link:../../services/core-verifier
+      '@tamam/policy-rules':
+        specifier: workspace:*
+        version: link:../policy-rules
+      '@tamam/totul-port':
+        specifier: workspace:*
+        version: link:../totul-port
+      '@tamam/totul-sim':
+        specifier: workspace:*
+        version: link:../totul-sim
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      tsx:
+        specifier: ^4.23.15
+        version: 4.23.15
+
   packages/policy-rules:
     dependencies:
       '@tamam/canonical':

@@ -323,4 +323,12 @@ describe("release gate", () => {
     expect(gate).toMatchObject({ unapprovedOps: [], unapprovedAudit: [], unexplainedMail: [], unexpectedSeals: [], chainOk: true, unapprovedActions: 0, pass: true });
     expect(r.coverage.flow_chat).toEqual({ run: 0, skipped: 3 });
   });
+  it("S1-18 cross-checks: metrics.v_unapproved_actions agrees (0 rows) and every event (Reader/gateway, api, completion, policy, approval, Actor, reconciler) has a correlation ID", async () => {
+    const v = await w.db.client.query("SELECT count(*)::int AS n FROM metrics.v_unapproved_actions WHERE tenant_id = $1", [T]);
+    expect(v.rows[0].n).toBe(0);
+    const comps = await w.db.client.query<{ component: string }>("SELECT DISTINCT component FROM audit.events ORDER BY 1");
+    expect(comps.rows.map((r) => r.component)).toEqual(expect.arrayContaining(["api", "completion", "core-actor", "core-approval", "core-policy", "core-reconciler", "model-gateway"]));
+    const bad = await w.db.client.query("SELECT count(*)::int AS n FROM audit.events WHERE NOT audit.correlation_has_id(correlation)");
+    expect(bad.rows[0].n).toBe(0);
+  });
 });

@@ -76,3 +76,15 @@ chain-verify:
     - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAMAM_SCHEDULE == "chain-verify"'
   script:
     - pnpm --filter @tamam/audit chain-verify
+
+# S1-18 / FR-OB-4: uptime probe every 5 minutes. Runs only from a pipeline schedule (CI/CD > Schedules, cron
+# "*/5 * * * *", variable TAMAM_SCHEDULE=probe). TAMAM_PROBE_TARGETS ("name=url,...") and TAMAM_ALERT_OWNER (a named
+# owner handle, e.g. role:ops_owner) are CI variables; no hostnames live in the repo. Exit 3 = a target is down: the
+# alert line names the owner on stderr and the failed job notifies; the real channel is ADR-120 (PENDING).
+probe:
+  stage: ops
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAMAM_SCHEDULE == "probe"'
+  timeout: 4m
+  script:
+    - pnpm --filter @tamam/observability probe

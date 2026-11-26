@@ -10,7 +10,7 @@
  * The SSE banner is a stub: `BrakesFeed` turns notifications into `text/event-stream` frames for the api to fan out.
  */
 import { EventEmitter } from "node:events";
-import { append, type AuditEnv } from "@tamam/audit";
+import { append, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import { withTenant } from "@tamam/db";
 import pg from "pg";
 
@@ -44,8 +44,9 @@ export async function engage(client: pg.ClientBase, tenantId: string, by: string
       "UPDATE ops.actor_ops SET state = 'held' WHERE tenant_id = $1 AND state = 'queued' RETURNING id, seq", [tenantId]);
     const held = rows.sort((a, b) => Number(a.seq) - Number(b.seq)).map((r) => r.id);
     const base = { tenantId, component: COMPONENT, env: ctx.env, sim: ctx.sim ?? false };
-    await append(client, { ...base, eventType: "brakes.engaged", actorIdentity: `human:${by}`, payload: { reason, held: held.length } });
-    for (const id of held) await append(client, { ...base, eventType: "actor.op.held", actorIdentity: "svc:core-brakes", correlation: { op: id }, payload: { op_id: id } });
+    const brk = newCorrelationId("brk");
+    await append(client, { ...base, eventType: "brakes.engaged", actorIdentity: `human:${by}`, correlation: { brk }, payload: { reason, held: held.length } });
+    for (const id of held) await append(client, { ...base, eventType: "actor.op.held", actorIdentity: "svc:core-brakes", correlation: { op: id, brk }, payload: { op_id: id } });
     await client.query("SELECT pg_notify($1, $2)", [CHANNEL, JSON.stringify({ tenantId, engaged: true })]);
     return { held, state: await current(client, tenantId) };
   }, "tamam_app");
@@ -61,7 +62,7 @@ export async function release(client: pg.ClientBase, tenantId: string, by: strin
     const { rows } = await client.query<{ id: string; seq: string }>(
       "UPDATE ops.actor_ops SET state = 'queued' WHERE tenant_id = $1 AND state = 'held' RETURNING id, seq", [tenantId]);
     const resumed = rows.sort((a, b) => Number(a.seq) - Number(b.seq)).map((r) => r.id);
-    await append(client, { tenantId, component: COMPONENT, env: ctx.env, sim: ctx.sim ?? false, eventType: "brakes.released", actorIdentity: `human:${by}`, payload: { resumed } });
+    await append(client, { tenantId, component: COMPONENT, env: ctx.env, sim: ctx.sim ?? false, eventType: "brakes.released", actorIdentity: `human:${by}`, correlation: { brk: newCorrelationId("brk") }, payload: { resumed } });
     await client.query("SELECT pg_notify($1, $2)", [CHANNEL, JSON.stringify({ tenantId, engaged: false })]);
     return { resumed, state: await current(client, tenantId) };
   }, "tamam_app");

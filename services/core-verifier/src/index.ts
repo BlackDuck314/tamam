@@ -36,8 +36,8 @@ export async function verifyMailOp(deps: VerifierDeps, tenantId: string, opId: s
   const c = deps.client;
   const tx = <T>(fn: () => Promise<T>) => withTenant(c, tenantId, fn, "tamam_app");
   const { op, attempt } = await tx(async () => {
-    const { rows } = await c.query<{ state: string; external_ref: string | null; approval_id: string; canonical: { from: string; to: string[]; cc?: string[]; subject: string; body: string } }>(
-      `SELECT o.state, o.external_ref, o.approval_id, a.canonical FROM ops.actor_ops o JOIN ops.approvals a ON a.id = o.approval_id
+    const { rows } = await c.query<{ op: string; state: string; external_ref: string | null; approval_id: string; canonical: { from: string; to: string[]; cc?: string[]; subject: string; body: string } }>(
+      `SELECT o.op, o.state, o.external_ref, o.approval_id, a.canonical FROM ops.actor_ops o JOIN ops.approvals a ON a.id = o.approval_id
         WHERE o.id = $1 AND o.tenant_id = $2`, [opId, tenantId]);
     const prev = await c.query<{ n: number }>("SELECT count(*)::int AS n FROM ops.verifications WHERE op_id = $1", [opId]);
     return { op: rows[0], attempt: prev.rows[0]!.n + 1 };
@@ -66,7 +66,7 @@ export async function verifyMailOp(deps: VerifierDeps, tenantId: string, opId: s
       [opId, attempt, outcome, JSON.stringify({ ...observed, mismatches })]);
     await append(c, {
       tenantId, component: COMPONENT, eventType: `verify.${outcome}`, actorIdentity: VERIFIER_IDENTITY, env: deps.env, sim: deps.sim,
-      correlation: { op: opId, apv: op.approval_id }, payload: { op_id: opId, attempt, mismatches },
+      correlation: { op: opId, apv: op.approval_id }, payload: { op_id: opId, op: op.op, attempt, mismatches },
     });
     if (alerted) {
       await c.query("INSERT INTO ops.alerts (tenant_id, kind, severity, detail) VALUES ($1, $2, $3, $4)", [tenantId, alert.kind, alert.severity, JSON.stringify(alert.detail)]);

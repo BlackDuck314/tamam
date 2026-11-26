@@ -6,7 +6,7 @@
  * The page shows canonical content from the stored approval (not from model output) and the hash prefix.
  */
 import { randomBytes } from "node:crypto";
-import { append, type AuditEnv } from "@tamam/audit";
+import { append, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import type { SigningKey, TrustedKey } from "@tamam/canonical/seal";
 import { signoff, type Approval } from "@tamam/core-approval";
 import { withTenant } from "@tamam/db";
@@ -88,7 +88,8 @@ async function audited<T>(ctx: LinkCtx, session: Session, token: string, fn: () 
     if (e instanceof LinkError) {
       await withTenant(ctx.client, session.tenantId, () => append(ctx.client, {
         tenantId: session.tenantId, component: "api", eventType: "approval.link_rejected", actorIdentity: `human:${session.personId}`, env: ctx.env,
-        sim: ctx.sim ?? false, ts: clock(ctx), payload: { reason: e.reason, session: session.sid, token_prefix: token.slice(-12) },
+        sim: ctx.sim ?? false, ts: clock(ctx), correlation: { ses: session.sid, req: newCorrelationId("req") },
+        payload: { reason: e.reason, session: session.sid, token_prefix: token.slice(-12) },
       }), "tamam_app");
     }
     throw e;

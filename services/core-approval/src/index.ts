@@ -78,8 +78,8 @@ export interface Approval { id: string; tenantId: string; state: string; content
  */
 export async function requestApproval(client: pg.ClientBase, input: RequestApprovalInput, ctx: ApprovalCtx): Promise<Approval> {
   return withTenant(client, input.tenantId, async () => {
-    const dec = await client.query<{ outcome: string; action_type: string; required_approvers: string[]; request: { recipients?: string[] } }>(
-      "SELECT outcome, action_type, required_approvers, request FROM ops.decisions WHERE id = $1 AND tenant_id = $2", [input.decisionId, input.tenantId]);
+    const dec = await client.query<{ outcome: string; action_type: string; required_approvers: string[]; request: { recipients?: string[] }; correlation_id: string }>(
+      "SELECT outcome, action_type, required_approvers, request, correlation_id FROM ops.decisions WHERE id = $1 AND tenant_id = $2", [input.decisionId, input.tenantId]);
     const d = dec.rows[0];
     if (!d) throw new ApprovalError("not_found", `decision ${input.decisionId}`);
     if (d.outcome === "refuse") throw new ApprovalError("refused_decision", "a refused decision cannot be approved");
@@ -105,7 +105,8 @@ export async function requestApproval(client: pg.ClientBase, input: RequestAppro
       [a.id, a.tenantId, input.decisionId, input.op, Buffer.from(a.contentSha256, "hex"), JSON.stringify(canonical), a.requiredApprovers, a.expiresAt, now]);
     await append(client, {
       tenantId: a.tenantId, component: COMPONENT, eventType: "approval.requested", actorIdentity: APPROVAL_ISSUER, env: ctx.env, sim: ctx.sim ?? false,
-      correlation: { dec: input.decisionId, apv: a.id }, ts: now,
+      // thr links the approval to the thread the policy decision was made in (FR-OB-1).
+      correlation: { thr: d.correlation_id, dec: input.decisionId, apv: a.id }, ts: now,
       payload: { approval_id: a.id, op: input.op, content_sha256: a.contentSha256, required_approvers: a.requiredApprovers, expires_at: a.expiresAt.toISOString() },
       body: input.canonical.body,
     });

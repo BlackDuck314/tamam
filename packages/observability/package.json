@@ -1,0 +1,34 @@
+{
+  "name": "@tamam/observability",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "S1-18 observability v0: alert router with named owners + sinks, uptime probe (5-min CI schedule); metric views live in @tamam/db migration 0092",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "probe": "tsx src/probe-cli.ts"
+  },
+  "dependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@tamam/core-actor": "workspace:*",
+    "@tamam/core-approval": "workspace:*",
+    "@tamam/core-policy": "workspace:*",
+    "@tamam/core-reconciler": "workspace:*",
+    "@tamam/core-verifier": "workspace:*",
+    "@tamam/canonical": "workspace:*",
+    "@tamam/policy-rules": "workspace:*",
+    "@tamam/totul-port": "workspace:*",
+    "@tamam/totul-sim": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15"
+  }
+}

@@ -15,7 +15,7 @@
  * reserved `_unattributed` chain so an attacker cannot write into a tenant's chain. Accepted ops are recorded in
  * ops.actor_ops together with their audit event. What is sent is re-read from the sealed canonical payload in the DB.
  */
-import { append, type AuditEnv } from "@tamam/audit";
+import { append, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import { verifyEnvelope, type TrustedKey } from "@tamam/canonical/seal";
 import { withTenant } from "@tamam/db";
 import { TotulError, mailContentHash, type SealedMail } from "@tamam/totul-port";
@@ -73,7 +73,7 @@ export function createActor(o: ActorOptions): Actor {
   const audit = (tenantId: string, eventType: string, payload: AuditPayload, correlation: Record<string, string>) =>
     append(c, { tenantId, component: COMPONENT, eventType, actorIdentity: ACTOR_IDENTITY, env: o.env, sim: o.sim, correlation, payload, ts: now() });
 
-  async function refuse(tenantId: string, reason: Refusal, detail: string, corr: Record<string, string> = {}): Promise<SubmitResult> {
+  async function refuse(tenantId: string, reason: Refusal, detail: string, corr: Record<string, string> = { req: newCorrelationId("req") }): Promise<SubmitResult> {
     await tx(tenantId, () => audit(tenantId, "actor.op.refused", { reason, detail }, corr));
     return { status: "refused", reason, detail };
   }
