@@ -35,7 +35,7 @@ async function insertFact(over: Record<string, unknown>): Promise<void> {
 describe("migrations", () => {
   it("are recorded and a second run applies nothing", async () => {
     const { rows } = await c.query("SELECT name FROM schema_migrations ORDER BY name");
-    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql", "0004_ops.sql", "0005_platform.sql"]);
+    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql", "0004_ops.sql", "0005_platform.sql", "0090_brain_tenant_keys.sql"]);
     expect(await migrate(c)).toEqual([]);
   });
   it("create the §5.1 tables and the confirmed-facts view, with RLS enabled", async () => {
@@ -163,5 +163,51 @@ describe("sandbox fixture v1", () => {
   it("training-lead permission set excludes the payroll domain", async () => {
     const { rows } = await withTenant(c, TENANT, () => c.query("SELECT domains FROM brain.permission_sets WHERE role_id = 'rol_training_lead'"), "tamam_app");
     expect(rows).toEqual([{ domains: ["training"] }]);
+  });
+});
+
+describe("#37 (S2-01): brain keys are tenant-scoped", () => {
+  const S1 = "ten_judge_sess_a";
+  const S2 = "ten_judge_sess_b";
+  const fx = readFixture();
+  let c2: pg.Client;
+  beforeAll(async () => {
+    c2 = new (c.constructor as typeof pg.Client)({ connectionString: db.url });
+    await c2.connect();
+  });
+  afterAll(async () => c2?.end());
+
+  it("two concurrent sandbox sessions load fixture v1 into ONE database without colliding", async () => {
+    const [a, b] = await Promise.all([loadFixture(c, S1, fx), loadFixture(c2, S2, fx)]);
+    expect(a).toEqual(b);
+    for (const [cl, t] of [[c, S1], [c2, S2]] as const) {
+      const { rows } = await withTenant(cl, t, () => cl.query("SELECT count(*)::int AS n, count(DISTINCT tenant_id)::int AS t FROM brain.entities WHERE kind = 'person'"), "tamam_app");
+      expect(rows[0]).toEqual({ n: 40, t: 1 });
+      const boss = await withTenant(cl, t, () => cl.query("SELECT subject_id, tenant_id FROM brain.v_confirmed_facts WHERE predicate = 'manager_of' AND object_id = 'per_noor'"), "tamam_policy");
+      expect(boss.rows).toEqual([{ subject_id: "per_karim", tenant_id: t }]);
+    }
+    // Same entity id, two tenants, two rows.
+    const { rows } = await c.query("SELECT tenant_id FROM brain.entities WHERE id = 'per_noor' AND tenant_id IN ($1, $2) ORDER BY 1", [S1, S2]);
+    expect(rows.map((r) => r.tenant_id)).toEqual([S1, S2]);
+  });
+  it("the primary keys are (tenant_id, id[, version])", async () => {
+    const { rows } = await c.query(`SELECT conrelid::regclass::text AS t, pg_get_constraintdef(oid) AS def FROM pg_constraint
+      WHERE contype = 'p' AND connamespace = 'brain'::regnamespace AND conrelid::regclass::text IN ('brain.entities','brain.facts','brain.permission_sets') ORDER BY 1`);
+    expect(rows).toEqual([
+      { t: "brain.entities", def: "PRIMARY KEY (tenant_id, id)" },
+      { t: "brain.facts", def: "PRIMARY KEY (tenant_id, id)" },
+      { t: "brain.permission_sets", def: "PRIMARY KEY (tenant_id, id, version)" },
+    ]);
+  });
+  it("a fact cannot reference another tenant's entity, even with the same id (composite FK)", async () => {
+    // per_b1 exists only in T2; the superuser bypasses RLS, so only the FK can stop this.
+    await expect(c.query(`INSERT INTO brain.facts (id, tenant_id, subject_id, predicate, object_id, source, observed_at, confidence, status)
+      VALUES ('fct_cross1', $1, 'per_a1', 'manager_of', 'per_b1', 'totul:directory', now(), 1, 'proposed')`, [T1])).rejects.toThrow(/facts_object_fkey/);
+    await expect(c.query(`INSERT INTO brain.permission_sets (id, version, tenant_id, role_id, domains, action_types, recipient_classes, publish_targets, modes, sha256, created_by)
+      VALUES ('ps_x', 1, $1, 'rol_training_lead', '{}', '{}', '{}', '{}', '{}', sha256('x'), 'test')`, [T1])).rejects.toThrow(/permission_sets_role_fkey/);
+  });
+  it("RLS still isolates the two sessions (app sees only its own tenant)", async () => {
+    const { rows } = await withTenant(c, S1, () => c.query("SELECT DISTINCT tenant_id FROM brain.facts"), "tamam_app");
+    expect(rows).toEqual([{ tenant_id: S1 }]);
   });
 });

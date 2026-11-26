@@ -148,22 +148,24 @@ describe("T-MCP-03: the MCP tool surface has no action verbs; the only write is 
 });
 
 describe("directory sync from the Totul READ port (TotulSim)", () => {
-  // Entity ids are globally unique (brain.entities PK), so the synced tenant gets its own database.
+  // #37: brain keys are (tenant_id, id), so the synced tenant shares the database with tenant T, which already
+  // holds the same fixture ids (per_noor, per_karim, ...). Own connection, same database.
   const S = "ten_sync";
   let sb: Brain;
-  let sdb: Awaited<ReturnType<typeof freshDatabase>>;
+  let sdb: { client: pg.Client; url: string };
   const sim = createTotulSim({
     seed: seedFromFixture(fx), session: S, sitesDir: mkdtempSync(join(tmpdir(), "tamam-brain-sites-")), webhookKey: Buffer.from("sim-only-test-key-not-a-secret"),
   });
   beforeAll(async () => {
-    sdb = await freshDatabase(inject("pgUrl"));
+    sdb = { client: new pg.Client({ connectionString: db.url }), url: db.url };
+    await sdb.client.connect();
     sb = createBrain({ client: sdb.client, env: "test", sim: true, now: () => new Date(`${TODAY}T09:00:00Z`) });
     // Phrase aliases are tenant configuration (seeded at onboarding), not directory data.
     await sb.tx(S, async () => {
       for (const a of fx.aliases) await sdb.client.query("INSERT INTO brain.aliases (tenant_id, phrase, entity_kind, resolver) VALUES ($1,$2,$3,$4)", [S, a.phrase, a.entity_kind, a.resolver]);
     });
   });
-  afterAll(async () => sdb.drop());
+  afterAll(async () => sdb.client.end());
 
   it("the first sync creates people and confirmed facts and emits person.joined for the 3 joiners", async () => {
     const listener = new pg.Client({ connectionString: sdb.url });
