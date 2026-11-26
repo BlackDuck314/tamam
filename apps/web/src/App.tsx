@@ -2,7 +2,7 @@
  * Workspace shell (S1-09): status bar · nav rail · work area (Home or thread) · Tam dock.
  * Routing is hash-based (#/home, #/t/{thr}) so the build is a static export for Cloudflare Pages.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { BrakesState, ThreadApi } from "./api/threadApi.js";
 import type { ComposerApi } from "./email/composerApi.js";
 import { inferResumeCondition } from "./api/threadApi.js";
@@ -13,7 +13,8 @@ import { GenRender, NavContext, type NavAction } from "./registry/generative/ind
 import { FxKillSwitchBanner } from "./registry/controls/index.js";
 import { Inbox, ParkedList, suggestionFromReader } from "./shell/Home.js";
 import { ThreadView } from "./shell/ThreadView.js";
-import { TamDock, type AvatarState } from "./shell/TamDock.js";
+import { TamDock } from "./shell/TamDock.js";
+import { DOCK_SCOPE, EMPTY_TAM, avatarFor, itemSpec, reduceTam, type TamPort } from "./tam/tamStream.js";
 
 type Route = { name: "home" } | { name: "thread"; id: string };
 
@@ -30,7 +31,8 @@ const NAV: { id: string; label: string; icon: string; href: string; roles: reado
   { id: "audit", label: "Audit", icon: "✓", href: "#/audit", roles: ["it-admin", "auditor"] },
 ];
 
-export function App({ api, inbox, reader, composer }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort; composer: ComposerApi }) {
+export function App({ api, inbox, reader, composer, tam }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort; composer: ComposerApi; tam: TamPort }) {
+  const [tamView, dispatchTam] = useReducer(reduceTam, EMPTY_TAM);
   const [route, setRoute] = useState<Route>(() => parseHash(location.hash));
   const [threads, setThreads] = useState<Thread[]>([]);
   const [brakes, setBrakes] = useState<BrakesState>({ held: false });
@@ -53,6 +55,16 @@ export function App({ api, inbox, reader, composer }: { api: ThreadApi; inbox: I
   }, []);
 
   const thread = route.name === "thread" ? threads.find((t) => t.id === route.id) : undefined;
+
+  // S1-10: the resident Tam's stream (one per signed-in user) and the next-step card for the open thread.
+  useEffect(() => tam.connect(dispatchTam), [tam]);
+  const focusKey = thread ? `${thread.id}|${thread.title}|${thread.nextStep ?? ""}` : "";
+  useEffect(() => {
+    if (!focusKey || !tamView.connected) return;
+    const [id, title, next] = focusKey.split("|");
+    void tam.focus(id!, title!, next || undefined).catch(() => undefined);
+  }, [tam, focusKey, tamView.connected]);
+  const onAsk = useCallback((text: string) => { void tam.send(thread?.id ?? null, text).catch(() => undefined); }, [tam, thread]);
   const replace = useCallback((t: Thread) => setThreads((ts) => ts.map((x) => (x.id === t.id ? t : x))), []);
 
   const commitView = useCallback(async (viewId: string) => {
@@ -139,7 +151,11 @@ export function App({ api, inbox, reader, composer }: { api: ThreadApi; inbox: I
 
 
   const suggestion = route.name === "home" && readerOut && !dismissed.has(readerOut.mailId) ? suggestionFromReader(readerOut) : null;
-  const avatar: AvatarState = thread?.state === "done" && thread.evidence ? "done" : session ? "thinking" : suggestion ? "waiting" : thread?.state === "live" ? "working" : "idle";
+  // Gold/done is driven by the Verifier SSE event for this thread, not by stored thread evidence (S1-10).
+  const avatar = avatarFor(tamView, { threadId: thread?.id ?? null, rolodex: !!session, homeSuggestion: !!suggestion, threadLive: thread?.state === "live" });
+  const verified = thread ? tamView.verified[thread.id] : undefined;
+  const nextCard = thread && !dismissed.has(thread.id) ? tamView.suggestions[thread.id] : undefined;
+  const dockItems = tamView.items[thread?.id ?? DOCK_SCOPE] ?? [];
   const scope = thread ? `Thread · ${thread.title} · ${thread.views.length} views · brain (read)` : "Inbox · this message · brain (read)";
   const nav = useMemo(() => NAV.filter((n) => n.roles.includes(USER.role)), []);
 
@@ -181,10 +197,12 @@ export function App({ api, inbox, reader, composer }: { api: ThreadApi; inbox: I
             <p className="muted empty">Thread not found. <a className="internal-link" href="#/home">Back to Home</a></p>
           )}
         </main>
-        <TamDock ref={composerRef} state={avatar} scope={scope} owner={USER.first}>
+        <TamDock ref={composerRef} state={avatar} scope={scope} owner={USER.first} onAsk={onAsk} connected={tamView.connected}>
           {suggestion ? <div data-testid="request-suggestion"><GenRender spec={suggestion} /></div> : null}
-          {thread?.state === "done" && thread.evidence ? (
-            <p className="done-toast" role="status">Tamam — {thread.evidence.label}. <a className="internal-link" href={`#/audit/${thread.evidence.auditEventId}`}>Evidence</a></p>
+          {nextCard ? <div data-testid="next-step-card"><GenRender spec={nextCard} /></div> : null}
+          {dockItems.map((i, n) => <div key={n} data-testid="tam-stream-item"><GenRender spec={itemSpec(i)} /></div>)}
+          {verified ? (
+            <p className="done-toast" role="status" data-testid="verified-toast">Tamam — {verified.label}.{verified.evidenceSeq !== null ? <> <a className="internal-link" href={`#/audit/${verified.evidenceSeq}`}>Evidence</a></> : null}</p>
           ) : null}
         </TamDock>
       </div>

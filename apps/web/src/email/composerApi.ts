@@ -23,7 +23,8 @@ export interface ComposerApi {
   slots(withIds: string[]): Promise<FreeBusy>;
   prepareMail(input: { to: string[]; subject: string; body: string; attachment?: { name: string; sha256: string } }): Promise<Prepared>;
   prepareEvent(input: { attendees: string[]; title: string; start: string; end: string; roomId: string | null }): Promise<Prepared>;
-  approve(approvalId: string): Promise<ApproveResult>;
+  /** `threadId` lets the api publish the Verifier event for this thread on the Tam stream (done/gold, S1-10). */
+  approve(approvalId: string, threadId?: string): Promise<ApproveResult>;
 }
 
 export const isRefusal = (p: Prepared): p is Refusal => "refused" in p;
@@ -41,5 +42,5 @@ export class HttpComposerApi implements ComposerApi {
   slots(withIds: string[]) { return this.call<FreeBusy>(`/slots?with=${withIds.map(encodeURIComponent).join(",")}`); }
   prepareMail(input: Parameters<ComposerApi["prepareMail"]>[0]) { return this.call<Prepared>("/mail", { method: "POST", body: input }); }
   prepareEvent(input: Parameters<ComposerApi["prepareEvent"]>[0]) { return this.call<Prepared>("/event", { method: "POST", body: input }); }
-  approve(id: string) { return this.call<ApproveResult>(`/approvals/${encodeURIComponent(id)}/approve`, { method: "POST", body: {} }); }
+  approve(id: string, threadId?: string) { return this.call<ApproveResult>(`/approvals/${encodeURIComponent(id)}/approve`, { method: "POST", body: threadId ? { threadId } : {} }); }
 }

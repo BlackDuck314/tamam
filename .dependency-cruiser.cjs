@@ -44,8 +44,8 @@ module.exports = {
       name: "gateway-client-only-outside-gateway",
       comment: "§11/INV-3: outside the gateway, only its credential-free client entry (types + HTTP client) may be imported.",
       severity: "error",
-      // Test code may wire a real in-process gateway against a local fake provider.
-      from: { pathNot: "^(services/model-gateway/|services/[^/]+/test/|tests/)" },
+      // Test code (incl. the web E2E global setup) may wire a real in-process gateway against a local fake provider.
+      from: { pathNot: "^(services/model-gateway/|services/[^/]+/test/|apps/[^/]+/(test|e2e)/|tests/)" },
       to: { path: "^services/model-gateway/src/", pathNot: "^services/model-gateway/src/(client|schema)\\.ts$" },
     },
     {
@@ -68,6 +68,13 @@ module.exports = {
       severity: "error",
       from: { path: "^apps/web/src/registry/generative/" },
       to: { path: "^apps/web/src/registry/controls/" },
+    },
+    {
+      name: "no-fakes-in-prod",
+      comment: "S1-25: production code (services/*/src, packages/*/src, apps/*/src) must not import test doubles (`src/testing*`, `src/fakes*`: FakeRuntime, StubDrafter, fake providers). Only test code may.",
+      severity: "error",
+      from: { path: "^(services|packages|apps)/[^/]+/src/", pathNot: "^(services|packages|apps)/[^/]+/src/(testing|fakes)(\\.tsx?$|/)" },
+      to: { path: "^(services|packages|apps)/[^/]+/src/(testing|fakes)(\\.tsx?$|/)" },
     },
     {
       name: "no-circular",

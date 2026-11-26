@@ -33,6 +33,10 @@ export interface Resolution {
 }
 export interface Joiner extends EntityRef { startDate: string; email: string | null }
 export interface Recipient extends EntityRef { email: string }
+export interface PersonCard extends Recipient { title: string }
+/** `course.completed` is recorded as this confirmed predicate (brain predicates are snake_case). */
+export const COMPLETION_PREDICATE = "course_completed" as const;
+export const COMPLETION_SOURCE = "system:completion" as const;
 export interface PermissionSet {
   id: string; version: number; roleId: string; domains: string[]; actionTypes: string[]; recipientClasses: string[];
   publishTargets: string[]; modes: string[]; sha256: string;
@@ -258,6 +262,53 @@ export function createBrain(opts: BrainOptions) {
             ORDER BY word_similarity(lower($1), lower(e.display_name)) DESC, e.display_name LIMIT $2`, [query, Math.min(limit, 50)]);
         return rows.map((r) => ({ id: r.id, kind: r.kind, displayName: r.display_name, email: r.email }));
       });
+    },
+
+    /**
+     * A confirmed person with exactly one confirmed email, or null (unknown ids and people without a confirmed address
+     * are never mailed, INV-2). `title` is the directory display title (entity attrs), display only.
+     */
+    person(tenantId: string, personId: string): Promise<PersonCard | null> {
+      return tx(tenantId, async () => {
+        const { rows } = await q<{ display_name: string; attrs: Record<string, unknown> }>(
+          "SELECT display_name, attrs FROM brain.entities WHERE id = $1 AND kind = 'person'", [personId]);
+        const e = rows[0];
+        if (!e) return null;
+        const emails = [...new Set((await confirmedFacts("predicate = 'email' AND subject_id = $1", [personId])).map((r) => String(r.object_value)))];
+        if (emails.length !== 1) return null;
+        return { id: personId, kind: "person", displayName: e.display_name, email: emails[0]!, title: typeof e.attrs["title"] === "string" ? e.attrs["title"] : "" };
+      });
+    },
+
+    /**
+     * `course.completed` → a CONFIRMED brain fact (S1-25). The only system-confirmed write besides directory sync:
+     * the completion service has already verified a signed, unreplayed token, so the fact is evidence, not a model
+     * claim (source and confirmer `system:completion`). Idempotent per (person, course version).
+     */
+    recordCourseCompleted(tenantId: string, ev: { personId: string; courseVersion: string; runId: string }): Promise<{ fact: Fact; created: boolean }> {
+      return tx(tenantId, async () => {
+        if (!/^[A-Za-z0-9_.:-]{1,64}$/.test(ev.courseVersion)) throw new BrainError("invalid", "bad course version");
+        if ((await refs([ev.personId])).length !== 1) throw new BrainError("not_found", `unknown person ${ev.personId}`);
+        const existing = await confirmedFacts("subject_id = $1 AND predicate = $2 AND object_value #>> '{}' = $3", [ev.personId, COMPLETION_PREDICATE, ev.courseVersion]);
+        if (existing[0]) return { fact: toFact(existing[0]), created: false };
+        const id = factId();
+        const at = now();
+        const { rows } = await q<FactRow>(
+          `INSERT INTO brain.facts (id, tenant_id, subject_id, predicate, object_id, object_value, source, observed_at, confidence, status, confirmed_by, confirmed_at)
+           VALUES ($1,$2,$3,$4,NULL,$5,$6,$7,1,'confirmed',$6,$7) RETURNING *`,
+          [id, tenantId, ev.personId, COMPLETION_PREDICATE, JSON.stringify(ev.courseVersion), COMPLETION_SOURCE, at]);
+        await append(client, {
+          tenantId, component: COMPONENT, eventType: "brain.fact_recorded", actorIdentity: COMPLETION_SOURCE, env: opts.env, sim: opts.sim ?? false, ts: at,
+          correlation: { fact: id, run: ev.runId }, payload: { fact_id: id, subject_id: ev.personId, predicate: COMPLETION_PREDICATE, event: "course.completed", course_version: ev.courseVersion },
+        });
+        return { fact: toFact(rows[0]!), created: true };
+      });
+    },
+
+    /** Has the person a confirmed `course_completed` fact for this course version? */
+    hasCompleted(tenantId: string, personId: string, courseVersion: string): Promise<boolean> {
+      return tx(tenantId, async () =>
+        (await confirmedFacts("subject_id = $1 AND predicate = $2 AND object_value #>> '{}' = $3", [personId, COMPLETION_PREDICATE, courseVersion])).length > 0);
     },
 
     /** The only write open to Tams/MCP: a fact that is ALWAYS `proposed` (FR-BR-6). */

@@ -5,3 +5,5 @@ export * from "./links.js";
 export * from "./proposals.js";
 export * from "./session.js";
 export * from "./users.js";
+export * from "./tam.js";
+export * from "./sandbox.js";

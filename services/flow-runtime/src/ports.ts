@@ -1,12 +1,11 @@
 /**
  * Ports the flow runtime depends on. Each has a v0 implementation here and a documented later wiring:
  *  - Clock: system clock in the pilot; SimClock in tests and the sandbox (offset/advanceable).
- *  - BrainRead: reads CONFIRMED facts straight from Postgres in v0. Later: the brain service client (S1-07, built in
- *    the platform worktree), same shape.
+ *  - BrainRead: the S1-07 brain service (`brainService(createBrain(...))`, S1-25): confirmed people, and the
+ *    `course.completed` confirmed fact.
  *  - ActorPort: the in-process Actor in v0/tests. Later: the `core` graphile queue in front of the Actor process.
  */
-import { withTenant } from "@tamam/db";
-import type pg from "pg";
+import type { Brain } from "@tamam/brain";
 
 export interface Clock { now(): Date }
 export const systemClock: Clock = { now: () => new Date() };
@@ -28,22 +27,30 @@ export class SimClock implements Clock {
 }
 
 export interface BrainPerson { id: string; displayName: string; email: string }
+/**
+ * What the flow runtime reads from (and records in) the brain. Production wiring is `brainService(brain)` over the S1-07
+ * brain service (S1-25); there is no direct-SQL brain path any more.
+ */
 export interface BrainRead {
   /** A confirmed person with a confirmed email, or null (unknown ids are never mailed, INV-2). */
-  person(client: pg.ClientBase, tenantId: string, personId: string): Promise<BrainPerson | null>;
+  person(tenantId: string, personId: string): Promise<BrainPerson | null>;
+  /** `course.completed` → confirmed brain fact (`system:completion`), idempotent. */
+  recordCourseCompleted(tenantId: string, ev: { personId: string; courseVersion: string; runId: string }): Promise<{ created: boolean }>;
+  /** The `not_completed` condition reads the confirmed completion fact. */
+  hasCompleted(tenantId: string, personId: string, courseVersion: string): Promise<boolean>;
 }
 
-/** v0 BrainRead over `brain.v_confirmed_facts` (tenant-scoped, confirmed only, INV-14). */
-export const pgBrain: BrainRead = {
-  person: (c, tenantId, personId) => withTenant(c, tenantId, async () => {
-    const { rows } = await c.query<{ display_name: string; email: string }>(
-      `SELECT e.display_name, f.object_value #>> '{}' AS email FROM brain.v_confirmed_facts f
-         JOIN brain.entities e ON e.id = f.subject_id AND e.tenant_id = f.tenant_id
-        WHERE f.subject_id = $1 AND f.predicate = 'email' AND e.kind = 'person' ORDER BY f.id LIMIT 1`, [personId]);
-    const r = rows[0];
-    return r ? { id: personId, displayName: r.display_name, email: r.email } : null;
-  }, "tamam_app"),
-};
+/** The brain service (S1-07) as the flow runtime's BrainRead. It runs on the brain's own connection. */
+export function brainService(brain: Pick<Brain, "person" | "recordCourseCompleted" | "hasCompleted">): BrainRead {
+  return {
+    person: async (tenantId, personId) => {
+      const p = await brain.person(tenantId, personId);
+      return p ? { id: p.id, displayName: p.displayName, email: p.email } : null;
+    },
+    recordCourseCompleted: async (tenantId, ev) => ({ created: (await brain.recordCourseCompleted(tenantId, ev)).created }),
+    hasCompleted: (tenantId, personId, v) => brain.hasCompleted(tenantId, personId, v),
+  };
+}
 
 export interface ActorSubmitResult { status: "done" | "held" | "queued" | "refused" | "failed"; opId?: string; externalRef?: string; reason?: string; error?: string }
 export interface MailContentLike { from: string; to: string[]; cc: string[]; subject: string; body: string }

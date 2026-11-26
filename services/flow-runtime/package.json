@@ -5,7 +5,8 @@
   "type": "module",
   "description": "Flow model, immutable versions, standing approvals, durable timers (graphile-worker) and the flow gate (S1-13)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./ops": "./src/ops.ts"
   },
   "scripts": {
     "lint": "eslint src test",
@@ -14,6 +15,7 @@
   },
   "dependencies": {
     "@tamam/audit": "workspace:*",
+    "@tamam/brain": "workspace:*",
     "@tamam/canonical": "workspace:*",
     "@tamam/completion": "workspace:*",
     "@tamam/core-approval": "workspace:*",

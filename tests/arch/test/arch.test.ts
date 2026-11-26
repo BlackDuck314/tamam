@@ -49,8 +49,23 @@ describe("architecture rules (dependency-cruiser)", () => {
     expect(v.filter((x) => x[0] === "services/model-gateway/src/providers.ts")).toEqual([]);
     expect(v).not.toContainEqual(["services/reader/src/seeded-violation.ts", "services/model-gateway/src/client.ts", "gateway-client-only-outside-gateway"]);
   });
+  it("forbid test doubles in production entrypoints, and allow them in test code (S1-25)", async () => {
+    const v = (await run(seededRoot, ["services"], false)).filter((x) => x.rule.name === "no-fakes-in-prod").map((x) => [x.from, x.to]);
+    expect(v).toEqual([
+      ["services/api/src/seeded-fakes.ts", "services/composer/src/testing.ts"],
+      ["services/api/src/seeded-fakes.ts", "services/tam-runtime/src/testing.ts"],
+    ]);
+  });
+  it("the real api wiring resolves the brain directory, gateway drafter and runtime port, and no double (S1-25)", async () => {
+    const res = await cruiseResult(repoRoot, ["services/api/src", "services/composer/src", "services/flow-runtime/src"], true);
+    expect(res.summary.violations).toEqual([]);
+    const deps = (src: string) => res.modules.find((m) => m.source === src)?.dependencies.map((d) => d.resolved) ?? [];
+    expect(deps("services/api/src/sandbox.ts")).toEqual(expect.arrayContaining(["services/composer/src/index.ts", "packages/tam-runtime-port/src/index.ts", "services/brain/src/index.ts"]));
+    const all = res.modules.filter((m) => /^services\/(api|composer|flow-runtime)\/src\//.test(m.source)).flatMap((m) => m.dependencies.map((d) => d.resolved));
+    expect(all.filter((r) => /\/src\/(testing|fakes)/.test(r))).toEqual([]);
+  });
   it("find no violations in the real workspace, while resolving workspace package imports", async () => {
-    const res = await cruiseResult(repoRoot, ["services", "packages", "tests"], true);
+    const res = await cruiseResult(repoRoot, ["services", "packages", "tests", "apps"], true);
     expect(res.summary.violations).toEqual([]);
     // Guard against a vacuous pass: the actor's `@tamam/totul-port/write` import must resolve to the source file
     // the INV-8 rule matches on.

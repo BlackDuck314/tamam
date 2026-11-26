@@ -14,6 +14,8 @@ const WEB = join(import.meta.dirname, "..");
 const SHOTS = join(WEB, "../../docs/design/build-screens");
 const PORT = 4317;
 const BASE = `http://127.0.0.1:${PORT}`;
+/** S1-08 dev-local sign-in (sandbox only; refused in pilot mode): every request, including the Tam SSE stream, is Noor. */
+const DEV_USER = { "x-tamam-dev-user": "noor.haddad@example.test" };
 
 function chromiumPath(): string | undefined {
   if (process.env.TAMAM_CHROMIUM) return process.env.TAMAM_CHROMIUM;
@@ -56,7 +58,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: "dark", reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: "dark", reducedMotion: "reduce", extraHTTPHeaders: DEV_USER });
   page = await ctx.newPage();
   page.on("console", (m) => { if (/Content Security Policy|Refused to/.test(m.text())) cspViolations.push(m.text()); });
   await page.goto(`${BASE}/#/home`);
@@ -199,16 +201,14 @@ describe("tabs + rolodex (FR-WS-2/3)", () => {
 });
 
 describe("dock, done state, kill switch, CSP", () => {
-  it("done thread: Tamam! star turns gold with evidence; live thread shows working", async () => {
+  it("stored thread evidence alone does not turn the dock gold (S1-10: only the Verifier SSE event does); live thread shows working", async () => {
     await page.locator(".thread-card", { hasText: "Manager onboarding v2" }).getByRole("button").first().click();
     await page.getByRole("tablist").waitFor();
-    await expect(page.getByTestId("avatar-state").textContent()).resolves.toMatch(/Tamam! Done/);
-    await expect(page.locator('svg[data-avatar-state="done"] .tam-fill-done').count()).resolves.toBe(2);
-    const fill = await page.locator(".tam-fill-done").first().evaluate((el) => getComputedStyle(el).fill);
-    expect(fill).toBe("rgb(242, 184, 75)"); // --done gold
-    await shot("07-dock-done-gold");
+    await page.locator('#tam-dock form[data-connected="yes"]').waitFor({ timeout: 10_000 });
+    await expect(page.getByTestId("avatar-state").textContent()).resolves.not.toMatch(/Tamam! Done/);
+    await expect(page.locator("#tam-dock .tam-fill-done").count()).resolves.toBe(0);
     await page.goto(`${BASE}/#/t/thr_safetyind`);
-    await expect(page.getByTestId("avatar-state").textContent()).resolves.toBe("Tam is working");
+    await expect.poll(() => page.getByTestId("avatar-state").textContent(), { timeout: 10_000 }).toBe("Tam is working");
   });
 
   it("kill switch held: red banner in every mode and approval disabled", async () => {

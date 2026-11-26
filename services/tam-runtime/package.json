@@ -1,0 +1,19 @@
+{
+  "name": "@tamam/tam-runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TamRuntime adapters (S1-10): LettaRuntime over Letta's documented REST/SSE API; FakeRuntime (./testing) for deterministic scenario tests",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/tam-runtime-port": "workspace:*"
+  }
+}

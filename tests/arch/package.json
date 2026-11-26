@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Architecture tests: T-ARCH-01 dependency rules",
   "scripts": {
-    "lint": "eslint test && cd ../.. && depcruise --config .dependency-cruiser.cjs services packages tests",
+    "lint": "eslint test && cd ../.. && depcruise --config .dependency-cruiser.cjs services packages tests apps",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   }
