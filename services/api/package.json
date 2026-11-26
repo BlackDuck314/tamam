@@ -17,9 +17,13 @@
     "@tamam/canonical": "workspace:*",
     "@tamam/core-approval": "workspace:*",
     "@tamam/db": "workspace:*",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "@tamam/brain": "workspace:*"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.1"
+    "@types/pg": "^8.23.1",
+    "@tamam/core-policy": "workspace:*",
+    "@tamam/policy-rules": "workspace:*",
+    "@tamam/reader": "workspace:*"
   }
 }
