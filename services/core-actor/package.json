@@ -15,6 +15,7 @@
     "@tamam/audit": "workspace:*",
     "@tamam/canonical": "workspace:*",
     "@tamam/db": "workspace:*",
+    "@tamam/templates": "workspace:*",
     "@tamam/totul-port": "workspace:*",
     "pg": "^8.23.1"
   },

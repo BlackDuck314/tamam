@@ -7,7 +7,10 @@
  *  2. issuer is the approval service or the flow gate (T-ARCH-02) → `caller_not_allowed`
  *  3. op supported, envelope not expired                          → `unsupported_op` / `expired`
  *  4. approval exists for this tenant/op and is sealed            → `missing_seal`; seal not expired → `expired`
- *  5. mailContentHash(content) = envelope hash = sealed hash      → `hash_mismatch`
+ *  4b. flow-gate envelopes (S1-13, INV-11): the approval is STANDING, bound to the envelope's flow version, which is
+ *      active and carries it; the op is in the version's catalogue and the content is a rendering of one of the
+ *      version's sealed templates (@tamam/templates)                → `missing_seal` / `unsupported_op` / `not_in_flow_version`
+ *  5. contentHash(content) = envelope hash (= sealed hash for one-shot) → `hash_mismatch`
  *  6. sender and every recipient on ops.actor_allowlist           → `not_allow_listed`
  *  7. idempotency: same key → same result and no second send; another envelope over a consumed one-shot seal → `replayed`
  *  8. brakes clear at execution time, else the op is held (INV-6)
@@ -18,7 +21,8 @@
 import { append, type AuditEnv } from "@tamam/audit";
 import { verifyEnvelope, type TrustedKey } from "@tamam/canonical/seal";
 import { withTenant } from "@tamam/db";
-import { TotulError, mailContentHash, type SealedMail } from "@tamam/totul-port";
+import { matchTemplate, type MessageTemplate } from "@tamam/templates";
+import { TotulError, eventContentHash, mailContentHash, type ExternalRef, type SealedEvent, type SealedMail } from "@tamam/totul-port";
 import type { TotulWrite } from "@tamam/totul-port/write";
 import type pg from "pg";
 
@@ -31,7 +35,11 @@ export const UNATTRIBUTED_TENANT = "_unattributed";
 /** The write capabilities the Actor is constructed with (write identity only). */
 export type ActorTotulPort = TotulWrite;
 
-export type Refusal = "bad_envelope" | "caller_not_allowed" | "expired" | "missing_seal" | "hash_mismatch" | "not_allow_listed" | "replayed" | "unsupported_op";
+export type Refusal = "bad_envelope" | "caller_not_allowed" | "expired" | "missing_seal" | "hash_mismatch" | "not_allow_listed" | "replayed" | "unsupported_op"
+  | "not_in_flow_version";
+/** Ops the Actor executes. `mail.send_template` comes only from the flow gate; the others only from the approval service. */
+export const SUPPORTED_OPS = ["mail.send", "mail.send_template", "calendar.create_event"] as const;
+export type SupportedOp = (typeof SUPPORTED_OPS)[number];
 export type SubmitResult =
   | { status: "done"; opId: string; externalRef: string; deduplicated: boolean }
   | { status: "held"; opId: string }
@@ -40,6 +48,30 @@ export type SubmitResult =
   | { status: "failed"; opId: string; error: string };
 
 export interface MailContent { from: string; to: string[]; cc: string[]; subject: string; body: string }
+/** Event content as sealed (S1-12): brain person ids, canonical ISO-8601 UTC times, room id or null (video call). */
+export interface EventContent { organizer: string; attendees: string[]; title: string; start: string; end: string; roomId: string | null }
+export type OpContent = MailContent | EventContent;
+
+const isEvent = (op: string) => op === "calendar.create_event";
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+const toSealedEvent = (e: EventContent): Omit<SealedEvent, "contentSha256"> => ({
+  organizer: e.organizer, attendees: e.attendees, title: e.title, start: new Date(e.start), end: new Date(e.end), ...(e.roomId ? { roomId: e.roomId } : {}),
+});
+/** The one content hash per op (decision a): the Totul port's hash functions. Null if the content has the wrong shape. */
+export function opContentHash(op: string, content: unknown): string | null {
+  const c = content as Record<string, unknown> | null;
+  if (!c || typeof c !== "object") return null;
+  const strs = (v: unknown) => Array.isArray(v) && v.every((x) => typeof x === "string");
+  if (isEvent(op)) {
+    const e = c as unknown as EventContent;
+    if (typeof e.organizer !== "string" || !strs(e.attendees) || typeof e.title !== "string" || !ISO.test(String(e.start)) || !ISO.test(String(e.end))
+      || !(e.roomId === null || typeof e.roomId === "string")) return null;
+    return eventContentHash(toSealedEvent(e));
+  }
+  const m = c as unknown as MailContent;
+  if (typeof m.from !== "string" || !strs(m.to) || !strs(m.cc ?? []) || typeof m.subject !== "string" || typeof m.body !== "string") return null;
+  return mailContentHash(m);
+}
 
 export interface ActorOptions {
   client: pg.ClientBase;
@@ -54,11 +86,14 @@ export interface ActorOptions {
 interface EnvelopePayload {
   [k: string]: string | number;
   op_id: string; tenant_id: string; op: string; approval_id: string; payload_sha256: string; idempotency_key: string; exp: number;
+  /** Flow-gate envelopes only: the flow version (and run) the op belongs to. */
+  flow_version_id: string;
+  run_id: string;
 }
 
 export interface Actor {
   /** Validate and record an op, then execute it. With `{ defer: true }` it is only queued (a worker runs `drain`). */
-  submit(envelope: unknown, content: MailContent, opts?: { defer?: boolean }): Promise<SubmitResult>;
+  submit(envelope: unknown, content: OpContent, opts?: { defer?: boolean }): Promise<SubmitResult>;
   /** Execute queued ops for a tenant in FIFO (`seq`) order; stops at the first op the brakes hold. */
   drain(tenantId: string): Promise<SubmitResult[]>;
 }
@@ -84,8 +119,10 @@ export function createActor(o: ActorOptions): Actor {
     const claim = await tx(tenantId, async () => {
       await c.query("SELECT pg_advisory_xact_lock_shared(hashtextextended('ops.brakes:' || $1, 0))", [tenantId]);
       const brakes = await c.query<{ engaged: boolean }>("SELECT engaged FROM ops.brakes WHERE tenant_id = $1", [tenantId]);
-      const op = await c.query<{ state: string; idempotency_key: string; canonical: MailContent; content_sha256: Buffer; payload_sha256: Buffer; external_ref: string | null; approval_id: string; refusal: string | null }>(
-        `SELECT o.state, o.idempotency_key, o.external_ref, o.payload_sha256, o.approval_id, o.refusal, a.canonical, a.content_sha256
+      const op = await c.query<{ state: string; op: string; idempotency_key: string; canonical: OpContent; content_sha256: Buffer; payload_sha256: Buffer;
+        external_ref: string | null; approval_id: string; refusal: string | null; kind: string }>(
+        `SELECT o.state, o.op, o.idempotency_key, o.external_ref, o.payload_sha256, o.approval_id, o.refusal, a.kind,
+                COALESCE(o.content, a.canonical) AS canonical, a.content_sha256
            FROM ops.actor_ops o JOIN ops.approvals a ON a.id = o.approval_id WHERE o.id = $1 AND o.tenant_id = $2 FOR UPDATE OF o`, [opId, tenantId]);
       const row = op.rows[0]!;
       if (row.state === "done") return { kind: "done" as const, ref: row.external_ref! };
@@ -97,8 +134,10 @@ export function createActor(o: ActorOptions): Actor {
         }
         return { kind: "held" as const };
       }
-      // Re-derive the hash from the sealed bytes at execution time (INV-1), not from anything the caller sent.
-      if (mailContentHash(row.canonical) !== row.content_sha256.toString("hex") || !row.payload_sha256.equals(row.content_sha256)) {
+      // Re-derive the hash from the stored bytes at execution time (INV-1), not from anything the caller sent.
+      // One-shot: the sealed payload must still hash to the seal. Standing: the op's rendered content to its own hash.
+      const h = opContentHash(row.op, row.canonical);
+      if (h !== row.payload_sha256.toString("hex") || (row.kind === "one_shot" && !row.payload_sha256.equals(row.content_sha256))) {
         throw new Error(`INV-1: sealed content of ${opId} no longer hashes to its seal`);
       }
       await c.query("UPDATE ops.actor_ops SET state = 'executing' WHERE id = $1", [opId]);
@@ -109,13 +148,20 @@ export function createActor(o: ActorOptions): Actor {
     if (claim.kind === "final") return { status: "failed", opId, error: claim.error };
     if (claim.kind === "held") return { status: "held", opId };
     const { row } = claim;
-    const mail: SealedMail = { from: row.canonical.from, to: row.canonical.to, cc: row.canonical.cc, subject: row.canonical.subject, body: row.canonical.body, contentSha256: row.content_sha256.toString("hex") };
+    const sha = row.payload_sha256.toString("hex");
     try {
       // The Totul call is idempotent on the key, so a crash between send and commit re-sends nothing.
-      const ref = await o.totul.mail.send(mail, row.idempotency_key);
+      let ref: ExternalRef;
+      if (isEvent(row.op)) {
+        ref = await o.totul.calendar.createEvent({ ...toSealedEvent(row.canonical as EventContent), contentSha256: sha }, row.idempotency_key);
+      } else {
+        const m = row.canonical as MailContent;
+        const mail: SealedMail = { from: m.from, to: m.to, cc: m.cc ?? [], subject: m.subject, body: m.body, contentSha256: sha };
+        ref = await o.totul.mail.send(mail, row.idempotency_key);
+      }
       await tx(tenantId, async () => {
         await c.query("UPDATE ops.actor_ops SET state = 'done', external_ref = $2, done_at = $3 WHERE id = $1", [opId, ref.id, now()]);
-        await audit(tenantId, "actor.op.done", { op_id: opId, external_ref: ref.id, payload_sha256: mail.contentSha256 }, { op: opId, apv: row.approval_id });
+        await audit(tenantId, "actor.op.done", { op_id: opId, external_ref: ref.id, payload_sha256: sha }, { op: opId, apv: row.approval_id });
       });
       return { status: "done", opId, externalRef: ref.id, deduplicated: false };
     } catch (e) {
@@ -138,39 +184,65 @@ export function createActor(o: ActorOptions): Actor {
         return refuse(UNATTRIBUTED_TENANT, "bad_envelope", "envelope payload incomplete");
       }
       const t = p.tenant_id;
-      const corr = { op: p.op_id, apv: p.approval_id };
-      if (p.op !== "mail.send") return refuse(t, "unsupported_op", p.op, corr);
+      const corr: Record<string, string> = { op: p.op_id, apv: p.approval_id, ...(isStr(p.run_id) ? { run: p.run_id } : {}) };
+      if (!(SUPPORTED_OPS as readonly string[]).includes(p.op)) return refuse(t, "unsupported_op", p.op, corr);
+      const fromFlowGate = v.iss === "svc:flow-gate";
+      // mail.send_template exists only inside activated flows; flows only ever send templates in v0.
+      if (fromFlowGate !== (p.op === "mail.send_template")) return refuse(t, "unsupported_op", `${p.op} from ${v.iss}`, corr);
+      if (fromFlowGate && !isStr(p.flow_version_id)) return refuse(t, "bad_envelope", "flow-gate envelope without flow_version_id", corr);
       if (p.exp * 1000 <= now().getTime()) return refuse(t, "expired", "envelope expired", corr);
 
-      const { existing, a, allow } = await tx(t, async () => ({
+      const { existing, a, allow, fv } = await tx(t, async () => ({
         existing: (await c.query<{ id: string; state: string; approval_id: string }>(
           "SELECT id, state, approval_id FROM ops.actor_ops WHERE tenant_id = $1 AND idempotency_key = $2", [t, p.idempotency_key])).rows[0],
-        a: (await c.query<{ state: string; op: string; content_sha256: Buffer; expires_at: Date }>(
-          "SELECT state, op, content_sha256, expires_at FROM ops.approvals WHERE id = $1 AND tenant_id = $2", [p.approval_id, t])).rows[0],
+        a: (await c.query<{ state: string; op: string; kind: string; flow_version_id: string | null; content_sha256: Buffer; expires_at: Date }>(
+          "SELECT state, op, kind, flow_version_id, content_sha256, expires_at FROM ops.approvals WHERE id = $1 AND tenant_id = $2", [p.approval_id, t])).rows[0],
         allow: (await c.query<{ target_kind: string; target: string }>(
           "SELECT target_kind, target FROM ops.actor_allowlist WHERE tenant_id = $1 AND op = $2", [t, p.op])).rows,
+        fv: fromFlowGate ? (await c.query<{ state: string; standing_approval_id: string | null; sha256: Buffer; definition: { blocks?: { kind?: string; op?: string }[]; templates?: Record<string, MessageTemplate> } }>(
+          "SELECT state, standing_approval_id, sha256, definition FROM flow.flow_versions WHERE id = $1 AND tenant_id = $2", [p.flow_version_id, t])).rows[0] : undefined,
       }));
       if (existing && existing.approval_id !== p.approval_id) return refuse(t, "replayed", "idempotency key belongs to another approval", corr);
-      if (!a || a.state !== "sealed" || a.op !== p.op) return refuse(t, "missing_seal", a ? `approval is ${a.state}` : "no such approval", corr);
+      const wantKind = fromFlowGate ? "standing" : "one_shot";
+      const wantOp = fromFlowGate ? "flow.activate" : p.op;
+      if (!a || a.state !== "sealed" || a.op !== wantOp || a.kind !== wantKind) return refuse(t, "missing_seal", a ? `approval is ${a.state} ${a.kind} ${a.op}` : "no such approval", corr);
       if (a.expires_at.getTime() <= now().getTime()) return refuse(t, "expired", "seal expired", corr);
       const sealed = a.content_sha256.toString("hex");
-      const actual = mailContentHash(content);
-      if (p.payload_sha256 !== sealed || actual !== sealed) return refuse(t, "hash_mismatch", `content ${actual.slice(0, 12)} != seal ${sealed.slice(0, 12)}`, corr);
+      const actual = opContentHash(p.op, content);
+      if (fromFlowGate) {
+        // INV-11: the standing seal covers exactly this version, and the version is live under it.
+        if (!fv || a.flow_version_id !== p.flow_version_id || fv.standing_approval_id !== p.approval_id || fv.sha256.toString("hex") !== sealed) {
+          return refuse(t, "missing_seal", "standing approval not bound to this flow version", corr);
+        }
+        if (fv.state !== "active") return refuse(t, "missing_seal", `flow version is ${fv.state}`, corr);
+        const templates = Object.values(fv.definition.templates ?? {});
+        if (!(fv.definition.blocks ?? []).some((b) => b.kind === "action" && b.op === p.op) || !templates.some((tpl) => matchTemplate(tpl, content as MailContent))) {
+          return refuse(t, "not_in_flow_version", "content is not a rendering of a sealed template of this version", corr);
+        }
+        if (!actual || p.payload_sha256 !== actual) return refuse(t, "hash_mismatch", `content ${String(actual).slice(0, 12)} != envelope ${p.payload_sha256.slice(0, 12)}`, corr);
+      } else if (!actual || p.payload_sha256 !== sealed || actual !== sealed) {
+        return refuse(t, "hash_mismatch", `content ${String(actual).slice(0, 12)} != seal ${sealed.slice(0, 12)}`, corr);
+      }
 
       const lc = (s: string) => s.toLowerCase();
       const ok = (kind: "sender" | "recipient", addr: string) => allow.some((r) => r.target_kind === kind && lc(r.target) === lc(addr))
         || (kind === "recipient" && allow.some((r) => r.target_kind === "recipient_domain" && lc(addr).endsWith(`@${lc(r.target)}`)));
-      const bad = [...(ok("sender", content.from) ? [] : [content.from]), ...[...content.to, ...content.cc].filter((r) => !ok("recipient", r))];
+      const [sender, rcpts] = isEvent(p.op)
+        ? [(content as EventContent).organizer, (content as EventContent).attendees]
+        : [(content as MailContent).from, [...(content as MailContent).to, ...((content as MailContent).cc ?? [])]];
+      const bad = [...(ok("sender", sender) ? [] : [sender]), ...rcpts.filter((r) => !ok("recipient", r))];
       if (bad.length) return refuse(t, "not_allow_listed", `not allow-listed: ${bad.join(", ")}`, corr);
+      const payloadSha = fromFlowGate ? actual! : sealed;
 
       if (existing) return opts.defer ? { status: existing.state === "held" ? "held" : "queued", opId: existing.id } : execute(t, existing.id);
       try {
         await tx(t, async () => {
           await c.query(
-            `INSERT INTO ops.actor_ops (id, tenant_id, op, approval_id, idempotency_key, payload_sha256, envelope, issuer, state, sim, created_at)
-             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'queued',$9,$10)`,
-            [p.op_id, t, p.op, p.approval_id, p.idempotency_key, Buffer.from(sealed, "hex"), JSON.stringify(envelope), v.iss, o.sim, now()]);
-          await audit(t, "actor.op.accepted", { op_id: p.op_id, issuer: v.iss, payload_sha256: sealed, idempotency_key: p.idempotency_key }, corr);
+            `INSERT INTO ops.actor_ops (id, tenant_id, op, approval_id, idempotency_key, payload_sha256, envelope, issuer, state, sim, created_at, run_id, content, flow_version_id)
+             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'queued',$9,$10,$11,$12,$13)`,
+            [p.op_id, t, p.op, p.approval_id, p.idempotency_key, Buffer.from(payloadSha, "hex"), JSON.stringify(envelope), v.iss, o.sim, now(),
+              isStr(p.run_id) ? p.run_id : null, fromFlowGate ? JSON.stringify(content) : null, fromFlowGate ? p.flow_version_id : null]);
+          await audit(t, "actor.op.accepted", { op_id: p.op_id, op: p.op, issuer: v.iss, payload_sha256: payloadSha, idempotency_key: p.idempotency_key }, corr);
         });
       } catch (e) {
         // UNIQUE(approval_id) / PK(op_id): this one-shot seal already authorised another op.

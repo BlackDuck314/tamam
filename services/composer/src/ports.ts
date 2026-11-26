@@ -1,0 +1,26 @@
+/**
+ * Ports the composer depends on (S1-12). v0 ships fakes; the platform worktree builds the real ones.
+ *
+ *  - RecipientDirectory: the brain PICKER (S1-07 `GET /brain/v1/entities?kind=person&q=`). Recipients exist only as
+ *    brain person ids picked from this port; there is no API that takes a typed address (INV-2, FR-EM-1).
+ *  - Drafter: Tam's body draft (later: the Composer worker behind the model gateway, S1-06). Its output is plain
+ *    text the owner can edit; it never carries recipients or a send control.
+ */
+export interface Candidate {
+  /** Brain person id. */
+  id: string;
+  name: string;
+  title: string;
+  /** Display only; the server re-resolves the address from confirmed brain facts at seal time. */
+  email: string;
+  internal: boolean;
+}
+
+export interface RecipientDirectory {
+  search(q: string, limit?: number): Promise<Candidate[]>;
+  get(id: string): Promise<Candidate | null>;
+}
+
+export interface DraftRequest { ownerName: string; to: Candidate[]; topic: string }
+export interface Draft { subject: string; body: string; by: "tam-stub" }
+export interface Drafter { draft(r: DraftRequest): Promise<Draft> }

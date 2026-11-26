@@ -18,31 +18,43 @@ export interface ApprovalRecord {
   policy: { ruleId: string; preconditions: string[] };
   approvers: { name: string; status: "pending" | "approved" }[];
   expiresAt?: string;
+  /** Extra sealed facts shown as rows (e.g. When / Where for an invite, an attachment reference). */
+  facts?: { label: string; value: string }[];
 }
 
-export function FxApprovalFrame({ record, brakes, onApprove }: { record: ApprovalRecord; brakes: BrakesState; onApprove: (id: string) => void }) {
+/** Where the bound approval is in its life: only `pending` can be pressed. */
+export type ApprovalPhase = "pending" | "working" | "verified" | "failed";
+
+export function FxApprovalFrame({ record, brakes, onApprove, phase = "pending", testId }: {
+  record: ApprovalRecord; brakes: BrakesState; onApprove: (id: string) => void; phase?: ApprovalPhase; testId?: string;
+}) {
   const held = brakes.held;
-  const hashShort = record.contentSha256.slice(0, 8);
+  const hashShort = record.contentSha256.slice(0, 12);
+  const title = record.verb === "Send" ? "Send email" : record.verb === "Send invite" ? "Send invite" : "Approval needed";
+  const isInvite = record.verb === "Send invite";
   return (
-    <section className="fx-frame" data-registry="controls" aria-label={`Approval: ${record.effect}`}>
+    <section className="fx-frame" data-registry="controls" data-testid={testId} data-approval-id={record.id} data-phase={phase} aria-label={`Approval: ${record.effect}`}>
       <header className="fx-head">
         <span className="fx-lock" aria-hidden="true">🔒</span>
-        <h3>Approval needed</h3>
+        <h3>{title}</h3>
         <span className="mono muted small" dir="ltr">{record.id}</span>
       </header>
       <dl className="fx-grid">
         <dt>Effect</dt><dd>{record.effect}</dd>
-        <dt>Recipients</dt>
+        <dt>{isInvite ? "Attendees" : "Recipients"}</dt>
         <dd>{record.recipients.map((r) => <span key={r} className="chip">{r}</span>)}</dd>
+        {(record.facts ?? []).map((f) => [<dt key={`t-${f.label}`}>{f.label}</dt>, <dd key={`d-${f.label}`}>{f.value}</dd>])}
         <dt>Content</dt><dd className="quoted">{record.contentExcerpt}</dd>
-        <dt>Content hash</dt><dd className="mono" dir="ltr">sha256:{hashShort}…</dd>
+        <dt>Sealed hash</dt><dd className="mono" dir="ltr" title={`sha256:${record.contentSha256}`} data-testid="sealed-hash" data-hash={record.contentSha256}>sha256:{hashShort}…</dd>
         <dt>Policy</dt><dd>{record.policy.ruleId} · {record.policy.preconditions.map((p) => `✓ ${p}`).join(" · ")}</dd>
-        <dt>Approver</dt><dd>{record.approvers.map((a) => `${a.name} (${a.status})`).join(", ")}</dd>
+        <dt>Approver</dt><dd>{record.approvers.map((a) => `${a.name}${a.status === "approved" ? " ✓" : ""}`).join(", ")}</dd>
       </dl>
       {held ? <p className="fx-held" role="status">Actions are held by {brakes.by}. Approval is disabled until the kill switch is released.</p> : null}
+      {phase === "verified" ? <p className="fx-status" role="status">Approved, executed once and verified by read-back.</p> : null}
+      {phase === "failed" ? <p className="fx-held" role="status">Not completed. Nothing further will be sent; see the audit log.</p> : null}
       <div className="fx-actions">
-        <button type="button" className="btn btn-fx" disabled={held} aria-label={`${record.verb}: ${record.effect}`} onClick={() => onApprove(record.id)}>
-          {record.verb}
+        <button type="button" className="btn btn-fx" disabled={held || phase !== "pending"} aria-label={`${record.verb}: ${record.effect}`} onClick={() => onApprove(record.id)}>
+          {phase === "working" ? "Working…" : record.verb}
         </button>
       </div>
     </section>

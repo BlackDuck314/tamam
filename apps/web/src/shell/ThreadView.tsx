@@ -7,7 +7,8 @@ import { useEffect, useState } from "react";
 import { MODE_LABEL, MODES, type Mode, type Thread, type View } from "../model/threads.js";
 import type { BrakesState } from "../api/threadApi.js";
 import { GenRender } from "../registry/generative/index.js";
-import { FxApprovalFrame, type ApprovalRecord } from "../registry/controls/index.js";
+import type { ComposerApi } from "../email/composerApi.js";
+import { EmailMode } from "../email/EmailMode.js";
 
 export const MODE_ICON: Readonly<Record<Mode, string>> = {
   plan: "☰", research: "⌕", deck: "▭", email: "✉", design: "◇", build: "⚒", automation: "⟲",
@@ -33,18 +34,7 @@ const SOURCE_SPECS = [
   { component: "GenSourceCard", props: { title: "AI literacy for new staff", publisher: "Learning Lab (fictitious)", date: "2025", urlText: "https://lab.example.test/literacy", excerpt: "Short, practical modules outperform long lectures for onboarding cohorts. <img src=x onerror=alert(1)>" } },
 ];
 
-export const DEMO_APPROVAL: ApprovalRecord = {
-  id: "apv_demo_s1shell",
-  verb: "Send",
-  effect: "Send 1 email to Karim Mansour (internal)",
-  recipients: ["Karim Mansour"],
-  contentExcerpt: "Subject: New-joiner course: deck for review · “Hi Karim, attached is the outline…”",
-  contentSha256: "9f3c2a71d04e5b6c8a1f0e2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6e5f4a3",
-  policy: { ruleId: "mail.send.internal", preconditions: ["internal recipient", "attachment from thread"] },
-  approvers: [{ name: "Noor Haddad", status: "pending" }],
-};
-
-function ModeBody({ view, brakes, onApprove }: { view: View; brakes: BrakesState; onApprove: (id: string) => void }) {
+function ModeBody({ view, brakes, composer, topic }: { view: View; brakes: BrakesState; composer: ComposerApi; topic: string }) {
   switch (view.mode) {
     case "plan":
       return <GenRender spec={PLAN_SPEC} />;
@@ -56,19 +46,14 @@ function ModeBody({ view, brakes, onApprove }: { view: View; brakes: BrakesState
         </div>
       );
     case "email":
-      return (
-        <div>
-          <p className="muted">Composer arrives in S1-12. The approval below is the fixed-registry frame, bound to a fictitious approval record.</p>
-          <FxApprovalFrame record={DEMO_APPROVAL} brakes={brakes} onApprove={onApprove} />
-        </div>
-      );
+      return <EmailMode api={composer} brakes={brakes} topic={topic} />;
     default:
       return <p className="muted empty">{MODE_LABEL[view.mode]} arrives in a later story. Notes below keep their state across the rolodex.</p>;
   }
 }
 
-function ViewPanel({ view, shown, brakes, onSaveState, onApprove }: {
-  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; onApprove: (id: string) => void;
+function ViewPanel({ view, shown, brakes, onSaveState, composer, topic }: {
+  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; composer: ComposerApi; topic: string;
 }) {
   const [notes, setNotes] = useState(view.state.notes ?? "");
   useEffect(() => {
@@ -79,7 +64,7 @@ function ViewPanel({ view, shown, brakes, onSaveState, onApprove }: {
   return (
     <section id={`panel-${view.id}`} role="tabpanel" aria-labelledby={`tab-${view.id}`} hidden={!shown}
       className="view-panel" data-view-id={view.id} data-mode={view.mode} data-shown={shown ? "true" : "false"}>
-      <ModeBody view={view} brakes={brakes} onApprove={onApprove} />
+      <ModeBody view={view} brakes={brakes} composer={composer} topic={topic} />
       <label className="notes">
         <span className="muted small">My notes ({MODE_LABEL[view.mode]})</span>
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} data-testid={`notes-${view.mode}`} />
@@ -88,7 +73,7 @@ function ViewPanel({ view, shown, brakes, onSaveState, onApprove }: {
   );
 }
 
-export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onOpenMode, onPark, onSaveState, onApprove }: {
+export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onOpenMode, onPark, onSaveState, composer }: {
   thread: Thread;
   shownViewId: string;
   rolodex: { order: readonly string[]; index: number } | null;
@@ -97,7 +82,7 @@ export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onO
   onOpenMode: (m: Mode) => void;
   onPark: () => void;
   onSaveState: (viewId: string, s: Record<string, string>) => void;
-  onApprove: (id: string) => void;
+  composer: ComposerApi;
 }) {
   const [picker, setPicker] = useState(false);
   const byId = new Map(thread.views.map((v) => [v.id, v]));
@@ -135,7 +120,7 @@ export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onO
       </div>
       <div className="views">
         {thread.views.map((v) => (
-          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} onApprove={onApprove} />
+          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} composer={composer} topic={thread.title} />
         ))}
       </div>
       {rolodex ? (

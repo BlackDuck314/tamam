@@ -1,0 +1,15 @@
+{
+  "name": "@tamam/templates",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deterministic message templates: render (flow runtime) and match (Actor) with one grammar",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
