@@ -27,7 +27,7 @@ export class StubDrafter implements Drafter {
     return {
       by: "tam-stub",
       subject: `${r.topic}: approach for your review`,
-      body: `Hi ${first},\n\nAttached is a short outline for the ${r.topic.toLowerCase()}. I've booked 30 minutes so we can agree the approach. `
+      body: `Hi ${first},\n\nAttached is a short outline for the ${r.topic.charAt(0).toLowerCase()}${r.topic.slice(1)}. I've booked 30 minutes so we can agree the approach. `
         + `Main question: is a ~45-minute self-paced course right?\n\nThanks,\n${me}`,
     };
   }

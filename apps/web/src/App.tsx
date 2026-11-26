@@ -4,6 +4,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { BrakesState, ThreadApi } from "./api/threadApi.js";
+import type { ComposerApi } from "./email/composerApi.js";
 import { inferResumeCondition } from "./api/threadApi.js";
 import type { InboxRead, ReaderOutput, ReaderPort } from "./inbox/inboxPort.js";
 import { activeView, type Mode, type Thread } from "./model/threads.js";
@@ -29,14 +30,13 @@ const NAV: { id: string; label: string; icon: string; href: string; roles: reado
   { id: "audit", label: "Audit", icon: "✓", href: "#/audit", roles: ["it-admin", "auditor"] },
 ];
 
-export function App({ api, inbox, reader }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort }) {
+export function App({ api, inbox, reader, composer }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort; composer: ComposerApi }) {
   const [route, setRoute] = useState<Route>(() => parseHash(location.hash));
   const [threads, setThreads] = useState<Thread[]>([]);
   const [brakes, setBrakes] = useState<BrakesState>({ held: false });
   const [session, setSession] = useState<RolodexSession | null>(null);
   const [readerOut, setReaderOut] = useState<ReaderOutput | null>(null);
   const [dismissed, setDismissed] = useState<ReadonlySet<string>>(new Set());
-  const [toast, setToast] = useState<string | null>(null);
   const composerRef = useRef<HTMLInputElement>(null);
   const mainRef = useRef<HTMLElement>(null);
 
@@ -137,7 +137,6 @@ export function App({ api, inbox, reader }: { api: ThreadApi; inbox: InboxRead; 
     replace(await api.saveViewState(thread.id, viewId, s));
   }, [api, thread, replace]);
 
-  const onApprove = useCallback(() => setToast("The approval service is not connected yet (S1-07). Nothing was sent."), []);
 
   const suggestion = route.name === "home" && readerOut && !dismissed.has(readerOut.mailId) ? suggestionFromReader(readerOut) : null;
   const avatar: AvatarState = thread?.state === "done" && thread.evidence ? "done" : session ? "thinking" : suggestion ? "waiting" : thread?.state === "live" ? "working" : "idle";
@@ -177,7 +176,7 @@ export function App({ api, inbox, reader }: { api: ThreadApi; inbox: InboxRead; 
           ) : thread ? (
             <ThreadView thread={thread} shownViewId={shownViewId} rolodex={session} brakes={brakes}
               onSelect={(id) => void commitView(id)} onOpenMode={(m) => void api.openView(thread.id, m).then(replace)}
-              onPark={() => void onPark()} onSaveState={onSaveState} onApprove={onApprove} />
+              onPark={() => void onPark()} onSaveState={onSaveState} composer={composer} />
           ) : (
             <p className="muted empty">Thread not found. <a className="internal-link" href="#/home">Back to Home</a></p>
           )}
@@ -187,7 +186,6 @@ export function App({ api, inbox, reader }: { api: ThreadApi; inbox: InboxRead; 
           {thread?.state === "done" && thread.evidence ? (
             <p className="done-toast" role="status">Tamam — {thread.evidence.label}. <a className="internal-link" href={`#/audit/${thread.evidence.auditEventId}`}>Evidence</a></p>
           ) : null}
-          {toast ? <p className="muted small" role="status">{toast}</p> : null}
         </TamDock>
       </div>
     </NavContext.Provider>

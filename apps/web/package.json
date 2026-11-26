@@ -18,6 +18,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@tamam/composer": "workspace:*",
+    "@tamam/db": "workspace:*",
     "@tamam/totul-port": "workspace:*",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

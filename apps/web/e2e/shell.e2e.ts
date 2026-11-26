@@ -223,7 +223,9 @@ describe("dock, done state, kill switch, CSP", () => {
     await page.getByRole("button", { name: "Open a mode" }).click();
     await page.getByRole("menuitem", { name: "Email" }).click();
     await expect(page.getByRole("alert").count()).resolves.toBe(1);
-    await expect(page.getByRole("button", { name: /^Send: Send 1 email to Karim Mansour/ }).isDisabled()).resolves.toBe(true);
+    // S1-12: under the brakes the composer cannot even prepare an approval, and fixed frames are disabled (email.e2e).
+    await page.getByTestId("email-mode").waitFor();
+    await expect(page.getByRole("button", { name: "Review send" }).isDisabled()).resolves.toBe(true);
     await shot("08-killswitch-held");
   });
 
