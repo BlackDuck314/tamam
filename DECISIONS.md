@@ -2,6 +2,15 @@
 
 Newest first. **[D]** = Dante decided. **[P]** = proposed, waiting for Dante. **[TEAM]** = engineering call.
 
+## 2026-11-27 ~00:45 (Dubai): first flow chosen
+
+| # | Decision | Status |
+|---|---|---|
+| D-009 | **First flow = the new-joiner training course, end to end.** One loop owner (the training expert) gets a request and delivers a course on a new topic that needs research. The flow covers research, collaboration (review with the boss: deck, email, meeting), design, build, deploy (publish), and automation (every new joiner is enrolled in week 1, reminded in week 3, the owner is notified when someone completes, and a monthly engagement report goes out). This is Dante's canonical scenario from the vision. It replaces Daedalus's proposed "found → fixed → proven" flow, which becomes a candidate later lap. | [D] |
+| D-010 | Totul Digital tenant access (tenant, API, spec) is being prepared by Valentin; expected ready 28 Nov. | [D] in progress |
+| D-011 | Daedalus may SSH into Dante's laptop and work overnight. That includes the browser sessions for reverse-engineering NotebookLM and Fabric. Overnight work: storyboard → epics and requirements → UI/UX → wireframes → solution architecture. | [D] |
+| D-012 | Course topic: default is Dante's example, "AI skills and secure agent design principles for new joiners". [P] Dante may swap in another topic that needs fresh research. | [P] |
+
 ## 2026-11-27 (Dubai): pivot away from the M365 shared-folder flow
 
 Decided by Dante in the Daedalus CLI, conversation `tamam_build`.
