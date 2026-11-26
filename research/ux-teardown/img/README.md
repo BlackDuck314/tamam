@@ -1,0 +1,1 @@
+No screenshots captured on 2026-11-27: there was no headless browser on the host (no chromium or playwright), and both apps sit behind login. The marketing pages render client-side. Capture screenshots during the authenticated session (see synthesis-research-desk.md §6).
