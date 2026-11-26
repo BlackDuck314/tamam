@@ -1,6 +1,6 @@
 # Tamam CI skeleton (S0-07). Stages per docs/architecture/repo-layout.md §3.
 # build / scenario / injection / deploy / probe stages arrive with the services that need them.
-stages: [lint, typecheck, unit]
+stages: [lint, typecheck, unit, ops]
 
 default:
   image: node:22-bookworm
@@ -43,3 +43,14 @@ unit:
     TAMAM_TEST_DATABASE_URL: postgres://postgres@postgres:5432/postgres
   script:
     - pnpm -r --workspace-concurrency=2 test
+
+# S1-22: scheduled audit chain verification (INV-10). Runs only from a pipeline schedule
+# (CI/CD > Schedules, cron "*/15 * * * *", variable TAMAM_SCHEDULE=chain-verify). TAMAM_DATABASE_URL is a masked,
+# protected CI variable holding a login that is a member of tamam_auditor. Exit 2 = tamper: the job fails and the
+# alert row is already in ops.alerts.
+chain-verify:
+  stage: ops
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule" && $TAMAM_SCHEDULE == "chain-verify"'
+  script:
+    - pnpm --filter @tamam/audit chain-verify

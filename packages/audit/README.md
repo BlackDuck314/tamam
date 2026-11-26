@@ -19,3 +19,9 @@ Postgres tests in a throwaway container).
 
 Known limit: the database trusts the client-computed hash (JCS is not available in SQL); a wrong
 hash is caught by verify, not at insert. A scheduled chain-verify job (not yet a backlog item) should close the window.
+
+## Scheduled chain verification (S1-22)
+
+`runChainVerifyJob(client)` re-verifies every tenant chain as `tamam_auditor`, records `ops.chain_verifications`, raises a
+critical `audit.chain_tamper` row in `ops.alerts` and calls `onAlert` on failure. CLI: `pnpm --filter @tamam/audit chain-verify`
+(env `TAMAM_DATABASE_URL`; exit 0 ok, 2 tamper, 1 error). Scheduled by the `chain-verify` CI job (pipeline schedule, every 15 min).

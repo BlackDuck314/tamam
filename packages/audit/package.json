@@ -10,7 +10,8 @@
   "scripts": {
     "lint": "eslint src test",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "chain-verify": "tsx src/verify-job-cli.ts"
   },
   "dependencies": {
     "@tamam/canonical": "workspace:*",
@@ -18,6 +19,7 @@
   },
   "devDependencies": {
     "@tamam/db": "workspace:*",
-    "@types/pg": "^8.23.1"
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15"
   }
 }
