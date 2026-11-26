@@ -1,7 +1,7 @@
 /**
  * Test-only Postgres helpers. If TAMAM_TEST_DATABASE_URL is set (CI service), it is used;
  * otherwise `startPostgres` runs a throwaway `postgres:16` container on a random localhost port
- * (name `tamam-s0-test-*`) and the returned stop() removes it.
+ * (name `tamam-s0-test-*`, prefix overridable with TAMAM_TEST_CONTAINER_PREFIX) and the returned stop() removes it.
  */
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
@@ -13,7 +13,7 @@ export interface TestServer { url: string; stop(): void }
 export async function startPostgres(): Promise<TestServer> {
   const fromEnv = process.env["TAMAM_TEST_DATABASE_URL"];
   if (fromEnv) return { url: fromEnv, stop: () => undefined };
-  const name = `tamam-s0-test-${randomBytes(4).toString("hex")}`;
+  const name = `${process.env["TAMAM_TEST_CONTAINER_PREFIX"] ?? "tamam-s0-test"}-${randomBytes(4).toString("hex")}`;
   const password = randomBytes(12).toString("hex"); // generated per run, never stored
   execFileSync("docker", ["run", "-d", "--rm", "--name", name, "-e", `POSTGRES_PASSWORD=${password}`,
     "-p", "127.0.0.1::5432", "postgres:16", "-c", "fsync=off", "-c", "full_page_writes=off"], { stdio: "pipe" });

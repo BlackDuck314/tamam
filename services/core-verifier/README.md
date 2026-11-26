@@ -1,5 +1,4 @@
 # @tamam/core-verifier
 
-Safety-core service (scaffold, S0-07). No LLM client may be imported here: enforced by
-`.dependency-cruiser.cjs` rule `inv4-no-llm-client-in-safety-core` and ESLint `no-restricted-imports`.
-Implementation lands in Sprint 1 (see docs/architecture/backlog-sprint0-1.md).
+Read-back Verifier (S1-03, FR-SC-7). No LLM client. Uses only the Totul READ port: compares the sent item with the sealed
+canonical payload, writes `ops.verifications` + `verify.ok|verify.failed` in one transaction, alerts after repeated failure.
