@@ -21,7 +21,7 @@ const ATTACHMENT = { name: "deck-v0.2.pdf", sha256: "4be1c3d2a9f0e8b7c6d5e4f3a2b
 
 interface Bound { record: ApprovalRecord; phase: ApprovalPhase; evidenceSeq?: number }
 
-export function EmailMode({ api, brakes, topic }: { api: ComposerApi; brakes: BrakesState; topic: string }) {
+export function EmailMode({ api, brakes, topic, threadId }: { api: ComposerApi; brakes: BrakesState; topic: string; threadId?: string }) {
   const [to, setTo] = useState<Person[]>([]);
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
@@ -73,7 +73,7 @@ export function EmailMode({ api, brakes, topic }: { api: ComposerApi; brakes: Br
     const set = which === "mail" ? setMail : setInvite;
     set((b) => (b ? { ...b, phase: "working" } : b));
     try {
-      const r = await api.approve(id);
+      const r = await api.approve(id, threadId);
       set((b) => (b ? { ...b, phase: r.status === "done" && r.verify === "ok" ? "verified" : "failed", ...(r.evidenceSeq ? { evidenceSeq: r.evidenceSeq } : {}),
         record: { ...b.record, approvers: b.record.approvers.map((a) => ({ ...a, status: "approved" as const })) } } : b));
       if (which === "invite" && fb) void api.slots(ids).then(setFb);

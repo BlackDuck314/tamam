@@ -201,16 +201,14 @@ describe("tabs + rolodex (FR-WS-2/3)", () => {
 });
 
 describe("dock, done state, kill switch, CSP", () => {
-  it("done thread: Tamam! star turns gold with evidence; live thread shows working", async () => {
+  it("stored thread evidence alone does not turn the dock gold (S1-10: only the Verifier SSE event does); live thread shows working", async () => {
     await page.locator(".thread-card", { hasText: "Manager onboarding v2" }).getByRole("button").first().click();
     await page.getByRole("tablist").waitFor();
-    await expect(page.getByTestId("avatar-state").textContent()).resolves.toMatch(/Tamam! Done/);
-    await expect(page.locator('svg[data-avatar-state="done"] .tam-fill-done').count()).resolves.toBe(2);
-    const fill = await page.locator(".tam-fill-done").first().evaluate((el) => getComputedStyle(el).fill);
-    expect(fill).toBe("rgb(242, 184, 75)"); // --done gold
-    await shot("07-dock-done-gold");
+    await page.locator('#tam-dock form[data-connected="yes"]').waitFor({ timeout: 10_000 });
+    await expect(page.getByTestId("avatar-state").textContent()).resolves.not.toMatch(/Tamam! Done/);
+    await expect(page.locator("#tam-dock .tam-fill-done").count()).resolves.toBe(0);
     await page.goto(`${BASE}/#/t/thr_safetyind`);
-    await expect(page.getByTestId("avatar-state").textContent()).resolves.toBe("Tam is working");
+    await expect.poll(() => page.getByTestId("avatar-state").textContent(), { timeout: 10_000 }).toBe("Tam is working");
   });
 
   it("kill switch held: red banner in every mode and approval disabled", async () => {

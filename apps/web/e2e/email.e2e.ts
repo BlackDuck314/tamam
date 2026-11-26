@@ -80,6 +80,28 @@ describe("Email mode (S1-12) against Sim through the local API", () => {
     await shot("09-email-picker-freebusy");
   });
 
+  it("resident Tam (S1-10): the thread's next-step card, a streamed turn (thinking → items) and propose_action as a policy request", async () => {
+    const card = page.getByTestId("next-step-card");
+    await card.waitFor({ timeout: 10_000 });
+    await expect(card.locator('[data-registry="generative"]').count()).resolves.toBeGreaterThan(0);
+    await expect(card.textContent()).resolves.toMatch(/Next: /);
+    const ask = page.getByRole("textbox", { name: "Ask your Tam" });
+    await ask.fill("draft the welcome email to Karim");
+    await ask.press("Enter");
+    await page.locator('svg[data-avatar-state="thinking"]').waitFor({ timeout: 10_000 });
+    const items = page.getByTestId("tam-stream-item");
+    await expect.poll(() => items.allTextContents(), { timeout: 10_000 }).toEqual([
+      expect.stringContaining("I'll prepare the welcome email to Karim. Nothing is sent until you approve it."),
+      expect.stringContaining("Welcome email"),
+      expect.stringMatching(/Policy request.*Email Karim the course outline: needs approval \(R-MAIL-001\)/s),
+    ]);
+    // INV-9: every streamed item is a generative card; none is a fixed control, and none is gold.
+    await expect(page.locator('[data-testid="tam-stream-item"] [data-registry="generative"]').count()).resolves.toBe(3);
+    await expect(page.locator('[data-testid="tam-stream-item"] button').count()).resolves.toBe(0);
+    await expect.poll(() => page.getByTestId("avatar-state").textContent(), { timeout: 10_000 }).toBe("Waiting for you");
+    await shot("12-dock-tam-stream");
+  });
+
   it("Tam drafts the body; Review send binds a FIXED Send frame to the sealed hash of the final content; Send → verified", async () => {
     await page.getByRole("button", { name: "Ask Tam to draft" }).click();
     await expect.poll(() => page.getByRole("textbox", { name: "Subject" }).inputValue(), { timeout: 10_000 }).toBe("New-joiner course on AI skills and secure agent design: approach for your review");
@@ -102,9 +124,17 @@ describe("Email mode (S1-12) against Sim through the local API", () => {
     await expect(inv.textContent()).resolves.toMatch(/Create 1 event, invite 1 person.*Noor.*Karim.*Tue 1 Dec 10:00–10:30.*Video call \(tenant default\).*R-CAL-001/s);
     await shot("10-email-approval-frames");
 
+    await expect(page.getByTestId("avatar-state").textContent()).resolves.not.toMatch(/Tamam! Done/);
     await frame.getByRole("button", { name: /^Send: / }).click();
     await page.locator('[data-testid="fx-send"][data-phase="verified"]').waitFor();
     await expect(page.getByTestId("email-done").textContent()).resolves.toMatch(/Tamam — sent to Karim/);
+    // S1-10: the dock turns gold only when the Verifier event arrives on the SSE stream for this thread.
+    await page.locator('svg[data-avatar-state="done"]').waitFor({ timeout: 10_000 });
+    await expect(page.getByTestId("avatar-state").textContent()).resolves.toMatch(/Tamam! Done/);
+    await expect(page.locator(".tam-fill-done").first().evaluate((el) => getComputedStyle(el).fill)).resolves.toBe("rgb(242, 184, 75)");
+    await expect(page.getByTestId("verified-toast").textContent()).resolves.toMatch(/Tamam — email sent and verified\. Evidence/);
+    await expect(page.getByTestId("verified-toast").getByRole("link", { name: "Evidence" }).getAttribute("href")).resolves.toMatch(/^#\/audit\/\d+$/);
+    await shot("07-dock-done-gold");
   });
 
   it("Send invite → one event created and verified; the booked slot disappears from the suggestions", async () => {

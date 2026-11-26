@@ -1,6 +1,7 @@
 /**
  * Resident Tam dock (FR-WS-4, ux-spec §3). Always on the right, same place in every mode.
- * Static SVG avatar states for S1 (Rive state machine `tam` replaces it later, same `state` input).
+ * Static SVG avatar states for S1 (Rive state machine `tam` replaces it later, same `state` input). The state is driven
+ * by the resident Tam's SSE stream (S1-10); `done` only by the Verifier event (src/tam/tamStream.ts `avatarFor`).
  */
 import { forwardRef, type ReactNode } from "react";
 
@@ -44,8 +45,8 @@ export function TamAvatar({ state, size = 56 }: { state: AvatarState; size?: num
   );
 }
 
-export const TamDock = forwardRef<HTMLInputElement, { state: AvatarState; scope: string; owner: string; children?: ReactNode }>(
-  function TamDock({ state, scope, owner, children }, composerRef) {
+export const TamDock = forwardRef<HTMLInputElement, { state: AvatarState; scope: string; owner: string; children?: ReactNode; onAsk?: (text: string) => void; connected?: boolean }>(
+  function TamDock({ state, scope, owner, children, onAsk, connected }, composerRef) {
     return (
       <aside className="dock" aria-label="Tam dock" id="tam-dock">
         <header className="dock-head">
@@ -59,9 +60,14 @@ export const TamDock = forwardRef<HTMLInputElement, { state: AvatarState; scope:
           <span aria-hidden="true">👁</span> Sees: {scope}
         </div>
         <div className="dock-cards">{children}</div>
-        <form className="dock-composer" onSubmit={(e) => e.preventDefault()} aria-label="Ask your Tam">
+        <form className="dock-composer" aria-label="Ask your Tam" data-connected={connected ? "yes" : "no"} onSubmit={(e) => {
+          e.preventDefault();
+          const input = e.currentTarget.elements.namedItem("tam-composer") as HTMLInputElement | null;
+          const text = input?.value.trim();
+          if (text && onAsk) { onAsk(text); input!.value = ""; }
+        }}>
           <label htmlFor="tam-composer" className="sr-only">Ask your Tam</label>
-          <input id="tam-composer" ref={composerRef} placeholder="Ask your Tam…" autoComplete="off" />
+          <input id="tam-composer" name="tam-composer" ref={composerRef} placeholder="Ask your Tam…" autoComplete="off" />
           <kbd className="kbd">Ctrl</kbd><span aria-hidden="true">+</span><kbd className="kbd">J</kbd>
         </form>
       </aside>

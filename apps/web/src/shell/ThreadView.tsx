@@ -34,7 +34,7 @@ const SOURCE_SPECS = [
   { component: "GenSourceCard", props: { title: "AI literacy for new staff", publisher: "Learning Lab (fictitious)", date: "2025", urlText: "https://lab.example.test/literacy", excerpt: "Short, practical modules outperform long lectures for onboarding cohorts. <img src=x onerror=alert(1)>" } },
 ];
 
-function ModeBody({ view, brakes, composer, topic }: { view: View; brakes: BrakesState; composer: ComposerApi; topic: string }) {
+function ModeBody({ view, brakes, composer, topic, threadId }: { view: View; brakes: BrakesState; composer: ComposerApi; topic: string; threadId: string }) {
   switch (view.mode) {
     case "plan":
       return <GenRender spec={PLAN_SPEC} />;
@@ -46,14 +46,14 @@ function ModeBody({ view, brakes, composer, topic }: { view: View; brakes: Brake
         </div>
       );
     case "email":
-      return <EmailMode api={composer} brakes={brakes} topic={topic} />;
+      return <EmailMode api={composer} brakes={brakes} topic={topic} threadId={threadId} />;
     default:
       return <p className="muted empty">{MODE_LABEL[view.mode]} arrives in a later story. Notes below keep their state across the rolodex.</p>;
   }
 }
 
-function ViewPanel({ view, shown, brakes, onSaveState, composer, topic }: {
-  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; composer: ComposerApi; topic: string;
+function ViewPanel({ view, shown, brakes, onSaveState, composer, topic, threadId }: {
+  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; composer: ComposerApi; topic: string; threadId: string;
 }) {
   const [notes, setNotes] = useState(view.state.notes ?? "");
   useEffect(() => {
@@ -64,7 +64,7 @@ function ViewPanel({ view, shown, brakes, onSaveState, composer, topic }: {
   return (
     <section id={`panel-${view.id}`} role="tabpanel" aria-labelledby={`tab-${view.id}`} hidden={!shown}
       className="view-panel" data-view-id={view.id} data-mode={view.mode} data-shown={shown ? "true" : "false"}>
-      <ModeBody view={view} brakes={brakes} composer={composer} topic={topic} />
+      <ModeBody view={view} brakes={brakes} composer={composer} topic={topic} threadId={threadId} />
       <label className="notes">
         <span className="muted small">My notes ({MODE_LABEL[view.mode]})</span>
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} data-testid={`notes-${view.mode}`} />
@@ -120,7 +120,7 @@ export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onO
       </div>
       <div className="views">
         {thread.views.map((v) => (
-          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} composer={composer} topic={thread.title} />
+          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} composer={composer} topic={thread.title} threadId={thread.id} />
         ))}
       </div>
       {rolodex ? (
