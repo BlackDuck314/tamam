@@ -3,8 +3,15 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "RFC 8785 JCS canonical JSON + SHA-256 hashing",
-  "exports": { ".": "./src/index.ts" },
-  "scripts": { "lint": "eslint src test", "typecheck": "tsc -p tsconfig.json", "test": "vitest run" },
+  "description": "RFC 8785 JCS canonical JSON, SHA-256 hashing and Ed25519 seal envelopes",
+  "exports": {
+    ".": "./src/index.ts",
+    "./seal": "./src/seal.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
   "dependencies": {}
 }
