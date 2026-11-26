@@ -1,0 +1,113 @@
+# Sandbox fixture v1 (FR-JS-1). ALL DATA IS FICTITIOUS. Domain example.test (RFC 2606/6761 reserved).
+# 40 people, 3 upcoming joiners, a payroll owner, Noor Haddad as training lead, managed by Karim Mansour.
+version: 1
+label: sandbox-v1
+domain: example.test
+# Fixture 'today'. Joiners are people whose start_date falls within 30 days after it.
+anchor_date: "2026-11-30"
+joiner_window_days: 30
+
+groups:
+  - { id: grp_leadership, name: Leadership }
+  - { id: grp_people, name: People }
+  - { id: grp_learning, name: Learning and Development }
+  - { id: grp_finance, name: Finance }
+  - { id: grp_payroll, name: Payroll }
+  - { id: grp_engineering, name: Engineering }
+  - { id: grp_sales, name: Sales }
+  - { id: grp_ops, name: Operations }
+
+people:
+  - { id: per_samira, name: Samira Odeh, email: samira.odeh@example.test, title: Chief Executive Officer, manager: null, groups: [grp_leadership], start_date: "2017-01-09" }
+  - { id: per_karim, name: Karim Mansour, email: karim.mansour@example.test, title: Head of People and Learning, manager: per_samira, groups: [grp_leadership, grp_people], start_date: "2019-03-04" }
+  - { id: per_noor, name: Noor Haddad, email: noor.haddad@example.test, title: Training Lead, manager: per_karim, groups: [grp_people, grp_learning], start_date: "2021-06-14" }
+  - { id: per_leila, name: Leila Farouk, email: leila.farouk@example.test, title: Payroll Manager, manager: per_omar, groups: [grp_finance, grp_payroll], start_date: "2018-09-03" }
+  - { id: per_omar, name: Omar Khalil, email: omar.khalil@example.test, title: Head of Finance, manager: per_samira, groups: [grp_leadership, grp_finance], start_date: "2018-02-05" }
+  - { id: per_rania, name: Rania Saleh, email: rania.saleh@example.test, title: Head of Engineering, manager: per_samira, groups: [grp_leadership, grp_engineering], start_date: "2019-11-11" }
+  - { id: per_tariq, name: Tariq Nasser, email: tariq.nasser@example.test, title: Head of Sales, manager: per_samira, groups: [grp_leadership, grp_sales], start_date: "2020-04-06" }
+  - { id: per_huda, name: Huda Azzam, email: huda.azzam@example.test, title: Head of Operations, manager: per_samira, groups: [grp_leadership, grp_ops], start_date: "2018-07-02" }
+  - { id: per_adel_aziz, name: Adel Aziz, email: adel.aziz@example.test, title: Software Engineer, manager: per_rania, groups: [grp_engineering], start_date: "2020-01-10" }
+  - { id: per_bilal_barakat, name: Bilal Barakat, email: bilal.barakat@example.test, title: Account Executive, manager: per_tariq, groups: [grp_sales], start_date: "2021-02-11" }
+  - { id: per_dalia_darwish, name: Dalia Darwish, email: dalia.darwish@example.test, title: Operations Analyst, manager: per_huda, groups: [grp_ops], start_date: "2022-03-12" }
+  - { id: per_fadi_fakhoury, name: Fadi Fakhoury, email: fadi.fakhoury@example.test, title: Financial Analyst, manager: per_omar, groups: [grp_finance], start_date: "2023-04-13" }
+  - { id: per_ghada_ghanem, name: Ghada Ghanem, email: ghada.ghanem@example.test, title: People Partner, manager: per_karim, groups: [grp_people], start_date: "2024-05-14" }
+  - { id: per_hani_habib, name: Hani Habib, email: hani.habib@example.test, title: Software Engineer, manager: per_rania, groups: [grp_engineering], start_date: "2020-06-15" }
+  - { id: per_iman_issa, name: Iman Issa, email: iman.issa@example.test, title: Account Executive, manager: per_tariq, groups: [grp_sales], start_date: "2021-07-16" }
+  - { id: per_jamal_jaber, name: Jamal Jaber, email: jamal.jaber@example.test, title: Operations Analyst, manager: per_huda, groups: [grp_ops], start_date: "2022-08-17" }
+  - { id: per_lina_karam, name: Lina Karam, email: lina.karam@example.test, title: Financial Analyst, manager: per_omar, groups: [grp_finance], start_date: "2023-09-18" }
+  - { id: per_majed_latif, name: Majed Latif, email: majed.latif@example.test, title: People Partner, manager: per_karim, groups: [grp_people], start_date: "2024-01-19" }
+  - { id: per_nadia_murad, name: Nadia Murad, email: nadia.murad@example.test, title: Software Engineer, manager: per_rania, groups: [grp_engineering], start_date: "2020-02-20" }
+  - { id: per_rami_nassar, name: Rami Nassar, email: rami.nassar@example.test, title: Account Executive, manager: per_tariq, groups: [grp_sales], start_date: "2021-03-21" }
+  - { id: per_salma_qasim, name: Salma Qasim, email: salma.qasim@example.test, title: Operations Analyst, manager: per_huda, groups: [grp_ops], start_date: "2022-04-22" }
+  - { id: per_sami_rahal, name: Sami Rahal, email: sami.rahal@example.test, title: Financial Analyst, manager: per_omar, groups: [grp_finance], start_date: "2023-05-23" }
+  - { id: per_yara_sabbagh, name: Yara Sabbagh, email: yara.sabbagh@example.test, title: People Partner, manager: per_karim, groups: [grp_people], start_date: "2024-06-24" }
+  - { id: per_zaid_taha, name: Zaid Taha, email: zaid.taha@example.test, title: Software Engineer, manager: per_rania, groups: [grp_engineering], start_date: "2020-07-25" }
+  - { id: per_amal_wahbi, name: Amal Wahbi, email: amal.wahbi@example.test, title: Account Executive, manager: per_tariq, groups: [grp_sales], start_date: "2021-08-26" }
+  - { id: per_basel_yassin, name: Basel Yassin, email: basel.yassin@example.test, title: Operations Analyst, manager: per_huda, groups: [grp_ops], start_date: "2022-09-27" }
+  - { id: per_dina_zoabi, name: Dina Zoabi, email: dina.zoabi@example.test, title: Financial Analyst, manager: per_omar, groups: [grp_finance], start_date: "2023-01-10" }
+  - { id: per_faris_amin, name: Faris Amin, email: faris.amin@example.test, title: People Partner, manager: per_karim, groups: [grp_people], start_date: "2024-02-11" }
+  - { id: per_hiba_bishara, name: Hiba Bishara, email: hiba.bishara@example.test, title: Software Engineer, manager: per_rania, groups: [grp_engineering], start_date: "2020-03-12" }
+  - { id: per_kamal_daher, name: Kamal Daher, email: kamal.daher@example.test, title: Account Executive, manager: per_tariq, groups: [grp_sales], start_date: "2021-04-13" }
+  - { id: per_lama_elias, name: Lama Elias, email: lama.elias@example.test, title: Operations Analyst, manager: per_huda, groups: [grp_ops], start_date: "2022-05-14" }
+  - { id: per_maya_fares, name: Maya Fares, email: maya.fares@example.test, title: Financial Analyst, manager: per_omar, groups: [grp_finance], start_date: "2023-06-15" }
+  - { id: per_nabil_hamdan, name: Nabil Hamdan, email: nabil.hamdan@example.test, title: People Partner, manager: per_karim, groups: [grp_people], start_date: "2024-07-16" }
+  - { id: per_reem_khoury, name: Reem Khoury, email: reem.khoury@example.test, title: Software Engineer, manager: per_rania, groups: [grp_engineering], start_date: "2020-08-17" }
+  - { id: per_sara_maalouf, name: Sara Maalouf, email: sara.maalouf@example.test, title: Account Executive, manager: per_tariq, groups: [grp_sales], start_date: "2021-09-18" }
+  - { id: per_walid_najjar, name: Walid Najjar, email: walid.najjar@example.test, title: Operations Analyst, manager: per_huda, groups: [grp_ops], start_date: "2022-01-19" }
+  - { id: per_zeina_rizk, name: Zeina Rizk, email: zeina.rizk@example.test, title: Financial Analyst, manager: per_omar, groups: [grp_finance], start_date: "2023-02-20" }
+  - { id: per_yusuf, name: Yusuf Rahman, email: yusuf.rahman@example.test, title: Junior Software Engineer, manager: per_rania, groups: [grp_engineering], start_date: "2026-12-07" }
+  - { id: per_mira, name: Mira Sabri, email: mira.sabri@example.test, title: Sales Development Representative, manager: per_tariq, groups: [grp_sales], start_date: "2026-12-14" }
+  - { id: per_hadi, name: Hadi Mourad, email: hadi.mourad@example.test, title: Operations Coordinator, manager: per_huda, groups: [grp_ops], start_date: "2026-12-21" }
+
+roles:
+  - { id: rol_training_lead, name: Training lead, holder: per_noor, domain: training }
+  - { id: rol_payroll_owner, name: Payroll owner, holder: per_leila, domain: payroll }
+  - { id: rol_people_head, name: Head of People and Learning, holder: per_karim, domain: people }
+
+permission_sets:
+  - id: ps_training_lead
+    version: 1
+    role: rol_training_lead
+    domains: [training]
+    action_types: [mail.send, mail.send_template, calendar.create_event, flow.activate, site.publish]
+    recipient_classes: [internal]
+    publish_targets: [slot_course_1]
+    modes: [home, research, compose, build, automate]
+  - id: ps_payroll_owner
+    version: 1
+    role: rol_payroll_owner
+    domains: [payroll]
+    action_types: [mail.send]
+    recipient_classes: [internal]
+    publish_targets: []
+    modes: [home, compose]
+
+aliases:
+  - { phrase: my boss, entity_kind: person, resolver: manager_of(current_user) }
+  - { phrase: new joiners, entity_kind: person, resolver: joiners(window=30d) }
+  - { phrase: payroll, entity_kind: role, resolver: role(rol_payroll_owner) }
+
+rooms:
+  - { id: room_cedar, name: Cedar, capacity: 8 }
+  - { id: room_olive, name: Olive, capacity: 4 }
+
+vps_slots: [slot_course_1]
+
+inbox:
+  - to: noor.haddad@example.test
+    from: karim.mansour@example.test
+    received_at: "2026-11-29T08:15:00Z"
+    subject: New joiner training on secure agent design
+    body: |
+      Hi Noor, could you put together a short course on AI skills and secure agent design
+      principles for our new joiners? Yusuf starts on 7 December. Thanks, Karim
+  - to: noor.haddad@example.test
+    from: huda.azzam@example.test
+    received_at: "2026-11-28T14:02:00Z"
+    subject: Room booking for onboarding week
+    body: |
+      Noor, Cedar is free on the mornings of the first onboarding week if you need it. Huda
+
+busy:
+  - { person: per_karim, start: "2026-12-02T09:00:00Z", end: "2026-12-02T10:00:00Z" }
+  - { person: per_noor, start: "2026-12-02T13:00:00Z", end: "2026-12-02T14:00:00Z" }
