@@ -1,0 +1,24 @@
+{
+  "name": "tamam",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.30.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r --workspace-concurrency=2 test",
+    "arch": "depcruise --config .dependency-cruiser.cjs services packages apps tests",
+    "secrets": "gitleaks detect --no-banner --redact"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "dependency-cruiser": "^18.9.0",
+    "eslint": "^9.39.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^3.2.7"
+  }
+}

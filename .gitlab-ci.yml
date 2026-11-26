@@ -1,0 +1,45 @@
+# Tamam CI skeleton (S0-07). Stages per docs/architecture/repo-layout.md §3.
+# build / scenario / injection / deploy / probe stages arrive with the services that need them.
+stages: [lint, typecheck, unit]
+
+default:
+  image: node:22-bookworm
+  interruptible: true
+  before_script:
+    - corepack enable
+    - pnpm install --frozen-lockfile
+  cache:
+    key: { files: [pnpm-lock.yaml] }
+    paths: [.pnpm-store]
+
+variables:
+  npm_config_store_dir: .pnpm-store
+
+eslint-and-arch-rules:
+  stage: lint
+  script:
+    - pnpm -r lint          # eslint per package + dependency-cruiser INV-4/INV-8 rules (tests/arch)
+
+gitleaks:
+  stage: lint
+  image: { name: zricethezav/gitleaks:v8.21.2, entrypoint: [""] }
+  before_script: []
+  cache: []
+  script:
+    - gitleaks detect --source . --no-banner --redact --verbose
+
+typecheck:
+  stage: typecheck
+  script:
+    - pnpm -r typecheck
+
+unit:
+  stage: unit
+  services:
+    - name: postgres:16
+      alias: postgres
+  variables:
+    POSTGRES_HOST_AUTH_METHOD: trust
+    TAMAM_TEST_DATABASE_URL: postgres://postgres@postgres:5432/postgres
+  script:
+    - pnpm -r --workspace-concurrency=2 test

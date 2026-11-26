@@ -1,0 +1,10 @@
+{
+  "name": "@tamam/core-approval",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Safety core: approval (no LLM client, INV-4)",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "lint": "eslint src", "typecheck": "tsc -p tsconfig.json" },
+  "dependencies": {}
+}
