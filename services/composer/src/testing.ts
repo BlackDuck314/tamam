@@ -1,4 +1,4 @@
-/** Fakes for the composer ports (fixture v1, fictitious people at example.test). Replace when S1-07 / S1-06 land. */
+/** TEST-ONLY doubles for the composer ports (fixture v1, fictitious people at example.test). Never imported by a prod entrypoint (dependency-cruiser `no-fakes-in-prod`). */
 import type { Candidate, Draft, Drafter, DraftRequest, RecipientDirectory } from "./ports.js";
 
 export interface FixturePeople { people: { id: string; name: string; email: string; title: string }[] }
@@ -31,4 +31,25 @@ export class StubDrafter implements Drafter {
         + `Main question: is a ~45-minute self-paced course right?\n\nThanks,\n${me}`,
     };
   }
+}
+
+/**
+ * TEST-ONLY scripted reply for the model gateway's fake provider (`@tamam/model-gateway/testing`): reads the drafter's
+ * prompt (Sender / To / Topic lines) and answers with the StubDrafter text as `{ subject, body }` JSON. This keeps E2E
+ * screenshots stable while the real path (gateway → provider) is exercised end to end.
+ */
+export function scriptedDraftReply(seen: { body: Record<string, unknown> }): string {
+  const msgs = (seen.body["messages"] ?? []) as { role: string; content: string }[];
+  const user = msgs.filter((m) => m.role === "user").at(-1)?.content ?? "";
+  const line = (k: string) => new RegExp(`^${k}: (.*)$`, "m").exec(user)?.[1] ?? "";
+  const ownerName = line("Sender");
+  const firstTo = line("To").split(";")[0]?.replace(/\s*\(.*\)\s*$/, "").trim() ?? "";
+  const topic = line("Topic") || "New-joiner AI course";
+  const first = firstTo.split(" ")[0] || "there";
+  const me = ownerName.split(" ")[0] ?? ownerName;
+  return JSON.stringify({
+    subject: `${topic}: approach for your review`,
+    body: `Hi ${first},\n\nAttached is a short outline for the ${topic.charAt(0).toLowerCase()}${topic.slice(1)}. I've booked 30 minutes so we can agree the approach. `
+      + `Main question: is a ~45-minute self-paced course right?\n\nThanks,\n${me}`,
+  });
 }

@@ -14,6 +14,8 @@ const WEB = join(import.meta.dirname, "..");
 const SHOTS = join(WEB, "../../docs/design/build-screens");
 const PORT = 4317;
 const BASE = `http://127.0.0.1:${PORT}`;
+/** S1-08 dev-local sign-in (sandbox only; refused in pilot mode): every request, including the Tam SSE stream, is Noor. */
+const DEV_USER = { "x-tamam-dev-user": "noor.haddad@example.test" };
 
 function chromiumPath(): string | undefined {
   if (process.env.TAMAM_CHROMIUM) return process.env.TAMAM_CHROMIUM;
@@ -56,7 +58,7 @@ afterAll(async () => {
 });
 
 beforeEach(async () => {
-  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: "dark", reducedMotion: "reduce" });
+  const ctx = await browser.newContext({ viewport: { width: 1600, height: 1000 }, colorScheme: "dark", reducedMotion: "reduce", extraHTTPHeaders: DEV_USER });
   page = await ctx.newPage();
   page.on("console", (m) => { if (/Content Security Policy|Refused to/.test(m.text())) cspViolations.push(m.text()); });
   await page.goto(`${BASE}/#/home`);

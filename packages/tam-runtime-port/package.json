@@ -1,0 +1,15 @@
+{
+  "name": "@tamam/tam-runtime-port",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "TamRuntime port (S1-10): one resident Tam per user; stream events (state, tokens, generative specs, next-step suggestions, propose_action requests)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

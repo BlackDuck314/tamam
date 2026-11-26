@@ -53,6 +53,13 @@ export async function resolveUser(brain: Brain, tenantId: string, id: Identity):
  */
 export const ENDPOINT_ROLES: Record<string, AppRole[] | "any" | "signed_in"> = {
   "GET /v1/me": "any",
+  /** S1-10: the resident Tam (stream, turns, next-step focus, interrupt). Any person with app access. */
+  "GET /v1/tam/stream": "any",
+  "POST /v1/tam/messages": "any",
+  "POST /v1/tam/focus": "any",
+  "POST /v1/tam/interrupt": "any",
+  /** S1-25: Email mode (composer) routes; the policy engine re-checks every action. */
+  "ANY /composer/*": ["loop_owner"],
   "POST /v1/actions": ["loop_owner"],
   "POST /v1/flows": ["loop_owner"],
   "POST /v1/brakes": ["it_admin"],

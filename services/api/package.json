@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "api (S1-08): authN (Cloudflare Access / OIDC / dev-local), roles from permission sets, signed approval links",
+  "description": "api (S1-08/S1-10/S1-25): authN, roles, signed approval links, Tam SSE hub (propose_action \u2192 policy request), composer routes, sandbox assembly",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -14,16 +14,22 @@
   },
   "dependencies": {
     "@tamam/audit": "workspace:*",
+    "@tamam/brain": "workspace:*",
     "@tamam/canonical": "workspace:*",
+    "@tamam/composer": "workspace:*",
+    "@tamam/core-actor": "workspace:*",
     "@tamam/core-approval": "workspace:*",
+    "@tamam/core-policy": "workspace:*",
     "@tamam/db": "workspace:*",
-    "pg": "^8.23.1",
-    "@tamam/brain": "workspace:*"
+    "@tamam/model-gateway": "workspace:*",
+    "@tamam/policy-rules": "workspace:*",
+    "@tamam/tam-runtime-port": "workspace:*",
+    "@tamam/totul-sim": "workspace:*",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.1",
-    "@tamam/core-policy": "workspace:*",
-    "@tamam/policy-rules": "workspace:*",
-    "@tamam/reader": "workspace:*"
+    "@tamam/reader": "workspace:*",
+    "@tamam/tam-runtime": "workspace:*",
+    "@types/pg": "^8.23.1"
   }
 }

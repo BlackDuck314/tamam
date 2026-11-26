@@ -70,6 +70,13 @@ module.exports = {
       to: { path: "^apps/web/src/registry/controls/" },
     },
     {
+      name: "no-fakes-in-prod",
+      comment: "S1-25: production code (services/*/src, packages/*/src, apps/*/src) must not import test doubles (`src/testing*`, `src/fakes*`: FakeRuntime, StubDrafter, fake providers). Only test code may.",
+      severity: "error",
+      from: { path: "^(services|packages|apps)/[^/]+/src/", pathNot: "^(services|packages|apps)/[^/]+/src/(testing|fakes)(\\.tsx?$|/)" },
+      to: { path: "^(services|packages|apps)/[^/]+/src/(testing|fakes)(\\.tsx?$|/)" },
+    },
+    {
       name: "no-circular",
       severity: "error",
       from: {},

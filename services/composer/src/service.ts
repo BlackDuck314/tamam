@@ -18,6 +18,7 @@ import { withTenant } from "@tamam/db";
 import type { LoadedRules } from "@tamam/policy-rules";
 import type { TotulRead } from "@tamam/totul-port/read";
 import type pg from "pg";
+import { DraftNeedsHuman } from "./drafter.js";
 import type { Candidate, Drafter, RecipientDirectory } from "./ports.js";
 import { findSlots, slotLabel, type Slot } from "./slots.js";
 
@@ -38,6 +39,8 @@ export interface ComposerDeps {
   utcOffsetMin?: number;
   workingHours?: [number, number];
   domain?: string;
+  /** Shared lock when several composers (one per signed-in owner) use one pg client. */
+  serial?: <T>(fn: () => Promise<T>) => Promise<T>;
 }
 
 /** What the fixed approval frame renders: all of it comes from the server-side approval record. */
@@ -53,7 +56,7 @@ export interface ApprovalView {
   facts: { label: string; value: string }[];
 }
 export interface Refusal { refused: true; ruleId: string; reason: string; decisionId: string | null; domainOwner: string | null }
-export interface ApproveResult { status: string; opId?: string; externalRef?: string; verify?: "ok" | "failed"; evidenceSeq?: number; detail?: string }
+export interface ApproveResult { status: string; op?: string; opId?: string; externalRef?: string; verify?: "ok" | "failed"; evidenceSeq?: number; detail?: string }
 
 export class ComposerError extends Error {
   constructor(readonly status: number, message: string) {
@@ -68,6 +71,16 @@ const text = (v: unknown, max: number, name: string): string => {
   return v;
 };
 
+/** One pg client: serialise every call on it. */
+export function serialiser(): <T>(fn: () => Promise<T>) => Promise<T> {
+  let chain: Promise<unknown> = Promise.resolve();
+  return <T>(fn: () => Promise<T>): Promise<T> => {
+    const next = chain.then(fn);
+    chain = next.catch(() => undefined);
+    return next;
+  };
+}
+
 export function createComposer(d: ComposerDeps) {
   const c = d.client;
   const off = d.utcOffsetMin ?? 240;
@@ -75,12 +88,7 @@ export function createComposer(d: ComposerDeps) {
   const domain = d.domain ?? "training";
   const ctx = { env: d.env, sim: d.sim, now: d.now };
   // One pg client: serialise every call (the sandbox API is single-user).
-  let chain: Promise<unknown> = Promise.resolve();
-  const serial = <T>(fn: () => Promise<T>): Promise<T> => {
-    const next = chain.then(fn);
-    chain = next.catch(() => undefined);
-    return next;
-  };
+  const serial = d.serial ?? serialiser();
 
   async function pick(ids: unknown, field: string): Promise<Candidate[]> {
     if (!isIdList(ids)) throw new ComposerError(400, `${field} must be a list of brain person ids (pick from the directory; addresses are not accepted)`);
@@ -113,7 +121,13 @@ export function createComposer(d: ComposerDeps) {
 
     draft: (input: { to?: unknown; topic?: unknown }) => serial(async () => {
       const to = await pick(input.to, "to");
-      return d.drafter.draft({ ownerName: d.owner.name, to, topic: text(input.topic ?? "New-joiner AI course", 120, "topic") });
+      const topic = text(input.topic ?? "New-joiner AI course", 120, "topic");
+      try {
+        return await d.drafter.draft({ ownerName: d.owner.name, to, topic });
+      } catch (e) {
+        if (e instanceof DraftNeedsHuman) throw new ComposerError(502, e.message);
+        throw e;
+      }
     }),
 
     /** Free/busy for the owner + people, today and tomorrow, and 3 conflict-free 30-minute slots. */
@@ -178,17 +192,17 @@ export function createComposer(d: ComposerDeps) {
     }),
 
     /** The owner pressed the fixed control: sign off → seal → envelope → Actor → Verifier. */
-    approve: (approvalId: unknown) => serial(async (): Promise<ApproveResult> => {
+    approve: (approvalId: unknown, session: { sessionId?: string } = {}) => serial(async (): Promise<ApproveResult> => {
       if (typeof approvalId !== "string" || !/^apv_[a-z0-9]+$/.test(approvalId)) throw new ComposerError(400, "approval id");
-      const sealed = await signoff(c, { tenantId: d.tenantId, approvalId, approverId: d.owner.id, decided: "approve", channel: "in_app_control", sessionId: "ses_sandbox_owner" }, ctx);
+      const sealed = await signoff(c, { tenantId: d.tenantId, approvalId, approverId: d.owner.id, decided: "approve", channel: "in_app_control", sessionId: session.sessionId ?? "ses_local_owner" }, ctx);
       if (sealed.state !== "sealed") return { status: sealed.state, detail: "waiting for other approvers" };
       const envelope = await issueOpEnvelope(c, d.approvalKey, { tenantId: d.tenantId, approvalId, idempotencyKey: `idem_${approvalId}` }, ctx);
-      const { rows } = await withTenant(c, d.tenantId, () => c.query<{ canonical: MailCanonical | EventCanonical }>("SELECT canonical FROM ops.approvals WHERE id = $1", [approvalId]), "tamam_app");
+      const { rows } = await withTenant(c, d.tenantId, () => c.query<{ canonical: MailCanonical | EventCanonical; op: string }>("SELECT canonical, op FROM ops.approvals WHERE id = $1", [approvalId]), "tamam_app");
       const r = await d.actor.submit(envelope, rows[0]!.canonical);
       if (r.status !== "done") return { status: r.status, detail: r.status === "refused" ? r.reason : r.status === "failed" ? r.error : "" };
       const v = await verifyOp({ client: c, mail: d.read.mail, calendar: d.read.calendar, env: d.env, sim: d.sim }, d.tenantId, r.opId);
       const ev = (await readEvents(c, d.tenantId)).filter((e) => e.eventType === `verify.${v.outcome}` && e.correlation["op"] === r.opId).at(-1);
-      return { status: "done", opId: r.opId, externalRef: r.externalRef, verify: v.outcome, ...(ev ? { evidenceSeq: ev.seq } : {}) };
+      return { status: "done", op: rows[0]!.op, opId: r.opId, externalRef: r.externalRef, verify: v.outcome, ...(ev ? { evidenceSeq: ev.seq } : {}) };
     }),
   };
 }

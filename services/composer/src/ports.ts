@@ -1,5 +1,6 @@
 /**
- * Ports the composer depends on (S1-12). v0 ships fakes; the platform worktree builds the real ones.
+ * Ports the composer depends on (S1-12). Production wiring (S1-25): `brainRecipientDirectory` (brain service) and
+ * `gatewayDrafter` (model gateway, `composer` role). Test doubles live in `./testing` only.
  *
  *  - RecipientDirectory: the brain PICKER (S1-07 `GET /brain/v1/entities?kind=person&q=`). Recipients exist only as
  *    brain person ids picked from this port; there is no API that takes a typed address (INV-2, FR-EM-1).
@@ -22,5 +23,5 @@ export interface RecipientDirectory {
 }
 
 export interface DraftRequest { ownerName: string; to: Candidate[]; topic: string }
-export interface Draft { subject: string; body: string; by: "tam-stub" }
+export interface Draft { subject: string; body: string; by: "tam" | "tam-stub" }
 export interface Drafter { draft(r: DraftRequest): Promise<Draft> }

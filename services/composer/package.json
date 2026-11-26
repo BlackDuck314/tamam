@@ -3,10 +3,11 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "S1-12 composer + scheduling assistant: recipient picker port, drafter port, free/busy slot finder, sandbox HTTP API on TotulSim",
+  "description": "S1-12 composer + scheduling assistant: brain recipient directory, gateway drafter, free/busy slot finder, routes mounted by services/api",
   "exports": {
     ".": "./src/index.ts",
-    "./server": "./src/server.ts"
+    "./server": "./src/server.ts",
+    "./testing": "./src/testing.ts"
   },
   "scripts": {
     "lint": "eslint src test",
@@ -15,18 +16,20 @@
   },
   "dependencies": {
     "@tamam/audit": "workspace:*",
+    "@tamam/brain": "workspace:*",
     "@tamam/canonical": "workspace:*",
     "@tamam/core-actor": "workspace:*",
     "@tamam/core-approval": "workspace:*",
     "@tamam/core-policy": "workspace:*",
     "@tamam/core-verifier": "workspace:*",
     "@tamam/db": "workspace:*",
+    "@tamam/model-gateway": "workspace:*",
     "@tamam/policy-rules": "workspace:*",
     "@tamam/totul-port": "workspace:*",
-    "@tamam/totul-sim": "workspace:*",
     "pg": "^8.23.1"
   },
   "devDependencies": {
+    "@tamam/totul-sim": "workspace:*",
     "@types/pg": "^8.23.1"
   }
 }

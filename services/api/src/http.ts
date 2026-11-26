@@ -7,9 +7,13 @@ import { createServer, type Server } from "node:http";
 import type { Brain } from "@tamam/brain";
 import type { TrustedKey } from "@tamam/canonical/seal";
 import { ApprovalError } from "@tamam/core-approval";
+import { composerHandler } from "@tamam/composer/server";
+import type { Composer } from "@tamam/composer";
+import type { TamUser } from "@tamam/tam-runtime-port";
 import { AuthError, type Authenticator, type Mode } from "./auth.js";
 import { LinkError, redeemApprovalLink, viewApprovalLink, type LinkCtx } from "./links.js";
 import type { Session, SessionCodec } from "./session.js";
+import { TamInputError, type TamHub } from "./tam.js";
 import { authorise, resolveUser, type User } from "./users.js";
 
 export interface ApiOptions {
@@ -20,6 +24,29 @@ export interface ApiOptions {
   sessions: SessionCodec;
   links: LinkCtx;
   linkKeys: readonly TrustedKey[];
+  /** S1-10: the Tam hub (SSE stream to the dock, turns, propose_action → policy request). */
+  tam?: TamHub;
+  /** S1-25: the Email-mode composer for a signed-in owner (brain directory, gateway drafter, Actor, Verifier). */
+  composerFor?: (user: User) => Composer;
+}
+
+const verifiedLabel = (op: string | undefined) => (op === "calendar.create_event" ? "invite created and verified" : "email sent and verified");
+
+async function jsonBody(req: AsyncIterable<unknown>): Promise<Record<string, unknown>> {
+  const chunks: Buffer[] = [];
+  let size = 0;
+  for await (const c of req) {
+    size += (c as Buffer).length;
+    if (size > 32 * 1024) throw new TamInputError("body too large");
+    chunks.push(c as Buffer);
+  }
+  try {
+    const v: unknown = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}");
+    if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("not an object");
+    return v as Record<string, unknown>;
+  } catch {
+    throw new TamInputError("body must be a JSON object");
+  }
 }
 
 export function createApiServer(o: ApiOptions): Server {
@@ -32,7 +59,10 @@ export function createApiServer(o: ApiOptions): Server {
     void (async () => {
       try {
         const url = new URL(req.url ?? "/", "http://api.invalid");
+        // Same-origin SPA calls arrive as /api/... (Cloudflare route / vite proxy); the api's own paths have no prefix.
+        const path = url.pathname.replace(/^\/api(?=\/)/, "");
         const method = req.method ?? "GET";
+        if (method === "GET" && path === "/health") return send(200, { ok: true });
         let session: Session | null = o.sessions.read(req.headers.cookie);
         let setCookie: string | undefined;
         if (session && session.tenantId !== o.tenantId) session = null;
@@ -48,11 +78,30 @@ export function createApiServer(o: ApiOptions): Server {
         const user: User | null = await resolveUser(o.brain, o.tenantId, { method: session.method, email: session.email, subject: session.personId, issuer: "session" });
         if (!user || user.personId !== session.personId) return send(403, { error: "unknown_person" });
         const h = setCookie ? { "set-cookie": setCookie } : {};
-        const link = /^\/a\/([A-Za-z0-9_.-]+)$/.exec(url.pathname);
-        const endpoint = link ? `${method} /a/:token` : `${method} ${url.pathname}`;
+        const link = /^\/a\/([A-Za-z0-9_.-]+)$/.exec(path);
+        const isComposer = /^\/composer\//.test(path);
+        const endpoint = link ? `${method} /a/:token` : isComposer ? "ANY /composer/*" : `${method} ${path}`;
         if (!authorise(user, endpoint)) return send(403, { error: "forbidden", endpoint }, h);
 
         if (endpoint === "GET /v1/me") return send(200, user, h);
+        const tamUser: TamUser = { tenantId: o.tenantId, personId: user.personId, displayName: user.displayName };
+        if (isComposer) {
+          if (!o.composerFor) return send(404, { error: "not_found" }, h);
+          for (const [k, v] of Object.entries(h)) res.setHeader(k, v);
+          return await composerHandler(o.composerFor(user), {
+            sessionId: session.sid,
+            onApproved: (r, ctx) => {
+              if (r.status === "done" && r.verify === "ok" && r.opId) o.tam?.verified(tamUser, { threadId: ctx.threadId, label: verifiedLabel(r.op), evidenceSeq: r.evidenceSeq ?? null, opId: r.opId });
+            },
+          })(req, res);
+        }
+        if (o.tam && endpoint === "GET /v1/tam/stream") {
+          for (const [k, v] of Object.entries(h)) res.setHeader(k, v);
+          return o.tam.subscribe(tamUser, res);
+        }
+        if (o.tam && endpoint === "POST /v1/tam/messages") { o.tam.message(tamUser, await jsonBody(req)); return send(202, { accepted: true }, h); }
+        if (o.tam && endpoint === "POST /v1/tam/focus") { const r = o.tam.focus(tamUser, await jsonBody(req)); return send(202, { accepted: r.accepted }, h); }
+        if (o.tam && endpoint === "POST /v1/tam/interrupt") { await o.tam.interrupt(tamUser); return send(202, { accepted: true }, h); }
         if (endpoint === "GET /a/:token") return send(200, await viewApprovalLink(o.links, o.linkKeys, link![1]!, session), h);
         if (endpoint === "POST /a/:token") {
           const chunks: Buffer[] = [];
@@ -67,6 +116,7 @@ export function createApiServer(o: ApiOptions): Server {
         if (e instanceof AuthError) return send(401, { error: "sign_in_failed", reason: e.reason });
         if (e instanceof LinkError) return send(e.reason === "wrong_user" || e.reason === "wrong_tenant" ? 403 : 410, { error: "link_rejected", reason: e.reason });
         if (e instanceof ApprovalError) return send(409, { error: e.code });
+        if (e instanceof TamInputError) return send(400, { error: e.message });
         return send(500, { error: "internal" });
       }
     })();
