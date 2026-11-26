@@ -16,7 +16,7 @@
  * after a crash re-submits the SAME op (the Actor's idempotency key is the second guard).
  */
 import { createHash } from "node:crypto";
-import { append, type AuditEnv } from "@tamam/audit";
+import { append, hasCorrelationId, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import { signEnvelope, type SigningKey } from "@tamam/canonical/seal";
 import { issueToken, inviteLink } from "@tamam/completion";
 import { ApprovalError, requestStandingApproval, type Approval } from "@tamam/core-approval";
@@ -86,7 +86,9 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
   const now = () => clock.now();
   const ctx = { env: o.env, sim: o.sim, now };
   const auditOn = (c: Q, tenantId: string, eventType: string, payload: Record<string, unknown>, correlation: Record<string, string> = {}, actor: string = FLOW_GATE_ISSUER) =>
-    append(c, { tenantId, component: COMPONENT, eventType, actorIdentity: actor, env: o.env, sim: o.sim, correlation, payload: payload as never, ts: now() });
+    append(c, { tenantId, component: COMPONENT, eventType, actorIdentity: actor, env: o.env, sim: o.sim,
+      // FR-OB-1: every event carries a correlation ID; events with no natural one (rejections, ignored triggers) get a request ID.
+      correlation: hasCorrelationId(correlation) ? correlation : { ...correlation, req: newCorrelationId("req") }, payload: payload as never, ts: now() });
   async function withClient<T>(fn: (c: pg.PoolClient) => Promise<T>): Promise<T> {
     const c = await o.pool.connect();
     try { return await fn(c); } finally { c.release(); }
