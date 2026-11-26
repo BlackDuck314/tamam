@@ -65,7 +65,10 @@ describe("S1-13 end to end on one tenant (sim clock)", () => {
   });
 
   it("dry run renders every message for the joiners and makes zero Actor calls (FR-AU-6)", async () => {
-    const msgs = await w.rt.dryRun(T, flow.versionId, ["per_yusuf", "per_mira", "per_hadi"]);
+    // Joiners come from the brain SERVICE (S1-25), not from fixture data or direct SQL.
+    const joiners = (await w.brain.joiners(T, { anchor: fixture.anchor_date, windowDays: 30 })).map((j) => j.id);
+    expect([...joiners].sort()).toEqual(["per_hadi", "per_mira", "per_yusuf"]);
+    const msgs = await w.rt.dryRun(T, flow.versionId, ["per_yusuf", "per_mira", "per_hadi"].filter((id) => joiners.includes(id)));
     expect(msgs.map((m) => `${m.personId}:${m.step}`)).toEqual(["per_yusuf:a1", "per_yusuf:a2", "per_mira:a1", "per_mira:a2", "per_hadi:a1", "per_hadi:a2"]);
     expect(msgs[0]).toMatchObject({ to: addr("per_yusuf"), subject: "Welcome, Yusuf: your AI skills course" });
     expect(await w.q("SELECT 1 FROM ops.actor_ops")).toEqual([]);
@@ -124,6 +127,11 @@ describe("S1-13 end to end on one tenant (sim clock)", () => {
     await w.rt.onCourseCompleted(T, { runId: r.claims.run_id, personId: r.claims.person_id, courseVersion: r.claims.course_version });
     await w.rt.onCourseCompleted(T, { runId: r.claims.run_id, personId: r.claims.person_id, courseVersion: r.claims.course_version }); // duplicate event
     await w.rt.runDue();
+    // S1-25: the completion is a CONFIRMED brain fact (system:completion), recorded once despite the duplicate event.
+    const facts = (await w.brain.facts(T, { subject: "per_mira" })).filter((f) => f.predicate === "course_completed");
+    expect(facts).toEqual([expect.objectContaining({ status: "confirmed", source: "system:completion", confirmedBy: "system:completion", objectValue: r.claims.course_version })]);
+    expect(await w.brain.hasCompleted(T, "per_mira", r.claims.course_version)).toBe(true);
+    expect((await events(w, "brain.fact_recorded")).map((e) => e.payload)).toEqual([expect.objectContaining({ event: "course.completed", subject_id: "per_mira" })]);
     const notes = await w.q<{ recipient_id: string; detail: { person_id: string } }>("SELECT recipient_id, detail FROM flow.notifications");
     expect(notes).toEqual([{ recipient_id: "per_noor", detail: expect.objectContaining({ person_id: "per_mira" }) }]);
     expect((await events(w, "flow.owner_notified"))).toHaveLength(1);

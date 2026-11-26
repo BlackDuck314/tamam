@@ -374,6 +374,9 @@ importers:
       '@tamam/audit':
         specifier: workspace:*
         version: link:../../packages/audit
+      '@tamam/brain':
+        specifier: workspace:*
+        version: link:../brain
       '@tamam/canonical':
         specifier: workspace:*
         version: link:../../packages/canonical

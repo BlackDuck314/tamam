@@ -27,14 +27,14 @@ import { renderTemplate } from "@tamam/templates";
 import { mailContentHash } from "@tamam/totul-port";
 import type { TotulDirectoryRead } from "@tamam/totul-port/read";
 import type { TotulWebhooks } from "@tamam/totul-port/webhooks";
-import { Logger, runMigrations, runOnce, type TaskList } from "graphile-worker";
+import { Logger, runOnce, type TaskList } from "graphile-worker";
 import type pg from "pg";
 import { childrenOf, definitionHash, validateDefinition, type ActionBlock, type Block, type FlowDefinition } from "./definition.js";
-import { pgBrain, systemClock, type ActorPort, type ActorSubmitResult, type BrainRead, type Clock, type MailContentLike } from "./ports.js";
+import { STEP_TASK } from "./ops.js";
+import { systemClock, type ActorPort, type ActorSubmitResult, type BrainRead, type Clock, type MailContentLike } from "./ports.js";
 
 export const COMPONENT = "flow-runtime" as const;
 export const FLOW_GATE_ISSUER = "svc:flow-gate" as const;
-export const STEP_TASK = "flow.step" as const;
 /** A step that fires more than this after its due time is audited as `flow.step.late`. */
 export const LATE_AFTER_MS = 60_000;
 const DAY = 86_400_000;
@@ -63,7 +63,8 @@ export interface FlowRuntimeOptions {
   env: AuditEnv;
   sim: boolean;
   clock?: Clock;
-  brain?: BrainRead;
+  /** The brain service (S1-07/S1-25): required, there is no direct-SQL fallback. */
+  brain: BrainRead;
   /** Directory read port: start dates come from the directory, never from a webhook body. */
   directory?: Pick<TotulDirectoryRead, "getPerson">;
   /** Test-only fault injection (forced restart, T-RT-01). */
@@ -82,7 +83,7 @@ interface VersionRow { id: string; flow_id: string; version: number; definition:
 
 export function createFlowRuntime(o: FlowRuntimeOptions) {
   const clock = o.clock ?? systemClock;
-  const brain = o.brain ?? pgBrain;
+  const brain = o.brain;
   const now = () => clock.now();
   const ctx = { env: o.env, sim: o.sim, now };
   const auditOn = (c: Q, tenantId: string, eventType: string, payload: Record<string, unknown>, correlation: Record<string, string> = {}, actor: string = FLOW_GATE_ISSUER) =>
@@ -228,7 +229,7 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
   /** `person.joined`: one run per (active version, person); the first steps are timed from the start date. */
   async function onPersonJoined(tenantId: string, personId: string): Promise<string[]> {
     return withClient(async (c) => {
-      const person = await brain.person(c, tenantId, personId);
+      const person = await brain.person(tenantId, personId);
       const start = o.directory ? (await o.directory.getPerson(personId)).startDate : undefined;
       return tx(c, tenantId, async () => {
         if (!person) {
@@ -278,6 +279,9 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
         await auditOn(c, tenantId, "flow.trigger_ignored", { trigger: "course.completed", run_id: ev.runId, reason: "unknown run or person" });
         return;
       }
+      // S1-25: the completion becomes a CONFIRMED brain fact (system:completion), idempotent; flow.completions stays
+      // as the runtime's own dedupe/trigger record.
+      await brain.recordCourseCompleted(tenantId, { personId: ev.personId, courseVersion: ev.courseVersion, runId: ev.runId });
       const ins = await c.query("INSERT INTO flow.completions (tenant_id, person_id, course_version, run_id, completed_at) VALUES ($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING",
         [tenantId, ev.personId, ev.courseVersion, ev.runId, now()]);
       if (!ins.rowCount) return;
@@ -325,7 +329,7 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
         };
         if (block.kind === "wait") return done("flow.step.done", { kind: "wait" });
         if (block.kind === "condition") {
-          const completed = (await c.query("SELECT 1 FROM flow.completions WHERE person_id = $1 AND course_version = $2", [run.subject_id, v.definition.course.version])).rowCount;
+          const completed = await brain.hasCompleted(tenantId, run.subject_id, v.definition.course.version);
           if (completed) { await setStep(c, tenantId, runId, step, "skipped", "flow.step.skipped", { reason: "completed", test: block.test }); return { kind: "noop" as const }; }
           return done("flow.step.done", { kind: "condition", test: block.test, result: true });
         }
@@ -365,7 +369,7 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
           await tx(c, tenantId, () => setStep(c, tenantId, runId, step, "refused", "flow.step.refused", { rule_id: d.ruleId, decision: d.id }));
           return;
         }
-        const [person, owner] = [await brain.person(c, tenantId, run.subject_id), await brain.person(c, tenantId, v.owner_id)];
+        const [person, owner] = [await brain.person(tenantId, run.subject_id), await brain.person(tenantId, v.owner_id)];
         if (!person || !owner) {
           await tx(c, tenantId, () => setStep(c, tenantId, runId, step, "refused", "flow.step.refused", { reason: "person or owner not confirmed in brain" }));
           return;
@@ -404,20 +408,6 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
   const tasks: TaskList = { [STEP_TASK]: async (payload) => runStep(payload as { tenantId: string; runId: string; step: string }) };
   const quiet = new Logger(() => () => undefined);
 
-  /** Install graphile-worker's schema and the app role's single scheduling entry point. Run by the deploy role. */
-  async function installWorker(): Promise<void> {
-    await runMigrations({ pgPool: o.pool, logger: quiet });
-    await withClient(async (c) => {
-      // graphile's private tables are RLS-locked to their owner. The app role gets exactly one capability: add a
-      // `flow.step` job, through a SECURITY DEFINER wrapper (no general queue access).
-      await c.query(`CREATE OR REPLACE FUNCTION flow.add_step_job(payload json, run_at timestamptz, job_key text) RETURNS void
-          LANGUAGE sql SECURITY DEFINER SET search_path = pg_catalog, pg_temp AS
-          $f$ SELECT graphile_worker.add_job('${STEP_TASK}', payload, run_at => run_at, job_key => job_key, max_attempts => 5) $f$;
-        REVOKE ALL ON FUNCTION flow.add_step_job(json, timestamptz, text) FROM PUBLIC;
-        GRANT EXECUTE ON FUNCTION flow.add_step_job(json, timestamptz, text) TO tamam_app;`);
-    });
-  }
-
   /** Run every job due at the clock's now, then return (tests, sandbox ticks). The long-running worker uses `run`. */
   const runDue = () => runOnce({ pgPool: o.pool, taskList: tasks, useNodeTime: true, noHandleSignals: true, logger: quiet });
 
@@ -427,11 +417,11 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
   async function dryRun(tenantId: string, versionId: string, personIds: string[]): Promise<DryRunMessage[]> {
     return withClient(async (c) => {
       const v = await tx(c, tenantId, () => loadVersion(c, tenantId, versionId));
-      const owner = await brain.person(c, tenantId, v.owner_id);
+      const owner = await brain.person(tenantId, v.owner_id);
       const out: DryRunMessage[] = [];
       const recording: ActorPort = { submit: async (_e, content) => { out.push({ personId: "", step: "", to: content.to.join(","), subject: content.subject, body: content.body }); return { status: "done" }; } };
       for (const pid of personIds) {
-        const person = await brain.person(c, tenantId, pid);
+        const person = await brain.person(tenantId, pid);
         if (!person || !owner) continue;
         const walk = async (from: string): Promise<void> => {
           for (const b of childrenOf(v.definition, from)) {
@@ -451,7 +441,7 @@ export function createFlowRuntime(o: FlowRuntimeOptions) {
     });
   }
 
-  return { saveVersion, requestActivation, activate, verifyRegistration, onPersonJoined, ingestDirectoryWebhook, onCourseCompleted, runStep, dryRun, installWorker, runDue, tasks };
+  return { saveVersion, requestActivation, activate, verifyRegistration, onPersonJoined, ingestDirectoryWebhook, onCourseCompleted, runStep, dryRun, runDue, tasks };
 }
 
 export type FlowRuntime = ReturnType<typeof createFlowRuntime>;
