@@ -44,8 +44,8 @@ module.exports = {
       name: "gateway-client-only-outside-gateway",
       comment: "§11/INV-3: outside the gateway, only its credential-free client entry (types + HTTP client) may be imported.",
       severity: "error",
-      // Test code may wire a real in-process gateway against a local fake provider.
-      from: { pathNot: "^(services/model-gateway/|services/[^/]+/test/|tests/)" },
+      // Test code (incl. the web E2E global setup) may wire a real in-process gateway against a local fake provider.
+      from: { pathNot: "^(services/model-gateway/|services/[^/]+/test/|apps/[^/]+/(test|e2e)/|tests/)" },
       to: { path: "^services/model-gateway/src/", pathNot: "^services/model-gateway/src/(client|schema)\\.ts$" },
     },
     {
