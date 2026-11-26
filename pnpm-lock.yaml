@@ -58,6 +58,15 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  packages/policy-rules:
+    dependencies:
+      '@tamam/canonical':
+        specifier: workspace:*
+        version: link:../canonical
+      yaml:
+        specifier: ^2.9.1
+        version: 2.9.1
+
   packages/totul-port:
     dependencies:
       '@tamam/canonical':
@@ -99,13 +108,54 @@ importers:
 
   services/core-brakes: {}
 
-  services/core-policy: {}
+  services/core-policy:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@tamam/policy-rules':
+        specifier: workspace:*
+        version: link:../../packages/policy-rules
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
 
   services/core-reconciler: {}
 
   services/core-verifier: {}
 
   tests/arch: {}
+
+  tests/safety-core:
+    devDependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/canonical':
+        specifier: workspace:*
+        version: link:../../packages/canonical
+      '@tamam/core-policy':
+        specifier: workspace:*
+        version: link:../../services/core-policy
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@tamam/policy-rules':
+        specifier: workspace:*
+        version: link:../../packages/policy-rules
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
 
 packages:
 

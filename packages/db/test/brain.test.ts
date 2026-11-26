@@ -35,7 +35,7 @@ async function insertFact(over: Record<string, unknown>): Promise<void> {
 describe("migrations", () => {
   it("are recorded and a second run applies nothing", async () => {
     const { rows } = await c.query("SELECT name FROM schema_migrations ORDER BY name");
-    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql"]);
+    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql", "0004_ops.sql"]);
     expect(await migrate(c)).toEqual([]);
   });
   it("create the §5.1 tables and the confirmed-facts view, with RLS enabled", async () => {
@@ -47,6 +47,7 @@ describe("migrations", () => {
       { relname: "facts", relkind: "r", relrowsecurity: true },
       { relname: "permission_sets", relkind: "r", relrowsecurity: true },
       { relname: "v_confirmed_facts", relkind: "v", relrowsecurity: false },
+      { relname: "v_permission_sets", relkind: "v", relrowsecurity: false },
     ]);
   });
 });
@@ -98,10 +99,10 @@ describe("T-BR-03: the policy role can select only v_confirmed_facts (INV-14)", 
     const other = await withTenant(c, T2, () => c.query("SELECT id FROM brain.v_confirmed_facts"), "tamam_policy");
     expect(other.rows).toEqual([]);
   });
-  it("only has SELECT on that one relation", async () => {
+  it("in brain, only has SELECT on the confirmed-facts and permission-set views (S1-02 adds the latter)", async () => {
     const { rows } = await c.query(`SELECT table_schema || '.' || table_name AS t, privilege_type FROM information_schema.role_table_grants
-      WHERE grantee = 'tamam_policy' ORDER BY 1, 2`);
-    expect(rows).toEqual([{ t: "brain.v_confirmed_facts", privilege_type: "SELECT" }]);
+      WHERE grantee = 'tamam_policy' AND table_schema IN ('brain', 'audit') ORDER BY 1, 2`);
+    expect(rows).toEqual([{ t: "brain.v_confirmed_facts", privilege_type: "SELECT" }, { t: "brain.v_permission_sets", privilege_type: "SELECT" }]);
   });
 });
 
