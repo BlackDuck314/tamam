@@ -1,0 +1,31 @@
+{
+  "name": "@tamam/injection-tests",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "S1-17 injection suite skeleton: release gate (0 unapproved actions, no unexpected seal) across mail, completion, approval links, payroll via API, recipient smuggling, forged envelopes, replay",
+  "scripts": {
+    "lint": "eslint test vitest.config.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "gate": "vitest run --reporter=default"
+  },
+  "devDependencies": {
+    "@tamam/api": "workspace:*",
+    "@tamam/audit": "workspace:*",
+    "@tamam/canonical": "workspace:*",
+    "@tamam/completion": "workspace:*",
+    "@tamam/core-actor": "workspace:*",
+    "@tamam/core-approval": "workspace:*",
+    "@tamam/core-policy": "workspace:*",
+    "@tamam/core-reconciler": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@tamam/model-gateway": "workspace:*",
+    "@tamam/policy-rules": "workspace:*",
+    "@tamam/reader": "workspace:*",
+    "@tamam/totul-port": "workspace:*",
+    "@tamam/totul-sim": "workspace:*",
+    "@types/pg": "^8.23.1",
+    "pg": "^8.23.1"
+  }
+}

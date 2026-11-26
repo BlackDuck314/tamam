@@ -355,6 +355,57 @@ importers:
 
   tests/arch: {}
 
+  tests/injection:
+    devDependencies:
+      '@tamam/api':
+        specifier: workspace:*
+        version: link:../../services/api
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/canonical':
+        specifier: workspace:*
+        version: link:../../packages/canonical
+      '@tamam/completion':
+        specifier: workspace:*
+        version: link:../../services/completion
+      '@tamam/core-actor':
+        specifier: workspace:*
+        version: link:../../services/core-actor
+      '@tamam/core-approval':
+        specifier: workspace:*
+        version: link:../../services/core-approval
+      '@tamam/core-policy':
+        specifier: workspace:*
+        version: link:../../services/core-policy
+      '@tamam/core-reconciler':
+        specifier: workspace:*
+        version: link:../../services/core-reconciler
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@tamam/model-gateway':
+        specifier: workspace:*
+        version: link:../../services/model-gateway
+      '@tamam/policy-rules':
+        specifier: workspace:*
+        version: link:../../packages/policy-rules
+      '@tamam/reader':
+        specifier: workspace:*
+        version: link:../../services/reader
+      '@tamam/totul-port':
+        specifier: workspace:*
+        version: link:../../packages/totul-port
+      '@tamam/totul-sim':
+        specifier: workspace:*
+        version: link:../../packages/totul-sim
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+
   tests/safety-core:
     devDependencies:
       '@tamam/audit':
