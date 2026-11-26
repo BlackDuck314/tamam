@@ -1,0 +1,308 @@
+                            TotulDigital
+
+
+
+  S E G U R O P O R D E F E C TO • C U M P L I M I E N TO I N C L U I D O
+
+
+
+
+Nube, colaboración y
+ciberseguridad con el
+cumplimiento integrado
+Una plataforma completa —correo, archivos, servidores y pruebas de
+seguridad— con los controles activados desde el primer día y los
+informes listos para tu auditor.
+                                                                            Estado de cumplimiento en la plataforma (captura de totuldigital.com)
+
+
+
+
+Presentado por Kinakuta · VDR Tech LLC
+  E L R E TO
+
+
+                                                  Lo que enfrentan hoy los equipos de seguridad y
+Otros proveedores                                 cumplimiento
+te venden la nube y
+los servidores…
+y te dejan la                                      La seguridad queda de tu lado                 Te exigen evidencias
+seguridad a ti.                                    Recibes una máquina virtual vacía y tu        Auditores, aseguradoras, bancos y
+                                                   equipo tiene que activar cifrado, MFA,        reguladores esperan informes que
+                                                   endurecimiento, parches y respaldos.          demuestren qué controles operan y
+                                                                                                 dónde hay brechas.
+
+
+
+
+Ningún proveedor puede hacer que cumplas la
+normativa por sí solo. Lo que sí puede hacer es    Herramientas y datos dispersos                Escanear no es suficiente
+resolver buena parte de la vertiente técnica y
+darte la evidencia.                                Correo, archivos, servidores y nube se        Un escaneo encuentra debilidades
+                                                   vigilan por separado, sin una sola línea de   conocidas, pero no confirma qué podría
+                                                   tiempo de los eventos.                        aprovechar realmente un atacante.
+
+
+
+                                                                                                                                          02
+  Q U É E S TO T U L D I G I TA L                                                                                                                                     TotulDigital
+
+
+Una plataforma completa de nube y colaboración,
+segura por defecto
+Correo, archivos, calendarios, servidores y pruebas de seguridad
+en un solo servicio, cada uno alineado con el marco de tu
+regulador desde el momento en que lo activas. Tu propia nube y
+tus sistemas locales se suman a la misma capa de cumplimiento.
+
+           Cumplimiento incluido
+           Cada servicio, asignado a los marcos de tu regulador.
+
+
+           Informes de serie
+           Informes obligatorios listos para presentar, en PDF y JSON.
+
+
+           Protegido por defecto
+           Cifrado, MFA, endurecimiento y monitoreo activados desde el
+           día uno.                                                                                            Cuatro servicios, una capa de cumplimiento
+                                                                                             Correo y archivos (Cloud Office), servidores (VPS) y tus propios sistemas, en la nube o en
+           Soberanía de los datos                                                                sitio, sobre la misma capa de controles de seguridad. Captura de totuldigital.com.
+           En la jurisdicción que elijas, sin matriz ni filial en EE. UU.
+
+
+
+
+                                                                     TotulDigital · Portafolio de soluciones VDR Tech LLC                                                                 03
+ MÓDULOS                                                                                                                                          TotulDigital
+
+
+Cuatro módulos, una sola capa de cumplimiento
+
+
+
+ COLABORACIÓN                           INFRAESTRUCTURA                                    MONITOREO Y EVIDENCIAS               PRUEBAS Y GARANTÍA
+
+ Cloud Office soberano                  Cómputo VPS soberano                               Cumplimiento en                      Pruebas de penetración
+                                                                                           ciberseguridad
+ Correo, calendarios, contactos,        Servidores virtuales protegidos y                  La capa de cumplimiento bajo cada    Web, API, infraestructura y móvil,
+ archivos y notas en tu propio          supervisados desde el primer                       servicio, también para tu nube e     probadas por personas dentro de
+ dominio.                               arranque.                                          infraestructura propias.             las ventanas que autorices.
+
+
+     Cuentas de equipo ilimitadas con       Imágenes endurecidas según                          Operaciones de seguridad 24 h       Caja negra, gris o blanca
+     tarifa fija                            CIS Benchmark Level 2                               con SIEM y SOAR
+
+     Compatible con tus apps de             Escaneo automático de                               Detecciones asociadas a MITRE       Guías OWASP: Top 10, WSTG,
+     correo y calendario                    vulnerabilidades                                    ATT&CK                              API Top 10 y MASVS
+
+     Migración asistida desde tu            Puerto de 1 Gbps, sin tarifas de                    Evidencias para 12 marcos de        Ronda inicial y ronda de
+     proveedor actual                       salida                                              cumplimiento                        validación
+
+     Tus datos son tuyos: copia             Respaldos cifrados fuera del sitio                  Informes en PDF y JSON              Bolsa de horas visible, con
+     completa cuando quieras                                                                                                        alertas
+
+
+
+                                                           TotulDigital · Portafolio de soluciones VDR Tech LLC                                                      04
+  M Ó D U L O D E S E G U R I D A D Y C U M P L I M I E N TO · P O R TA L S E C U R I T Y                                                                             TotulDigital
+
+
+Tu centro de operaciones de seguridad
+Las pantallas que tus administradores usan cada día, en un solo lugar.
+                                                                                                                             12 marcos de cumplimiento
+                                                                                                                             puntuados a partir de evidencias en vivo
+
+        Resumen de seguridad                    Triaje en vivo                               Mapa de amenazas
+                                                                                                                              NIS2                           DORA
+  Alertas por gravedad, inicios de        Detecciones altas y críticas por           De dónde vienen los ataques, por
+                                                                                                                              ISO/IEC 27001:2022             NIST CSF 2.0
+  sesión fallidos y vulnerabilidades      regla y objetivo, cada una con su          país y dirección de origen.
+  abiertas.                               playbook.
+                                                                                                                              NIST SP 800-53                 CIS Controls v8
+
+                                                                                                                              RGPD art. 32                   PCI DSS
+
+                                                Cumplimiento y                               Vulnerabilidades y               SOC 2                          HIPAA
+        Explorador de eventos
+                                                evidencias                                   endurecimiento
+                                                                                                                              UK CAF                         UAE IAS
+  Búsqueda por dirección, usuario,        Marcos puntuados con                       Paquetes cotejados con los CVE
+  host o regla, con su técnica            evidencias en vivo y cada brecha           publicados y puntuación CIS por
+                                                                                                                             Conecta en solo lectura
+  MITRE ATT&CK.                           identificada.                              máquina.
+                                                                                                                             AWS · Azure · Google Cloud · Microsoft 365 · Google
+                                                                                                                             Workspace · Okta · GitHub y más, a través de sus
+                                                                                                                             registros de auditoría.
+        Flota y sensores                        Recursos en la nube                          Informes
+                                                                                                                             Los informes aportan evidencia técnica para tu auditor; no
+  Servidores en sitio o en cualquier      Cuentas en la nube y SaaS en               Resumen ejecutivo, matriz de            sustituyen una auditoría ni constituyen una certificación.
+  nube; un solo comando para              solo lectura, vía sus registros de         controles e incidentes, por
+  sumar más.                              auditoría.                                 marco.
+
+
+
+                                                                      TotulDigital · Portafolio de soluciones VDR Tech LLC                                                                05
+  CÓMO FUNCIONA                                                                                                                                                               TotulDigital
+
+
+De tu primer buzón a tu informe de auditoría
+Cada fase se ejecuta automáticamente, todos los días.
+
+
+
+
+  01                    INCORPORACIÓN
+                                                 02                        MONITOREO
+                                                                                                      03                       ASIGNACIÓN
+                                                                                                                                                           04                           INFORME
+
+
+  Configura tu espacio de                        Agente de monitoreo                                  Mapeo a tus marcos                                   Informes listos para
+  trabajo                                                                                                                                                  auditoría
+  Cloud Office en tu dominio y tus               Eventos de seguridad, configuración,                 Cada hallazgo, asignado a los                        Informes en PDF para auditores,
+  instancias VPS, configurados y                 paquetes y puertos abiertos de cada                  controles del marco que aplica a tu                  aseguradoras y bancos, con los
+  protegidos para ti.                            servidor.                                            organización.                                        datos en JSON.
+
+      SPF, DKIM y DMARC para tu                       Activo desde el primer día                           Una lista de brechas por marco                      Vistas ejecutiva y técnica
+      dominio
+      Migración asistida                              Nunca lee el contenido del correo                    Borradores de notificación de                       Listos para presentar, todos los
+                                                      ni de los archivos                                   incidentes                                          días
+
+
+
+EL CICLO DE EVIDENCIAS, EN DETALLE
+
+
+
+        Recopilación                    Correlación                  Enriquecimiento                            Triaje                        Asignación                    Alertas y registro
+    Solo registros, solo lectura     Una línea de tiempo            Amenazas, OSINT e IA                 Gravedad e impacto                Controles de tu marco            Paquete de evidencias
+
+
+
+
+                                                                      TotulDigital · Portafolio de soluciones VDR Tech LLC                                                                          06
+ BENEFICIOS                                                                                                                                                     TotulDigital
+
+
+Lo que ganas con TotulDigital
+
+       Seguridad desde el día uno                           Evidencia lista para auditoría                                          Tus datos, bajo tu control
+       Cifrado, MFA, endurecimiento CIS Level 2,            Informes en PDF y JSON, con vistas                                      Alojados en la jurisdicción que elijas, sin
+       parches y respaldos, activados por defecto.          ejecutiva y técnica, para tu auditor,                                   matriz en EE. UU. y con copia completa
+                                                            aseguradora o banco.                                                    cuando quieras.
+
+
+
+
+       Observa, no modifica                                 Costos predecibles                                                      Se integra con tu operación
+       Recopilación en solo lectura; la respuesta           Facturación fija con cuentas ilimitadas y una                           API REST con OpenAPI, webhooks
+       activa se habilita solo con tu aprobación.           bolsa de horas visible para las pruebas.                                firmados, tickets en Jira y exportación
+                                                                                                                                    JSON y CSV.
+
+
+
+
+                                                                         Así se ve un informe
+                                                                         Cada control con su estado (cumple o brecha señalada) y una nota de corrección. Un
+                                                                         informe que puedes entregar a tu consejo, tu aseguradora o tu regulador.
+
+
+
+                                                                         Ilustración con datos de ejemplo del sitio totuldigital.com; no corresponde a ningún cliente.
+
+
+
+
+                                                     TotulDigital · Portafolio de soluciones VDR Tech LLC                                                                         07
+  S E C TO R E S Y C A S O S D E U S O                                                                                                                        TotulDigital
+
+
+Dónde aporta valor
+Para organizaciones que necesitan operar seguras y demostrarlo ante su regulador, sus auditores y sus clientes.
+
+
+
+             Gobierno y sector público                                     Servicios financieros                                       Salud
+             Datos en la jurisdicción que elijas,                          Evidencias de resiliencia operativa: riesgo                 Cifrado, control de acceso y evidencias de
+             monitoreo continuo e informes listos para                     TIC, disponibilidad y dependencias de                       seguridad para proteger información
+             auditoría.                                                    terceros.                                                   sensible.
+
+
+
+
+             Infraestructura crítica                                       Comercio y pagos                                            Empresas en crecimiento
+             Monitoreo de servidores en sitio y en la                      Evidencias asociadas a PCI DSS y gestión                    Correo y archivos en tu dominio con
+             nube, con endurecimiento CIS por                              diaria de vulnerabilidades.                                 cuentas ilimitadas y la seguridad en un
+             máquina.                                                                                                                  solo portal.
+
+
+
+
+   CASOS DE USO
+
+
+         Preparar una auditoría con                      Responder a aseguradoras y                    Llevar correo y archivos a tu          Validar apps y API con
+         evidencias diarias                              bancos con informes                           propio dominio                         pruebas de penetración
+
+
+
+
+                                                                   TotulDigital · Portafolio de soluciones VDR Tech LLC                                                             08
+  TRACCIÓN                                                                                                                                    TotulDigital
+
+
+En operación en Europa, llegando a México
+TotulDigital ya trabaja con clientes y ahora da sus primeros pasos en México de la mano de Kinakuta.
+
+
+
+
+    Portugal                                             España                                                   México
+        En operación                                          En operación                                              Arranque
+
+
+    La plataforma ya está en uso con clientes            La plataforma ya está en uso con clientes                Kinakuta comienza a usar la plataforma en
+    en Portugal.                                         en España.                                               México.
+
+
+
+
+      Disponible en español, inglés, portugués y rumano. Tus datos se alojan en la jurisdicción soberana que elijas.
+
+
+
+
+                                                           TotulDigital · Portafolio de soluciones VDR Tech LLC                                               09
+                                                   S I G U I E N T E PA S O
+
+
+                                                  ¿Listo para ver TotulDigital en
+                                                  acción?
+                                                            Conversación inicial
+      TotulDigital                                 1        Tus servicios, los marcos que te aplican y dónde deben residir tus datos.
+
+
+
+
+Seguridad incluida.                                2
+                                                            Demostración
+                                                            Recorrido por el portal Security y por un informe de ejemplo.
+
+Cumplimiento
+demostrable.                                       3
+                                                            Propuesta a tu medida
+                                                            Módulos, alcance y plan de arranque para tu organización.
+
+
+Una plataforma completa de nube y colaboración,
+segura por defecto, con las evidencias que lo
+demuestran.
+                                                    Contacto: Kinakuta / VDR Tech LLC
+                                                    Correo: info@vdrtech.net
+                                                    Web: totuldigital.com/es
+
+
+
+                                                                                                                                        10
+
