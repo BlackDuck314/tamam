@@ -98,6 +98,25 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  services/completion:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/canonical':
+        specifier: workspace:*
+        version: link:../../packages/canonical
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+
   services/core-actor:
     dependencies:
       '@tamam/audit':
@@ -225,6 +244,9 @@ importers:
       '@tamam/canonical':
         specifier: workspace:*
         version: link:../../packages/canonical
+      '@tamam/completion':
+        specifier: workspace:*
+        version: link:../../services/completion
       '@tamam/core-actor':
         specifier: workspace:*
         version: link:../../services/core-actor

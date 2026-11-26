@@ -12,6 +12,7 @@
   "devDependencies": {
     "@tamam/audit": "workspace:*",
     "@tamam/canonical": "workspace:*",
+    "@tamam/completion": "workspace:*",
     "@tamam/core-actor": "workspace:*",
     "@tamam/core-approval": "workspace:*",
     "@tamam/core-brakes": "workspace:*",
