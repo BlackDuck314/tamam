@@ -168,12 +168,15 @@ describe("T-ARCH-02: the Actor accepts only the approval service and the flow ga
     expect((await verifyChain(w.db.client, UNATTRIBUTED_TENANT)).ok).toBe(true);
   });
 
-  it("accepts the flow gate's envelope over a sealed approval", async () => {
+  it("S1-13 tightening (INV-11): a flow-gate envelope over a ONE-SHOT seal is refused; the flow gate only runs flow versions", async () => {
     const { content, approvalId } = await w.seal(["per_mira"]);
     const exp = Math.floor(Date.now() / 1000) + 600;
     const env = signEnvelope(flowGateKey.signing, { op_id: `aop_flow_${approvalId}`, tenant_id: T, op: "mail.send", approval_id: approvalId, payload_sha256: mailContentHash(content), idempotency_key: `idem_flow_${approvalId}`, exp });
-    expect(await w.actor.submit(env, content)).toMatchObject({ status: "done" });
-    expect(await opRows(approvalId)).toEqual([{ state: "done", issuer: "svc:flow-gate" }]);
+    expect(await w.actor.submit(env, content)).toMatchObject({ status: "refused", reason: "unsupported_op" });
+    const env2 = signEnvelope(flowGateKey.signing, { op_id: `aop_flow2_${approvalId}`, tenant_id: T, op: "mail.send_template", approval_id: approvalId, flow_version_id: "flv_none", payload_sha256: mailContentHash(content), idempotency_key: `idem_flow2_${approvalId}`, exp });
+    expect(await w.actor.submit(env2, content)).toMatchObject({ status: "refused", reason: "missing_seal" });
+    expect(await opRows(approvalId)).toEqual([]);
+    // The accepting path (standing approval over an active version) is proven in services/flow-runtime.
   });
 });
 

@@ -1,3 +1,3 @@
 # packages/templates
 
-Placeholder from the S0-07 scaffold (layout per docs/architecture/repo-layout.md). Built in S1+.
+Deterministic message templates (`{{var}}` grammar). The flow runtime renders; the Actor checks content is a rendering of a sealed template (S1-13).
