@@ -145,3 +145,19 @@ not in every loop.
   outcome evidence + the boss's feedback (guard against metric gaming); a Tam cannot rewrite its own
   mandate — changes to its instructions are proposals its boss approves. Every Tam carries one
   headline metric: boss attention cost per outcome.
+
+## 2026-11-27 (Dubai): Grok Bot desktop findings folded into wireframe v3
+
+Observed in the shipped Grok Bot Linux app (Electron 1.3.0 on big-owl2): a primary Bot as the main
+proactive point of contact coordinating other Bots; create-a-teammate with per-Bot configuration;
+chat-created recurring routines; async task threads and Bot-to-Bot exchanges; graduated action
+permissions; notifications on completion/waiting. Adopted:
+- CoS + specialist Tam faces in the notch with live status; compact task peek, no interruption.
+- Specialist chat scoped to the Tam; CoS one click away.
+- Create a Tam by description with boss, scope, permissions, autonomy, objective, metrics and
+  notification rules in the proposal itself.
+- Tam-to-Tam exchanges as inspectable objects with actor-by-actor evidence and cost.
+- Decision-only CoS interruption with worth-it rating.
+- CoS team/coaching roster with objective, evidence, per-Tam notification policy, attention cost
+  per outcome, and hire/fire/change suggestions.
+Files: brand/mockups/wireframes-v3.html and v3/step-0..6.png.
