@@ -3,13 +3,14 @@
  * (services/api `createSandboxApi`: S1-08 dev-local auth, brain service, policy, approval, Actor, Verifier, TotulSim)
  * on 127.0.0.1:4318. `vite preview` proxies `/api` to it. Test code injects the two non-production pieces: the model
  * gateway on its local fake provider (scripted composer, flow-drafter and research replies), the fictitious fake web for
- * the Research worker, and the FakeRuntime as the resident Tam.
+ * the Research worker, and the FakeRuntime as the resident Tam. E8: the deck service is part of the sandbox api.
  */
 import { randomBytes } from "node:crypto";
 import { createSandboxApi, type SandboxApi } from "@tamam/api";
 import { scriptedDraftReply } from "@tamam/composer/testing";
 import { scriptedFlowReply } from "@tamam/flow-designer/testing";
 import { freshDatabase, startPostgres } from "@tamam/db/testing";
+import { isDeckRequest, scriptedDeckReply } from "@tamam/deck/testing";
 import { isResearchRequest, scriptedResearchReply } from "@tamam/research-desk/testing";
 import { fakeWeb } from "@tamam/research-worker/testing";
 import { createGateway, parseRoutingConfig } from "@tamam/model-gateway";
@@ -29,7 +30,8 @@ export default async function setup(): Promise<() => Promise<void>> {
     for (let i = 0; i < 50; i++) providers[1]!.queue.push(scriptedDraftReply);
     // S1-14 + E7: the flow_drafter and research roles both route to the first provider; scripted replies chosen by the
     // request's fixed system prompt (no real model).
-    for (let i = 0; i < 120; i++) providers[0]!.queue.push((seen) => (isResearchRequest(seen) ? scriptedResearchReply(seen) : scriptedFlowReply(seen)));
+    // E8: the deck drafter uses the research role too (outline + one call per slide).
+    for (let i = 0; i < 200; i++) providers[0]!.queue.push((seen) => (isDeckRequest(seen) ? scriptedDeckReply(seen) : isResearchRequest(seen) ? scriptedResearchReply(seen) : scriptedFlowReply(seen)));
     // E7: the Research worker searches a FICTITIOUS in-memory web (example.test hosts, three injected pages).
     const web = fakeWeb();
     gw = new pg.Client({ connectionString: db.url });

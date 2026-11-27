@@ -48,6 +48,9 @@ importers:
       '@tamam/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@tamam/deck':
+        specifier: workspace:*
+        version: link:../../services/deck
       '@tamam/flow-designer':
         specifier: workspace:*
         version: link:../../services/flow-designer
