@@ -6,7 +6,7 @@
  *   TAMAM_FLOW_EVAL_GATEWAY_URL=<gateway base url> TAMAM_FLOW_EVAL_GATEWAY_TOKEN=<caller token> pnpm --filter @tamam/flow-designer test -- eval
  * (the url/token come from the operator's vault; nothing is stored here).
  */
-import { writeFileSync } from "node:fs";
+import { writeFileSync, mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -46,7 +46,7 @@ describe(`flow drafter paraphrase AC (${LIVE ? "LIVE model" : "recorded replies 
       } else rows.push({ n: i + 1, paraphrase: text, outcome: "refused" in r && r.refused ? "refused" : "needs_human", pass: false, reasons: "errors" in r ? r.errors : ["refused"] });
     }
     const rep = summarise(rows);
-    const out = join(tmpdir(), `tamam-flow-eval-${LIVE ? "live" : "recorded"}.json`);
+    const out = join(mkdtempSync(join(tmpdir(), "tamam-flow-eval-")), `report-${LIVE ? "live" : "recorded"}.json`); // unique per run: no shared /tmp path (protected_regular / parallel runs)
     writeFileSync(out, JSON.stringify(rep, null, 2));
     console.log(`flow drafter paraphrase eval (${LIVE ? "LIVE" : "recorded"}): ${rep.passed}/${rep.total} (pass mark ${rep.passMark}) → ${out}`);
     for (const r of rows) console.log(`  #${r.n} ${r.pass ? "PASS" : "FAIL"} ${r.outcome}${r.reasons.length ? `: ${r.reasons.join("; ")}` : ""}`);
