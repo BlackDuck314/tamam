@@ -35,7 +35,7 @@ async function insertFact(over: Record<string, unknown>): Promise<void> {
 describe("migrations", () => {
   it("are recorded and a second run applies nothing", async () => {
     const { rows } = await c.query("SELECT name FROM schema_migrations ORDER BY name");
-    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql", "0004_ops.sql", "0005_platform.sql", "0006_flow.sql", "0090_brain_tenant_keys.sql", "0091_audit_correlation.sql", "0092_metric_views.sql", "0100_research.sql"]);
+    expect(rows.map((r) => r.name)).toEqual(["0001_roles.sql", "0002_audit.sql", "0003_brain.sql", "0004_ops.sql", "0005_platform.sql", "0006_flow.sql", "0090_brain_tenant_keys.sql", "0091_audit_correlation.sql", "0092_metric_views.sql", "0100_research.sql", "0110_deck.sql"]);
     expect(await migrate(c)).toEqual([]);
   });
   it("create the §5.1 tables and the confirmed-facts view, with RLS enabled", async () => {
