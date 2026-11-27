@@ -247,3 +247,42 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 .dry-list { margin: 0; padding-inline-start: var(--sp-4); display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-12); }
 .sim-inbox { border-style: dashed; }
 .chat-fx { list-style: none; }
+
+/* Research desk (E7; wireframe 03). Generated parts use .gen-*; never the reserved gold. */
+.gen-flagged { color: var(--text); background: var(--bg); border: 1px solid var(--danger); border-radius: var(--r-input); padding: var(--sp-2) var(--sp-3); margin-block: var(--sp-2); }
+.gen-flag-quote { color: var(--untrusted); }
+.gen-excerpt { border-inline-start-color: var(--untrusted); }
+.gen-note-body { line-height: 1.7; }
+.gen-sent.gen-uncited { text-decoration: underline dotted var(--warn); }
+.gen-uncited-tag { color: var(--warn); font-size: var(--fs-12); }
+.gen-warn { color: var(--warn); }
+.gen-section { font-size: var(--fs-12); text-transform: uppercase; letter-spacing: .08em; color: var(--text-muted); margin-block: var(--sp-3) var(--sp-1); }
+.gen-findings { list-style: none; padding: 0; margin: 0; }
+.gen-findings li { margin-block: var(--sp-1); }
+.gen-cite { position: relative; display: inline-block; min-width: 18px; padding: 0 4px; margin-inline-start: 3px; border: 1px solid var(--info); border-radius: var(--r-input); color: var(--info); font-size: var(--fs-12); line-height: 16px; text-align: center; cursor: help; }
+.gen-cite-flagged { border-color: var(--danger); color: var(--danger); }
+.gen-cite-pop { display: none; position: absolute; z-index: 5; inset-block-start: 120%; inset-inline-start: 0; width: 280px; padding: var(--sp-2) var(--sp-3); background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-input); color: var(--text); text-align: start; font-size: var(--fs-12); white-space: normal; }
+.gen-cite:hover .gen-cite-pop, .gen-cite:focus .gen-cite-pop, .gen-cite:focus-within .gen-cite-pop { display: block; }
+.rd { display: grid; grid-template-columns: 250px minmax(0, 1fr) 320px; gap: var(--sp-3); align-items: start; }
+.rd-col { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.rd-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.rd-head h2 { font-size: var(--fs-16); }
+.rd-bucket { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-1) 0; }
+.rd-bucket.selected { font-weight: 700; }
+.rd-bucket input[type=text] { flex: 1; min-width: 0; }
+.rd-count { margin-inline-start: auto; color: var(--text-muted); font-size: var(--fs-12); }
+.rd-prompt { border: 1px solid var(--line); border-radius: var(--r-card); padding: var(--sp-2) var(--sp-3); background: var(--surface); }
+.rd-prompt-top { display: flex; align-items: center; gap: var(--sp-2); }
+.rd-prompt textarea { width: 100%; }
+.rd-state { font-size: var(--fs-12); border: 1px solid var(--line-strong); border-radius: var(--r-full); padding: 0 var(--sp-2); }
+.rd-state-answered { color: var(--ok); border-color: var(--ok); }
+.rd-state-running { color: var(--info); border-color: var(--info); }
+.rd-state-no_results { color: var(--warn); border-color: var(--warn); }
+.rd-result { position: relative; }
+.rd-result-actions { display: flex; gap: var(--sp-2); justify-content: flex-end; margin-block-end: calc(-1 * var(--sp-2)); }
+.rd-scope { position: relative; }
+.rd-scope-pop { position: absolute; z-index: 6; inset-block-start: 110%; inset-inline-end: 0; width: 320px; background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-card); padding: var(--sp-3); }
+.rd-scope-pop label { display: flex; gap: var(--sp-2); align-items: flex-start; padding: 2px 0; }
+.rd-source-row { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-1) 0; font-size: var(--fs-14); }
+.rd-new { color: var(--info); border: 1px solid var(--info); border-radius: var(--r-full); font-size: var(--fs-12); padding: 0 6px; }
+.rd-banner { border: 1px solid var(--warn); color: var(--warn); border-radius: var(--r-input); padding: var(--sp-1) var(--sp-3); font-size: var(--fs-14); }

@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "r
 import type { BrakesState, ThreadApi } from "./api/threadApi.js";
 import type { ComposerApi } from "./email/composerApi.js";
 import type { FlowApi } from "./automation/flowApi.js";
+import type { ResearchApi } from "./research/researchApi.js";
 import { inferResumeCondition } from "./api/threadApi.js";
 import type { InboxRead, ReaderOutput, ReaderPort } from "./inbox/inboxPort.js";
 import { activeView, type Mode, type Thread } from "./model/threads.js";
@@ -32,7 +33,7 @@ const NAV: { id: string; label: string; icon: string; href: string; roles: reado
   { id: "audit", label: "Audit", icon: "✓", href: "#/audit", roles: ["it-admin", "auditor"] },
 ];
 
-export function App({ api, inbox, reader, composer, flows, tam }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort; composer: ComposerApi; flows: FlowApi; tam: TamPort }) {
+export function App({ api, inbox, reader, composer, flows, research, tam }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort; composer: ComposerApi; flows: FlowApi; research: ResearchApi; tam: TamPort }) {
   const [tamView, dispatchTam] = useReducer(reduceTam, EMPTY_TAM);
   const [route, setRoute] = useState<Route>(() => parseHash(location.hash));
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -195,7 +196,7 @@ export function App({ api, inbox, reader, composer, flows, tam }: { api: ThreadA
           ) : thread ? (
             <ThreadView thread={thread} shownViewId={shownViewId} rolodex={session} brakes={brakes}
               onSelect={(id) => void commitView(id)} onOpenMode={(m) => void api.openView(thread.id, m).then(replace)}
-              onPark={() => void onPark()} onSaveState={onSaveState} composer={composer} flows={flows} />
+              onPark={() => void onPark()} onSaveState={onSaveState} composer={composer} flows={flows} research={research} />
           ) : (
             <p className="muted empty">Thread not found. <a className="internal-link" href="#/home">Back to Home</a></p>
           )}

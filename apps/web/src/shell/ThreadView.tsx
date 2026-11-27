@@ -11,6 +11,8 @@ import type { ComposerApi } from "../email/composerApi.js";
 import { EmailMode } from "../email/EmailMode.js";
 import { AutomationMode } from "../automation/AutomationMode.js";
 import type { FlowApi } from "../automation/flowApi.js";
+import { ResearchMode } from "../research/ResearchMode.js";
+import type { ResearchApi } from "../research/researchApi.js";
 
 export const MODE_ICON: Readonly<Record<Mode, string>> = {
   plan: "☰", research: "⌕", deck: "▭", email: "✉", design: "◇", build: "⚒", automation: "⟲",
@@ -31,22 +33,12 @@ const PLAN_SPEC = {
   },
 };
 
-const SOURCE_SPECS = [
-  { component: "GenSourceCard", props: { title: "Secure agent design principles", publisher: "Example Standards Body", date: "2026", urlText: "https://standards.example.test/agents", excerpt: "Agents should hold the minimum capability needed and act only through reviewed, auditable paths." } },
-  { component: "GenSourceCard", props: { title: "AI literacy for new staff", publisher: "Learning Lab (fictitious)", date: "2025", urlText: "https://lab.example.test/literacy", excerpt: "Short, practical modules outperform long lectures for onboarding cohorts. <img src=x onerror=alert(1)>" } },
-];
-
-function ModeBody({ view, brakes, composer, flows, topic, threadId }: { view: View; brakes: BrakesState; composer: ComposerApi; flows: FlowApi; topic: string; threadId: string }) {
+function ModeBody({ view, brakes, composer, flows, research, topic, threadId }: { view: View; brakes: BrakesState; composer: ComposerApi; flows: FlowApi; research: ResearchApi; topic: string; threadId: string }) {
   switch (view.mode) {
     case "plan":
       return <GenRender spec={PLAN_SPEC} />;
     case "research":
-      return (
-        <div className="desk">
-          <p className="done-line muted">Research desk preview (S1-09 shell). Sources render from the generative registry: URLs are text, images are removed.</p>
-          {SOURCE_SPECS.map((s, i) => <GenRender key={i} spec={s} />)}
-        </div>
-      );
+      return <ResearchMode api={research} threadId={threadId} topic={topic} />;
     case "email":
       return <EmailMode api={composer} brakes={brakes} topic={topic} threadId={threadId} />;
     case "automation":
@@ -56,8 +48,8 @@ function ModeBody({ view, brakes, composer, flows, topic, threadId }: { view: Vi
   }
 }
 
-function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, topic, threadId }: {
-  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; composer: ComposerApi; flows: FlowApi; topic: string; threadId: string;
+function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, research, topic, threadId }: {
+  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; composer: ComposerApi; flows: FlowApi; research: ResearchApi; topic: string; threadId: string;
 }) {
   const [notes, setNotes] = useState(view.state.notes ?? "");
   useEffect(() => {
@@ -68,7 +60,7 @@ function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, topic, t
   return (
     <section id={`panel-${view.id}`} role="tabpanel" aria-labelledby={`tab-${view.id}`} hidden={!shown}
       className="view-panel" data-view-id={view.id} data-mode={view.mode} data-shown={shown ? "true" : "false"}>
-      <ModeBody view={view} brakes={brakes} composer={composer} flows={flows} topic={topic} threadId={threadId} />
+      <ModeBody view={view} brakes={brakes} composer={composer} flows={flows} research={research} topic={topic} threadId={threadId} />
       <label className="notes">
         <span className="muted small">My notes ({MODE_LABEL[view.mode]})</span>
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} data-testid={`notes-${view.mode}`} />
@@ -77,7 +69,7 @@ function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, topic, t
   );
 }
 
-export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onOpenMode, onPark, onSaveState, composer, flows }: {
+export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onOpenMode, onPark, onSaveState, composer, flows, research }: {
   thread: Thread;
   shownViewId: string;
   rolodex: { order: readonly string[]; index: number } | null;
@@ -88,6 +80,7 @@ export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onO
   onSaveState: (viewId: string, s: Record<string, string>) => void;
   composer: ComposerApi;
   flows: FlowApi;
+  research: ResearchApi;
 }) {
   const [picker, setPicker] = useState(false);
   const byId = new Map(thread.views.map((v) => [v.id, v]));
@@ -125,7 +118,7 @@ export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onO
       </div>
       <div className="views">
         {thread.views.map((v) => (
-          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} composer={composer} flows={flows} topic={thread.title} threadId={thread.id} />
+          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} composer={composer} flows={flows} research={research} topic={thread.title} threadId={thread.id} />
         ))}
       </div>
       {rolodex ? (

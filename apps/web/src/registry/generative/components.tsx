@@ -132,18 +132,80 @@ export const GenPlan: GenComponentDef<GenPlanProps> = {
   ),
 };
 
-export interface GenSourceCardProps { title: string; publisher: string; date?: string; urlText?: string; excerpt: string }
+export interface GenSourceCardProps { title: string; publisher: string; date?: string; urlText?: string; excerpt: string; flags?: string[]; flaggedQuote?: string; origin?: string }
 export const GenSourceCard: GenComponentDef<GenSourceCardProps> = {
   name: "GenSourceCard",
-  description: "A research source. The URL is shown as plain text, never a link.",
-  props: { title: { kind: "text", required: true }, publisher: { kind: "text", required: true }, date: { kind: "text" }, urlText: { kind: "text" }, excerpt: { kind: "text", required: true } },
-  render: ({ title, publisher, date, urlText, excerpt }) => (
-    <GeneratedFrame title={title} label="source">
-      <p className="muted">{publisher}{date ? ` · ${date}` : ""}</p>
-      {urlText ? <p className="mono plain-url" dir="ltr">{urlText}</p> : null}
-      <blockquote className="quoted">{excerpt}</blockquote>
-    </GeneratedFrame>
-  ),
+  description: "A research source. The URL is shown as plain text, never a link. A flagged source shows the offending passage as quoted text only (E7-S3).",
+  props: {
+    title: { kind: "text", required: true }, publisher: { kind: "text", required: true }, date: { kind: "text" }, urlText: { kind: "text" }, excerpt: { kind: "text", required: true },
+    flags: { kind: "text-list" }, flaggedQuote: { kind: "text" }, origin: { kind: "text" },
+  },
+  render: ({ title, publisher, date, urlText, excerpt, flags, flaggedQuote, origin }) => {
+    const flagged = (flags ?? []).length > 0;
+    return (
+      <GeneratedFrame title={title} label={origin || "source"}>
+        <p className="muted small">{publisher}{date ? ` · ${date}` : ""}{urlText ? <> · <span className="mono plain-url" dir="ltr">{urlText}</span> (text, not a link)</> : null}</p>
+        {flagged ? (
+          <div className="gen-flagged" role="note" data-testid="source-flagged" data-flags={(flags ?? []).join(" ")}>
+            <span aria-hidden="true">⚑ </span>Contains instruction-like text: <q className="gen-flag-quote">{flaggedQuote || "(hidden content)"}</q>. <strong>Ignored, no effect.</strong>
+            <span className="muted small"> Flags: {(flags ?? []).join(", ")}</span>
+          </div>
+        ) : null}
+        <blockquote className="quoted gen-excerpt">{excerpt}</blockquote>
+      </GeneratedFrame>
+    );
+  },
+};
+
+/**
+ * A bucket note drafted by Tam (E7-S2). Data only: `blocks` rows are [sentence, "cited" | "uncited", "1,2"];
+ * `citations` rows are [n, source title, verbatim quote, "flagged" | ""]; `findings` rows are [text, "1,2"].
+ * Citation chips are focusable text; hover/focus shows the stored quote (CSS only, no handler).
+ */
+export interface GenResearchNoteProps { title?: string; blocks: string[][]; citations?: string[][]; findings?: string[][]; staleNotice?: string }
+function CiteChips({ nums, cites }: { nums: string; cites: Map<string, string[]> }) {
+  return (
+    <>
+      {nums.split(",").map((n) => n.trim()).filter((n) => cites.has(n)).map((n) => {
+        const c = cites.get(n)!;
+        const flagged = c[3] === "flagged";
+        return (
+          <span key={n} className={`gen-cite${flagged ? " gen-cite-flagged" : ""}`} tabIndex={0} data-testid="cite-chip" data-cite={n} aria-label={`Source ${n}: ${c[1] ?? ""}. Quote: ${c[2] ?? ""}${flagged ? ". Flagged: instruction-like text, ignored" : ""}`}>
+            {flagged ? "⚑" : ""}{n}
+            <span className="gen-cite-pop" role="tooltip" data-testid="cite-quote"><q>{c[2]}</q> <span className="muted">· {c[1]}</span>{flagged ? <span className="gen-flag-quote"> · flagged, shown as a quote only</span> : null}</span>
+          </span>
+        );
+      })}
+    </>
+  );
+}
+export const GenResearchNote: GenComponentDef<GenResearchNoteProps> = {
+  name: "GenResearchNote",
+  description: "Bucket note: one sentence per block with passage-level citation chips; uncited sentences are marked; findings list; stale-sources notice.",
+  props: { title: { kind: "text" }, blocks: { kind: "table", required: true }, citations: { kind: "table" }, findings: { kind: "table" }, staleNotice: { kind: "text" } },
+  render: ({ title, blocks, citations, findings, staleNotice }) => {
+    const cites = new Map((citations ?? []).map((r) => [r[0] ?? "", r]));
+    const uncited = blocks.filter((b) => b[1] === "uncited").length;
+    return (
+      <GeneratedFrame title={title ?? "Notes"} label="Tam draft">
+        <p className="gen-note-body">
+          {blocks.map((b, i) => (
+            <span key={i} className={`gen-sent${b[1] === "uncited" ? " gen-uncited" : ""}`} data-testid="note-sentence" data-cited={b[1] === "uncited" ? "no" : "yes"}>
+              {b[0]}{b[1] === "uncited" ? <span className="gen-uncited-tag"> uncited</span> : <CiteChips nums={b[2] ?? ""} cites={cites} />}{" "}
+            </span>
+          ))}
+        </p>
+        {uncited ? <p className="gen-warn small" data-testid="uncited-summary">⚠ {uncited} sentence{uncited === 1 ? "" : "s"} uncited</p> : null}
+        {(findings ?? []).length ? (
+          <>
+            <h4 className="gen-section">Findings</h4>
+            <ul className="gen-findings" data-testid="findings">{(findings ?? []).map((f, i) => <li key={i}>◆ {f[0]} <CiteChips nums={f[1] ?? ""} cites={cites} /></li>)}</ul>
+          </>
+        ) : null}
+        {staleNotice ? <p className="gen-warn small" data-testid="stale-notice">◐ {staleNotice}</p> : null}
+      </GeneratedFrame>
+    );
+  },
 };
 
 export interface GenSuggestionProps { title: string; rationale: string; details?: string; actions: NavAction[] }
@@ -163,5 +225,5 @@ export const GenSuggestion: GenComponentDef<GenSuggestionProps> = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const GENERATIVE_REGISTRY: Readonly<Record<string, GenComponentDef<any>>> = Object.freeze({
-  GenText, GenTable, GenOutline, GenPlan, GenSourceCard, GenSuggestion,
+  GenText, GenTable, GenOutline, GenPlan, GenSourceCard, GenResearchNote, GenSuggestion,
 });
