@@ -58,3 +58,36 @@ Decided by Dante in the Daedalus CLI, conversation `tamam_build`.
 ### Consequences for seed v1 and PRD v0.9
 - PRD v0.9 (`prd/tamam-build-prd-v0.9.md`) is **superseded in part**. What carries over unchanged is the safety architecture: Reader without tools, deterministic policy, one-tap approval, least-privilege Actor without an LLM, Verifier, hash-chained audit, reconciler, kill switch, the generative-UI invariant, the originality rule, and the evidence rules. What changes is the flow, the channels (no Teams), the target platform (Totul Digital instead of M365/Graph), hosting (estate plus Cloudflare instead of Azure) and the runtime ADR.
 - With Teams gone, the **Tamam workspace becomes the primary surface** for requesters and approvers, with email kept for notifications and approvals. This removes the conflict between seed v1 ("nobody learns a new portal") and the morphing-workspace vision.
+
+## 2026-11-27 (Dubai, ~10:30): UI/UX foundation — three load-bearing walls + the nudge principle
+
+Decided with Dante (CLI) after he rejected the v0 cockpit ("any other dashboard, and a bad one") and
+flagged "wrong mental model". These replace the dashboard/judge-console/channel-native frame.
+
+1. **Brain = source of truth, but it is a KNOWLEDGE STORE + INDEX, not a data store.** Facts, decisions and
+   procedures live in the brain as nodes carrying TYPED POINTERS to data owned elsewhere (files, Drive, Git,
+   DB, LMS, IdP, policy systems…). Rule for what goes in the brain: "stable and reusable → brain fact;
+   changes often → pointer to be re-read." (Matches the estate brain's probeable_state vs historical/
+   procedural/normative split.) Data-heavy artifacts stay in their systems; the brain points and re-observes.
+
+2. **The surface = one desktop of objects, not "modes".** Chat, workspace, automation are not separate rooms;
+   they are the same desktop where the only thing that changes is which object has focus and which renderer.
+   One set of verbs (open/edit/send/automate/share). "Morphing" = changing focus, not switching apps.
+   The Tam is a first-class object that acts on the rest. The conversation is the EDIT LOG of an object, not
+   a separate artifact. (This is NotebookLM's source-grounded chat generalized.)
+
+3. **Notch lives in the browser TAB (v1).** Tamam is a page; the notch is inside Tamam's own page (Rodolfo's
+   "Kaduan · the notch" demo is this shape). The Tam sees only what is in the Tamam tab or brought to it —
+   no ambient cross-site reading. An extension that floats over other content is a deliberate, separate,
+   later decision (a security boundary, not a UI detail).
+
+4. **The "move the needle" nudge (objective/metric): NOT required to publish.** The Tam should, on every flow,
+   suggest the smallest action that converts observation into outcome: "this flow lists stuck tickets — want me
+   to also nudge their owners to unstick them?" The nudge ladder is observe → inform → nudge someone → act →
+   verify; the Tam pushes one rung toward action. Governance is separate and is NOT optional: every autonomous
+   flow always has an owner, a kill switch, an audit trail, and reversibility. Objective/metric is the VALUE
+   nudge; owner/kill-switch/trace is the SAFETY requirement. Do not conflate them.
+
+Pending before wireframes: reverse-engineer NotebookLM and fabric.so (Dante's accounts, Playwright + REA skill)
+and mine their source-pinning / citation / pattern UX; then draw the GRAYSCALE navigation+interaction pass
+(flow first, no visual polish — Dante's standing instruction).
