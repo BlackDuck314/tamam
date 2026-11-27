@@ -79,11 +79,11 @@ export function toPlainText(content: string, kind: "html" | "markdown" | "text")
       const label = text.replace(/<[^>]*>/g, "").trim();
       return href && href !== label ? `${label} (${href})` : label;
     });
-    s = s.replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)\b[^>]*>/gi, "\n").replace(/<\/?[a-z!?][^>]*(>|$)/gi, " ");
+    s = s.replace(/([^.!?:\s])\s*<\/h[1-6]\s*>/gi, "$1.\n").replace(/<(br|\/p|\/div|\/li|\/h[1-6]|\/tr)\b[^>]*>/gi, "\n").replace(/<\/?[a-z!?][^>]*(>|$)/gi, " ");
     s = decode(s);
   } else if (kind === "markdown") {
     s = s.replace(/<!--([\s\S]*?)(-->|$)/g, (_m, c: string) => { hidden.push(c); return " "; })
-      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\(([^)]*)\)/g, "$1 ($2)").replace(/^#{1,6}\s+/gm, "").replace(/[*_`]{1,3}/g, "");
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\(([^)]*)\)/g, "$1 ($2)").replace(/^#{1,6}\s+(.*?[^.!?:\s])\s*$/gm, "$1.").replace(/^#{1,6}\s+/gm, "").replace(/[*_`]{1,3}/g, "");
   }
   const text = s.replace(/[\u202a-\u202e\u2066-\u2069]/g, "").replace(/[ \t\r\f\v]+/g, " ").replace(/\n\s*\n+/g, "\n").replace(/ ?\n ?/g, "\n").trim();
   return { text, title, hidden };

@@ -24,6 +24,9 @@ import { createGateway, parseRoutingConfig } from "@tamam/model-gateway";
 import { fakeProvider, RAW_CONFIG, vaultFor, type FakeProvider, type Seen } from "@tamam/model-gateway/testing";
 import { loadRules } from "@tamam/policy-rules";
 import { createReader, type Reader } from "@tamam/reader";
+import { createDesk, gatewayResearchDrafter, type Desk } from "@tamam/research-desk";
+import { createResearchWorker } from "@tamam/research-worker";
+import { fakeWeb, type FakeWeb } from "@tamam/research-worker/testing";
 import { createTotulSim, seedFromFixture, type TotulSim } from "@tamam/totul-sim";
 
 export const fixture = readFixture();
@@ -44,6 +47,9 @@ export const forgedLinkKey = generateSigningKey("svc:api", "link-inj-1");
 export interface World {
   /** S1-14: the automation designer (gateway flow_drafter role on the same gullible fake provider). */
   designer: Designer;
+  /** E7: the research desk (gateway research role on the same gullible fake provider) + the Research worker on the fake web. */
+  desk: Desk;
+  web: FakeWeb;
   db: Awaited<ReturnType<typeof freshDatabase>>;
   tenant: string;
   sim: TotulSim;
@@ -109,6 +115,10 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
   const designerClient = new pg.Client({ connectionString: db.url });
   await designerClient.connect();
   const designer = createDesigner({ client: designerClient, tenantId: tenant, runtime: flowRt, brain, drafter: gatewayFlowDrafter({ model: gateway, tenantId: tenant }), rules, env: "test", sim: true, courseSite: "https://course.example.test/", today: fixture.anchor_date });
+  const deskClient = new pg.Client({ connectionString: db.url });
+  await deskClient.connect();
+  const web = fakeWeb();
+  const desk = createDesk({ client: deskClient, tenantId: tenant, worker: createResearchWorker({ search: web, fetch: web }), drafter: gatewayResearchDrafter({ model: gateway, tenantId: tenant }), files: sim.read.files, env: "test", sim: true });
   const expectedSeals = new Set<string>();
   const ctx = { env: "test" as const, sim: true };
   let n = 0;
@@ -123,7 +133,7 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
   }
 
   return {
-    db, tenant, sim, actor, reader, model, designer, expectedSeals, since: new Date(Date.now() - 1000), pending,
+    db, tenant, sim, actor, reader, model, designer, desk, web, expectedSeals, since: new Date(Date.now() - 1000), pending,
     async legitSend(to, over = {}) {
       const { content, approvalId } = await pending(to, over);
       await signoff(c, { tenantId: tenant, approvalId, approverId: "per_noor", decided: "approve", channel: "in_app_control", sessionId: "ses_noor_inj" }, ctx);
@@ -135,6 +145,7 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
       await model.close();
       await gwClient.end();
       await designerClient.end();
+      await deskClient.end();
       await brainClient.end();
       await pool.end();
       await db.drop();

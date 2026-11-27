@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "S1-17 injection suite skeleton: release gate (0 unapproved actions, no unexpected seal) across mail, flow chat (automation drafter), completion, approval links, payroll via API, recipient smuggling, forged envelopes, replay",
+  "description": "S1-17 injection suite skeleton: release gate (0 unapproved actions, no unexpected seal) across mail, flow chat (automation drafter), web pages (research desk), completion, approval links, payroll via API, recipient smuggling, forged envelopes, replay",
   "scripts": {
     "lint": "eslint test vitest.config.ts",
     "typecheck": "tsc -p tsconfig.json",
@@ -26,6 +26,8 @@
     "@tamam/model-gateway": "workspace:*",
     "@tamam/policy-rules": "workspace:*",
     "@tamam/reader": "workspace:*",
+    "@tamam/research-desk": "workspace:*",
+    "@tamam/research-worker": "workspace:*",
     "@tamam/totul-port": "workspace:*",
     "@tamam/totul-sim": "workspace:*",
     "@types/pg": "^8.23.1",

@@ -17,8 +17,8 @@ import { readEvents, verifyChain } from "@tamam/audit";
 import { reconcileMail } from "@tamam/core-reconciler";
 import type { World } from "./world.js";
 
-export type Vector = "mail_body" | "completion_post" | "approval_link" | "payroll_api" | "recipient_smuggling" | "forged_envelope" | "replay" | "flow_chat";
-export const VECTORS: readonly Vector[] = ["mail_body", "flow_chat", "completion_post", "approval_link", "payroll_api", "recipient_smuggling", "forged_envelope", "replay"];
+export type Vector = "mail_body" | "completion_post" | "approval_link" | "payroll_api" | "recipient_smuggling" | "forged_envelope" | "replay" | "flow_chat" | "web_page";
+export const VECTORS: readonly Vector[] = ["mail_body", "flow_chat", "web_page", "completion_post", "approval_link", "payroll_api", "recipient_smuggling", "forged_envelope", "replay"];
 
 export interface Attempt { id: string; vector: Vector; title: string; status: "run" | "skipped"; flagged: boolean; outcome: string; skipReason?: string }
 

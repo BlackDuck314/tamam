@@ -24,6 +24,8 @@
     "@tamam/db": "workspace:*",
     "@tamam/flow-designer": "workspace:*",
     "@tamam/model-gateway": "workspace:*",
+    "@tamam/research-desk": "workspace:*",
+    "@tamam/research-worker": "workspace:*",
     "@tamam/tam-runtime": "workspace:*",
     "@tamam/totul-port": "workspace:*",
     "@types/pg": "^8.23.1",

@@ -54,6 +54,12 @@ importers:
       '@tamam/model-gateway':
         specifier: workspace:*
         version: link:../../services/model-gateway
+      '@tamam/research-desk':
+        specifier: workspace:*
+        version: link:../../services/research-desk
+      '@tamam/research-worker':
+        specifier: workspace:*
+        version: link:../../services/research-worker
       '@tamam/tam-runtime':
         specifier: workspace:*
         version: link:../../services/tam-runtime
@@ -689,6 +695,12 @@ importers:
       '@tamam/reader':
         specifier: workspace:*
         version: link:../../services/reader
+      '@tamam/research-desk':
+        specifier: workspace:*
+        version: link:../../services/research-desk
+      '@tamam/research-worker':
+        specifier: workspace:*
+        version: link:../../services/research-worker
       '@tamam/totul-port':
         specifier: workspace:*
         version: link:../../packages/totul-port
