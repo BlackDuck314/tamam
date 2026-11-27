@@ -2,6 +2,21 @@
 
 Newest first. **[D]** = Dante decided. **[P]** = proposed, waiting for Dante. **[TEAM]** = engineering call.
 
+## 2026-11-27 (Dubai): presentation editor (E8 thin), engineering calls
+
+Made while building branch `s2-deck`. Details and proof: `docs/architecture/s2-deck-report.md`.
+
+| # | Decision | Status |
+|---|---|---|
+| T-E8-1 | **The deck is a separate service with no actions.** `services/deck` owns the `deck` schema. It reads the research desk's tables (latest notes, citations, findings, pinned in-scope sources) and has no Actor, composer or Totul import. The dependency-cruiser rule `deck-no-actions` enforces this, with a seeded violation. The desk learns "N slides affected" through a read-only `DeskArtefacts` port, so the desk does not import the deck. | [TEAM] |
+| T-E8-2 | **Stale = provenance no longer holds, computed exactly.** Each slide records the passages it cites (source id, verbatim quote, offsets, source content hash) and the findings it drew on. A slide becomes stale only when one of *its* sources is unpinned, discarded or out of scope, or its hash changed, or one of *its* findings is no longer in its bucket's latest note. The flag is persisted and audited (`deck.slide.stale`) the first time it is seen. Regenerate re-reads the desk and clears it. New pins elsewhere do not mark slides stale. | [TEAM] |
+| T-E8-3 | **PDF = our own deterministic writer, not Chromium.** Chromium's `page.pdf()` stamps creation dates and IDs, so the same deck would not hash the same twice. `services/deck/src/pdf.ts` is a small, dependency-free PDF 1.4 writer: the house template, standard Helvetica with WinAnsi, no /Info, no timestamp, no /ID. Its output is byte-identical for the same content, so the sha256 is reproducible. The cost is a plain look and Latin-1 text only (other scripts print as "?"). A richer renderer is a later lap. | [TEAM] |
+| T-E8-4 | **The attachment hash is inside the mail seal, and attachment-free mail hashes are unchanged.** `mailContentHash` adds `attachments: [{name, mime, sha256}]` to the hashed object only when there is at least one attachment, and a test pins the pre-E8 value. Bytes are bound through their sha256. The Actor reads the bytes back from the deck exports by that hash and re-hashes them before accepting the op and again at execution (`attachment_mismatch`). TotulSim refuses bytes that do not match, and the Verifier compares the attachments it reads back. The real Totul adapter still needs attachment support (PENDING-REAL, waiting on the Totul spec). | [TEAM] |
+| T-E8-5 | **An attachment is a deck export by id, and it must be current.** The composer accepts `attachment: {exportId}` only. It refuses a name or a bare hash, and it refuses an export whose deck version has moved on (any edit bumps the version). It checks this when building the approval and again when Noor presses Send. A stale export needs a new export and a new review. | [TEAM] |
+| T-E8-6 | **Export is refused while any slide is stale.** This forces the plan-then-act loop: regenerate or review, then export. Model-written deck, outline and slide titles that trip the injection heuristics are withheld (replaced by a neutral fallback), because titles print unquoted. Bullets with instruction-like text are kept, but only as flagged quotations, in the editor and in the PDF. | [TEAM] |
+| T-E8-7 | **The deck drafter reuses the gateway `research` role** (worker role, tools stripped, strict schemas, nonce-tagged untrusted JSON). It does not get a new routing role, so no routing-config change was needed. | [TEAM] |
+| T-E8-8 | **PPTX (E8-S3, a Should) is not built in this lap.** | [TEAM] |
+
 ## 2026-11-27 (Dubai): research desk (E7 thin), engineering calls
 
 Made while building branch `s2-research-desk`. Details and proof: `docs/architecture/s2-research-desk-report.md`.
