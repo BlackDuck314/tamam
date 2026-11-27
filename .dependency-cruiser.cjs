@@ -86,6 +86,15 @@ module.exports = {
       },
     },
     {
+      name: "deck-no-actions",
+      comment: "E8: the deck service holds internal state only. It must not import the Actor or any safety-core service, the composer, the Totul port/sim (read or write), flow services or the api. Sending a deck is the composer's job behind the fixed approval frame.",
+      severity: "error",
+      from: { path: "^services/deck/src/" },
+      to: {
+        path: "^(services/(core-[^/]+|composer|flow-runtime|flow-designer|api|tam-runtime)|packages/(totul-port|totul-sim|totul-real))/|(^|node_modules/)@tamam/(core-[^/]+|composer|flow-runtime|flow-designer|api|tam-runtime|totul-port|totul-sim|totul-real)(/|$)",
+      },
+    },
+    {
       name: "no-circular",
       severity: "error",
       from: {},

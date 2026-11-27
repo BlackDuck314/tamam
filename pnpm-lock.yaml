@@ -480,6 +480,34 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  services/deck:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@tamam/model-gateway':
+        specifier: workspace:*
+        version: link:../model-gateway
+      '@tamam/research-worker':
+        specifier: workspace:*
+        version: link:../research-worker
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@tamam/research-desk':
+        specifier: workspace:*
+        version: link:../research-desk
+      '@tamam/totul-sim':
+        specifier: workspace:*
+        version: link:../../packages/totul-sim
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+
   services/flow-designer:
     dependencies:
       '@tamam/audit':

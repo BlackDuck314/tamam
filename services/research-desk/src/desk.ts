@@ -49,7 +49,11 @@ export interface DeskView {
   /** What the Tam (note drafter) can see: exactly the in-scope pinned sources. The web worker is shown separately. */
   scope: { buckets: number; sources: number; label: string; web: string };
   promptNotice: string | null;
+  /** E8: how many slides of this thread's deck are stale because desk sources/notes changed (null = no deck). */
+  slidesAffected: number | null;
 }
+/** E8 port: the thread's artefacts that depend on the desk (the deck). Read-only from the desk's side. */
+export interface DeskArtefacts { slidesAffected(owner: DeskUser, threadId: string): Promise<number | null> }
 export type RunOutcome = { status: "ok" | "partial" | "no_results"; reason?: string; added: number; flagged: number; view: DeskView };
 export type DraftOutcome = { status: "drafted"; noteId: string; uncited: number; view: DeskView } | { status: "needs_human"; errors: string[]; view: DeskView };
 
@@ -62,6 +66,8 @@ export interface DeskDeps {
   files: TotulFilesRead;
   /** Totul Files shortcuts offered in the "Add file" picker (deployment config). */
   fileShortcuts?: readonly string[];
+  /** E8: the deck, for the real "N slides affected" (optional; without it the desk shows no deck). */
+  artefacts?: DeskArtefacts;
   env: AuditEnv;
   sim: boolean;
   now?: () => Date;
@@ -98,6 +104,11 @@ export function createDesk(d: DeskDeps) {
   }
 
   async function view(desk: DeskRow, promptNotice: string | null = null): Promise<DeskView> {
+    const v = await viewTx(desk, promptNotice);
+    const owner: DeskUser = { personId: desk.owner_id, displayName: "" };
+    return { ...v, slidesAffected: d.artefacts ? await d.artefacts.slidesAffected(owner, desk.thread_id) : null };
+  }
+  async function viewTx(desk: DeskRow, promptNotice: string | null): Promise<Omit<DeskView, "slidesAffected">> {
     return tx(async () => {
       const buckets = await q<{ id: string; name: string; n: number }>(
         "SELECT b.id, b.name, (SELECT count(*)::int FROM research.pins p WHERE p.bucket_id = b.id) AS n FROM research.buckets b WHERE b.desk_id = $1 ORDER BY b.position, b.created_at", [desk.id]);

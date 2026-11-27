@@ -37,7 +37,7 @@ describe("architecture rules (dependency-cruiser)", () => {
   it("fire on a non-actor import of totul-port/write, and allow the actor (INV-8)", async () => {
     const v = await run(seededRoot, ["services"], false);
     const writeViolations = v.filter((x) => x.rule.name === "inv8-totul-write-only-in-actor").map((x) => x.from);
-    expect(writeViolations).toEqual(["services/ingest/src/seeded-violation.ts"]);
+    expect(writeViolations).toEqual(["services/deck/src/seeded-violation.ts", "services/ingest/src/seeded-violation.ts"]);
   });
   it("keep model clients and gateway internals inside services/model-gateway (S1-06)", async () => {
     const v = (await run(seededRoot, ["services"], false)).map((x) => [x.from, x.to, x.rule.name]);
@@ -55,6 +55,14 @@ describe("architecture rules (dependency-cruiser)", () => {
       ["services/research-worker/src/seeded-violation.ts", "services/brain/src/seeded-violation.ts"],
       ["services/research-worker/src/seeded-violation.ts", "services/composer/src/index.ts"],
       ["services/research-worker/src/seeded-violation.ts", "services/core-actor/src/allowed.ts"],
+    ]);
+  });
+  it("keep the deck service free of actions: no Actor, composer or Totul import (E8)", async () => {
+    const v = (await run(seededRoot, ["services"], false)).filter((x) => x.rule.name === "deck-no-actions").map((x) => [x.from, x.to]);
+    expect(v).toEqual([
+      ["services/deck/src/seeded-violation.ts", "packages/totul-port/src/write.ts"],
+      ["services/deck/src/seeded-violation.ts", "services/composer/src/index.ts"],
+      ["services/deck/src/seeded-violation.ts", "services/core-actor/src/allowed.ts"],
     ]);
   });
   it("forbid test doubles in production entrypoints, and allow them in test code (S1-25)", async () => {

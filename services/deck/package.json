@@ -1,0 +1,29 @@
+{
+  "name": "@tamam/deck",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Presentation editor (E8 thin): decks per thread from research-desk findings (gateway research role), an editable outline, slides in one house template with per-slide citation provenance, per-slide regenerate with a source re-check, inline edit and reorder, exact stale detection, deterministic PDF export with sha256",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@tamam/model-gateway": "workspace:*",
+    "@tamam/research-worker": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@tamam/research-desk": "workspace:*",
+    "@tamam/totul-sim": "workspace:*",
+    "@types/pg": "^8.23.1"
+  }
+}
