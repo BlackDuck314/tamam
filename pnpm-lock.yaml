@@ -611,6 +611,9 @@ importers:
       '@tamam/audit':
         specifier: workspace:*
         version: link:../../packages/audit
+      '@tamam/brain':
+        specifier: workspace:*
+        version: link:../../services/brain
       '@tamam/canonical':
         specifier: workspace:*
         version: link:../../packages/canonical
@@ -632,6 +635,12 @@ importers:
       '@tamam/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@tamam/flow-designer':
+        specifier: workspace:*
+        version: link:../../services/flow-designer
+      '@tamam/flow-runtime':
+        specifier: workspace:*
+        version: link:../../services/flow-runtime
       '@tamam/model-gateway':
         specifier: workspace:*
         version: link:../../services/model-gateway

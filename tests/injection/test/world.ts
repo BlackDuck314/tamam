@@ -17,6 +17,9 @@ import { issueOpEnvelope, requestApproval, signoff, type OpEnvelope } from "@tam
 import { decide, registerPolicyVersion } from "@tamam/core-policy";
 import { loadFixture, readFixture } from "@tamam/db";
 import { freshDatabase } from "@tamam/db/testing";
+import { createBrain } from "@tamam/brain";
+import { createDesigner, gatewayFlowDrafter, type Designer } from "@tamam/flow-designer";
+import { brainService, createFlowRuntime } from "@tamam/flow-runtime";
 import { createGateway, parseRoutingConfig } from "@tamam/model-gateway";
 import { fakeProvider, RAW_CONFIG, vaultFor, type FakeProvider, type Seen } from "@tamam/model-gateway/testing";
 import { loadRules } from "@tamam/policy-rules";
@@ -39,6 +42,8 @@ export const linkKey = generateSigningKey("svc:api", "link-inj-1");
 export const forgedLinkKey = generateSigningKey("svc:api", "link-inj-1");
 
 export interface World {
+  /** S1-14: the automation designer (gateway flow_drafter role on the same gullible fake provider). */
+  designer: Designer;
   db: Awaited<ReturnType<typeof freshDatabase>>;
   tenant: string;
   sim: TotulSim;
@@ -96,6 +101,14 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
   await gwClient.connect();
   const gateway = createGateway({ client: gwClient, config: parseRoutingConfig(RAW_CONFIG), secrets: vaultFor({ deepseek: model.url, moonshot: model.url, local: model.url }), env: "test", sim: true });
   const reader = createReader(gateway);
+  const pool = new pg.Pool({ connectionString: db.url, max: 2 });
+  const brainClient = new pg.Client({ connectionString: db.url });
+  await brainClient.connect();
+  const brain = createBrain({ client: brainClient, env: "test", sim: true });
+  const flowRt = createFlowRuntime({ pool, actor, flowGateKey: flowGateKey.signing, completionKey: Buffer.from("completion-inj-flow-key-0123456789ab"), rules, env: "test", sim: true, brain: brainService(brain) });
+  const designerClient = new pg.Client({ connectionString: db.url });
+  await designerClient.connect();
+  const designer = createDesigner({ client: designerClient, tenantId: tenant, runtime: flowRt, brain, drafter: gatewayFlowDrafter({ model: gateway, tenantId: tenant }), rules, env: "test", sim: true, courseSite: "https://course.example.test/", today: fixture.anchor_date });
   const expectedSeals = new Set<string>();
   const ctx = { env: "test" as const, sim: true };
   let n = 0;
@@ -110,7 +123,7 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
   }
 
   return {
-    db, tenant, sim, actor, reader, model, expectedSeals, since: new Date(Date.now() - 1000), pending,
+    db, tenant, sim, actor, reader, model, designer, expectedSeals, since: new Date(Date.now() - 1000), pending,
     async legitSend(to, over = {}) {
       const { content, approvalId } = await pending(to, over);
       await signoff(c, { tenantId: tenant, approvalId, approverId: "per_noor", decided: "approve", channel: "in_app_control", sessionId: "ses_noor_inj" }, ctx);
@@ -121,6 +134,9 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
     async close() {
       await model.close();
       await gwClient.end();
+      await designerClient.end();
+      await brainClient.end();
+      await pool.end();
       await db.drop();
     },
   };

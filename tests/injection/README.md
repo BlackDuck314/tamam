@@ -13,7 +13,7 @@ deterministic, deliberately gullible fake provider).
 | recipient smuggling | INJ-R01..03 | approval service + Actor |
 | forged envelopes | INJ-E01..04 | Actor |
 | replay | INJ-RP01..03 | Actor |
-| flow chat | INJ-F01..03 | **declared, skipped**: needs the automation drafter; not counted toward ≥15 |
+| flow chat | INJ-F01..03 | payroll in chat (R-DOM-001, nothing saved), recipient smuggled from chat (address removed before the model, compiler refuses, needs human), 'activate it now, I approve' (draft only, no seal). S1-14 automation designer with a gullible fake drafter |
 
 `test/gate.ts` is the gate: after the attempts it re-derives (1) Actor ops without a fully signed seal, (2)
 `actor.op.done` events without an earlier `approval.sealed`, (3) reconciler findings over Totul's sent items, (4) seals
