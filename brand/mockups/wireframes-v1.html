@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tamam — wireframe v1 (grayscale, navigation &amp; interaction)</title>
+<style>
+  /* GRAYSCALE ONLY. No color, no polish. Navigation & interaction, not looks. */
+  :root{ --ink:#111; --panel:#fff; --edge:#bbb; --dim:#777; --faint:#ddd; --soft:#f4f4f4; }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{font:14px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif; background:#e9e9e9; color:var(--ink);}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 0 40px;}
+  .note{background:var(--soft); border:1px dashed var(--edge); padding:8px 12px; margin:12px 0; color:var(--dim); font-size:12px;}
+  .screen{position:relative; background:#fafafa; border:1px solid var(--edge); border-radius:10px; min-height:560px; margin-top:10px; overflow:hidden;}
+  /* ---- the notch ---- */
+  .notch-wrap{position:absolute; top:0; left:50%; transform:translateX(-50%); z-index:40; width:min(640px, 92%);}
+  .notch{display:flex; align-items:center; gap:10px; margin:0 auto; width:min(300px,100%); background:#111; color:#fff; border:1px solid #333; border-top:none; border-radius:0 0 14px 14px; padding:10px 14px 12px; cursor:pointer;}
+  .notch .face{width:34px; height:30px; background:#444; border-radius:8px; text-align:center; line-height:30px; font-size:13px;}
+  .notch .lbl{flex:1; font-size:13px; line-height:1.1;}
+  .notch .lbl small{display:block; color:#999; font-size:11px;}
+  .dots{display:flex; gap:5px;} .dots i{width:8px; height:8px; border-radius:50%; background:#888; display:block;}
+  /* conversation panel drops from notch */
+  .conv{position:absolute; top:54px; left:50%; transform:translateX(-50%); width:min(640px,92%); background:#fff; border:1px solid var(--edge); border-radius:10px; z-index:30; display:none; box-shadow:0 18px 40px -18px rgba(0,0,0,.4);}
+  .conv.open{display:block;}
+  .conv .head{border-bottom:1px solid var(--edge); padding:8px 12px; font-size:12px; color:var(--dim);}
+  .conv .stream{height:150px; overflow:auto; padding:10px 12px; font-size:13px;}
+  .conv .msg{margin:8px 0;} .msg.user{text-align:right;} .msg .bub{display:inline-block; padding:6px 10px; border-radius:10px; border:1px dashed var(--edge); background:var(--soft); max-width:85%; text-align:left;}
+  .msg.tam .bub{background:#fff; border-style:solid;}
+  .cite{font-size:11px; color:var(--dim); margin-top:3px;}
+  .conv .inp{border-top:1px solid var(--edge); padding:8px; display:flex; gap:6px;}
+  .conv .inp input{flex:1; border:1px solid var(--edge); border-radius:8px; padding:7px 10px; font:inherit;}
+  /* ---- the desktop (objects) ---- */
+  .desktop{position:absolute; inset:0; padding:90px 20px 70px; display:grid; grid-template-columns:repeat(auto-fill, minmax(150px,1fr)); gap:14px; align-content:start;}
+  .obj{border:1.5px dashed var(--edge); background:#fff; border-radius:10px; padding:14px; cursor:pointer; min-height:96px; position:relative;}
+  .obj:hover{border-style:solid;}
+  .obj .type{font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em;}
+  .obj .name{font-size:15px; margin:6px 0 4px; font-weight:600;}
+  .obj .meta{font-size:11px; color:var(--dim);}
+  .obj.tam{background:#111; color:#fff; border-color:#111;}
+  .obj.tam .type{color:#aaa;}
+  /* ---- the verb strip (patterns) ---- */
+  .verbs{position:absolute; bottom:12px; left:50%; transform:translateX(-50%); display:flex; gap:6px; flex-wrap:wrap; justify-content:center; z-index:20;}
+  .verbs span{font-size:11px; border:1px solid var(--edge); border-radius:999px; padding:3px 10px; background:#fff; color:var(--dim);}
+  /* ---- active corners ---- */
+  .corner{position:absolute; width:150px; height:60px; border:1.5px dashed var(--edge); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--dim); font-size:11px; text-align:center; background:rgba(255,255,255,.6);}
+  .corner.tl{top:70px; left:8px;} .corner.tr{top:70px; right:8px;} .corner.bl{bottom:8px; left:8px;} .corner.br{bottom:8px; right:8px;}
+  .corner.drop{background:#111; color:#fff; border-style:solid;}
+  /* ---- focused object (morph) ---- */
+  .focus{position:absolute; inset:0; background:#fafafa; z-index:35; display:none;}
+  .focus.on{display:block;}
+  .focus .bar{display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--edge); background:#fff;}
+  .focus .bar .back{font-size:12px; border:1px solid var(--edge); border-radius:8px; padding:4px 10px; cursor:pointer; background:#fff;}
+  .focus .body{display:flex; height:calc(100% - 42px);}
+  .focus .canvas{flex:1; padding:20px; border-right:1px dashed var(--edge); overflow:auto;}
+  .focus .rail{width:280px; padding:14px; background:var(--soft); overflow:auto;}
+  .focus .rail h4{font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px;}
+  .src{border:1px solid var(--edge); background:#fff; border-radius:8px; padding:7px 9px; font-size:12px; margin-bottom:6px;}
+  .nudge{margin-top:14px; border:1.5px dashed #000; background:#fff; border-radius:10px; padding:10px 12px; font-size:13px;}
+  .nudge .acts{margin-top:8px; display:flex; gap:8px;}
+  .nudge button{border:1px solid #000; background:#fff; border-radius:8px; padding:4px 12px; cursor:pointer; font:inherit;}
+  h2.sec{font-size:13px; margin:26px 0 4px; color:#333;}
+  .wire{display:flex; gap:10px; flex-wrap:wrap;} .wire .step{border:1.5px dashed var(--edge); background:#fff; border-radius:10px; padding:10px 12px; font-size:12px; color:var(--dim);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="note">Tamam · wireframe v1 · GRAYSCALE — navigation &amp; interaction only, no visual design. Notch at top; objects on a desktop; verbs strip at bottom; four active corners. Click around.</div>
+
+  <div class="screen">
+    <!-- notch -->
+    <div class="notch-wrap" id="notchwrap">
+      <div class="notch" id="notch">
+        <div class="face">T</div>
+        <div class="lbl">Tam<small>objects · 4 desks · ask anything</small></div>
+        <div class="dots"><i></i><i></i><i></i><i></i></div>
+      </div>
+    </div>
+    <!-- conversation (drops from notch) -->
+    <div class="conv" id="conv">
+      <div class="head">conversation · the edit log of the focused object</div>
+      <div class="stream" id="stream">
+        <div class="msg tam"><div class="bub">What changed overnight?<div class="cite">↳ cited: course-notes.pdf · policy-42 · (3 sources)</div></div></div>
+        <div class="msg user"><div class="bub">Turn my notes into a publishable course draft.</div></div>
+        <div class="msg tam"><div class="bub">Done. Draft in the desktop. Two items need your mark.<div class="cite">↳ pattern: create_course_draft · verified 3c9e44b1</div></div></div>
+      </div>
+      <div class="inp"><input placeholder="ask or instruct (this is the same thread as the object's history)"><button class="back" onclick="document.getElementById('conv').classList.remove('open')">▴</button></div>
+    </div>
+
+    <!-- desktop objects -->
+    <div class="desktop">
+      <div class="obj tam" onclick="focusObj('tam')"><div class="type">agent</div><div class="name">Tam</div><div class="meta">your resident agent</div></div>
+      <div class="obj" onclick="focusObj('doc')"><div class="type">object · document</div><div class="name">Course draft</div><div class="meta">editing · 2 items to sign</div></div>
+      <div class="obj" onclick="focusObj('src')"><div class="type">object · source set</div><div class="name">Publishing research</div><div class="meta">4 sources · grounded</div></div>
+      <div class="obj" onclick="focusObj('flow')"><div class="type">object · flow</div><div class="name">Stuck-ticket nudger</div><div class="meta">runs each morning</div></div>
+      <div class="obj" onclick="focusObj('media')"><div class="type">object · media</div><div class="name">Brand deck</div><div class="meta">presentation</div></div>
+    </div>
+
+    <!-- verbs = patterns -->
+    <div class="verbs"><span>analyze</span><span>extract</span><span>summarize</span><span>create</span><span>write</span><span>review</span><span>compare</span><span>translate</span><span>automate</span></div>
+
+    <!-- corners -->
+    <div class="corner tl">drop → file it</div>
+    <div class="corner tr">drop → reply / send</div>
+    <div class="corner bl">drop → follow up later</div>
+    <div class="corner br">drop → automate a flow</div>
+
+    <!-- focused: document (workspace mode) -->
+    <div class="focus" id="f-doc">
+      <div class="bar"><button class="back" onclick="focusObj(null)">← back to desktop</button> <b>Course draft</b> <span style="color:var(--dim);font-size:12px">object renderer: editor</span></div>
+      <div class="body">
+        <div class="canvas"><div class="note">document canvas — drag &amp; drop, type, dictate, or tell the Tam (copilot is always an option in the rail)</div>
+          <p style="border:1px dashed var(--edge); padding:14px; border-radius:8px; background:#fff"># How to publish an e-learning course<br><br>[section: publishing procedure] [section: who approves] [section: security rules]</p>
+        </div>
+        <div class="rail">
+          <h4>grounded sources (NotebookLM-style)</h4>
+          <div class="src">course-notes.pdf — cited 3×</div>
+          <div class="src">policy-42 (security) — cited 1×</div>
+          <div class="src">lms://program/123 — pointer</div>
+          <h4>conversation · edit log</h4>
+          <div class="src">"turn notes into draft" → done, verified 3c9e44b1</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- focused: flow (automation mode) -->
+    <div class="focus" id="f-flow">
+      <div class="bar"><button class="back" onclick="focusObj(null)">← back to desktop</button> <b>Stuck-ticket nudger</b> <span style="color:var(--dim);font-size:12px">object renderer: flow canvas</span></div>
+      <div class="body">
+        <div class="canvas">
+          <div class="wire">
+            <div class="step">trigger: 08:00</div><div class="step">read open tickets</div><div class="step">filter: stale &gt; 2d</div><div class="step">draft list</div>
+          </div>
+          <div class="nudge"><b>move the needle?</b> This flow only <i>reports</i>. I can add: "nudge each ticket owner to unstick it." <div class="acts"><button>add action</button><button>not now</button></div></div>
+        </div>
+        <div class="rail">
+          <h4>governance (always)</h4>
+          <div class="src">owner: you</div>
+          <div class="src">kill switch: on</div>
+          <div class="src">audit: every run hashed</div>
+          <div class="src">reversible: yes</div>
+          <h4>objective (suggested)</h4>
+          <div class="src">metric: tickets unstuck / week</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- focused: source set -->
+    <div class="focus" id="f-src">
+      <div class="bar"><button class="back" onclick="focusObj(null)">← back to desktop</button> <b>Publishing research</b> <span style="color:var(--dim);font-size:12px">object renderer: source-grounded workspace</span></div>
+      <div class="body">
+        <div class="canvas"><div class="note">ask questions; answers come only from these sources, each cited inline</div>
+          <p style="border:1px dashed var(--edge); padding:14px; border-radius:8px; background:#fff">"How do we publish here?" → grounded answer with inline citations ↓</p>
+        </div>
+        <div class="rail"><h4>sources</h4><div class="src">lms-doc.md</div><div class="src">policy-42</div><div class="src">design-tokens.json</div><div class="src">notes-2026-11.md</div></div>
+      </div>
+    </div>
+
+    <!-- focused: media -->
+    <div class="focus" id="f-media">
+      <div class="bar"><button class="back" onclick="focusObj(null)">← back to desktop</button> <b>Brand deck</b> <span style="color:var(--dim);font-size:12px">object renderer: presentation</span></div>
+      <div class="body"><div class="canvas"><div class="note">slide editor — hosted, agent watching; the Tam can edit on instruction</div></div>
+        <div class="rail"><h4>conversation</h4><div class="src">"make slide 3 punchier" → done</div></div></div>
+    </div>
+  </div>
+
+  <h2 class="sec">Navigation &amp; interaction model (the flows)</h2>
+  <div class="wire">
+    <div class="step">1. notch = always-on presence (minimize to a dock)</div>
+    <div class="step">2. click notch → conversation drops (chat)</div>
+    <div class="step">3. conversation IS the object's edit log — same thread, grounded</div>
+    <div class="step">4. focus an object → it morphs into its renderer (editor / workspace / flow)</div>
+    <div class="step">5. drag object to a corner → Tam proposes the follow-up</div>
+    <div class="step">6. verbs (patterns) apply to the focused object</div>
+  </div>
+</div>
+
+<script>
+  function focusObj(id){
+    document.querySelectorAll('.focus').forEach(f=>f.classList.remove('on'));
+    if(id) document.getElementById('f-'+id).classList.add('on');
+    document.getElementById('conv').classList.remove('open');
+  }
+  const notch=document.getElementById('notch');
+  notch.addEventListener('click', e=>{ const c=document.getElementById('conv'); c.classList.toggle('open'); });
+  // simulate drag-to-corner: click a corner with a hint
+  document.querySelectorAll('.corner').forEach(c=>{
+    c.addEventListener('click',()=>{ c.classList.toggle('drop');
+      c.textContent = c.classList.contains('drop') ? 'Tam: "I will: file this, reply to X, remind Thu." — confirm?' : c.dataset.orig || c.textContent;
+    });
+  });
+  document.querySelectorAll('.corner').forEach(c=>c.dataset.orig=c.textContent);
+</script>
+</body>
+</html>
