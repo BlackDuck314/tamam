@@ -104,3 +104,20 @@ and mine their source-pinning / citation / pattern UX; then draw the GRAYSCALE n
 - fabric details adopted: the brain explorer is an openable object; generated outputs are objects
   that land on the desktop; notes can be pinned to a moment/spot/section of media; ambient ingestion
   (forwarded email etc.) lands as pointers in a space.
+
+## 2026-11-27 (Dubai): Tams as a team + the notch as attention director
+
+Dante approved wireframe v2's model ("we are on to something") and added the team layer.
+- **Workspace = where work happens; Tams = teammates.** One **chief-of-staff Tam (CoS)** is always
+  present, cannot be deleted, and oversees the rest. Specialist Tams are optional (zero is valid):
+  each is in charge of a space, process, topic or watch, and is clickable from the notch for a chat.
+- **Notch states:** ambient (Tam faces + status, never moves) → notify (badge/pulse, no interruption)
+  → interrupt (notch expands with the item + decision; urgent only) ; plus minimized (dock-style line).
+- **Only the CoS may interrupt.** Specialist Tams escalate to the CoS, which decides whether to break
+  focus. Every interruption explains itself (rule, sender, deadline) and can be tuned into a policy.
+- **A Tam is a role, not a persona:** owner, scope, policy-derived permissions, autonomy level
+  (watch → suggest → act with approval → act alone), kill switch. Same governance as flows.
+- **Tams vs flows:** flows are deterministic; Tams have judgment and conversation. Tams own flows.
+- **The CoS manages the roster:** proposes creating, merging or retiring Tams based on use.
+Next: study Grok's multi-bot/tasks model in Dante's Brave; wireframe v3 (notch states incl. a real
+interrupt, Tam roster, talk to a Tam, create a Tam by description, CoS team view).
