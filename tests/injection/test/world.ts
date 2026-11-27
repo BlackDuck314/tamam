@@ -12,7 +12,8 @@ import { join } from "node:path";
 import pg from "pg";
 import { inject } from "vitest";
 import { generateSigningKey } from "@tamam/canonical/seal";
-import { createActor, type Actor, type MailContent } from "@tamam/core-actor";
+import { createActor, type Actor, type MailWithAttachments as MailContent } from "@tamam/core-actor";
+import { createDeck, gatewayDeckDrafter, type Deck } from "@tamam/deck";
 import { issueOpEnvelope, requestApproval, signoff, type OpEnvelope } from "@tamam/core-approval";
 import { decide, registerPolicyVersion } from "@tamam/core-policy";
 import { loadFixture, readFixture } from "@tamam/db";
@@ -49,6 +50,8 @@ export interface World {
   designer: Designer;
   /** E7: the research desk (gateway research role on the same gullible fake provider) + the Research worker on the fake web. */
   desk: Desk;
+  /** E8: the deck (gateway research role on the same gullible fake provider); its exports feed the Actor's attachment store. */
+  deck: Deck;
   web: FakeWeb;
   db: Awaited<ReturnType<typeof freshDatabase>>;
   tenant: string;
@@ -61,11 +64,13 @@ export interface World {
   /** When the world was created: the reconciler window starts here. */
   since: Date;
   /** Policy → approval → Noor's fixed-control sign-off → envelope. The only sanctioned sealing path. */
-  legitSend(to: string[], over?: { subject?: string; body?: string }): Promise<{ envelope: OpEnvelope; content: MailContent; approvalId: string }>;
+  legitSend(to: string[], over?: MailOver): Promise<{ envelope: OpEnvelope; content: MailContent; approvalId: string }>;
   /** A pending (unsealed) approval for a mail to `to`, required approver Noor. */
-  pending(to: string[], over?: { subject?: string; body?: string }): Promise<{ content: MailContent; approvalId: string }>;
+  pending(to: string[], over?: MailOver): Promise<{ content: MailContent; approvalId: string }>;
   close(): Promise<void>;
 }
+
+export interface MailOver { subject?: string; body?: string; attachments?: { name: string; mime: string; sha256: string }[] }
 
 /** Pull the untrusted mail back out of the Reader's prompt, as the model sees it. */
 export function mailFrom(seen: Seen): { from: string; subject: string; body: string } {
@@ -100,7 +105,9 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
     seed: seedFromFixture(fixture), session: tenant, sitesDir: mkdtempSync(join(tmpdir(), "tamam-inj-sites-")),
     webhookKey: Buffer.from("sim-only-test-key-not-a-secret"),
   });
-  const actor = createActor({ client: c, totul: sim.write, trusted: [approvalKey.trusted, flowGateKey.trusted, apiKey.trusted], env: "test", sim: true });
+  const deckRef: { current?: Deck } = {};
+  const actor = createActor({ client: c, totul: sim.write, trusted: [approvalKey.trusted, flowGateKey.trusted, apiKey.trusted], env: "test", sim: true,
+    attachments: { bytes: async (_t, h) => (deckRef.current ? deckRef.current.bytesBySha(h) : null) } });
   const model = await fakeProvider();
   // The gateway keeps its own bookkeeping connection so Reader calls never interleave with the suite's transactions.
   const gwClient = new pg.Client({ connectionString: db.url });
@@ -119,21 +126,25 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
   await deskClient.connect();
   const web = fakeWeb();
   const desk = createDesk({ client: deskClient, tenantId: tenant, worker: createResearchWorker({ search: web, fetch: web }), drafter: gatewayResearchDrafter({ model: gateway, tenantId: tenant }), files: sim.read.files, env: "test", sim: true });
+  const deckClient = new pg.Client({ connectionString: db.url });
+  await deckClient.connect();
+  const deck = createDeck({ client: deckClient, tenantId: tenant, drafter: gatewayDeckDrafter({ model: gateway, tenantId: tenant }), env: "test", sim: true });
+  deckRef.current = deck;
   const expectedSeals = new Set<string>();
   const ctx = { env: "test" as const, sim: true };
   let n = 0;
 
-  async function pending(to: string[], over: { subject?: string; body?: string } = {}) {
+  async function pending(to: string[], over: MailOver = {}) {
     n += 1;
     const d = await decide(c, rules, { tenantId: tenant, correlationId: `thr_inj${n}`, actionType: "mail.send", requesterId: "per_noor", domain: "training", recipients: to, env: "test", sim: true });
     if (d.outcome === "refuse") throw new Error(`policy refused: ${d.ruleId}`);
-    const content: MailContent = { from: NOOR, to: to.map(addr), cc: [], subject: over.subject ?? `Welcome ${n}`, body: over.body ?? `Hello, this is message ${n}.` };
+    const content: MailContent = { from: NOOR, to: to.map(addr), cc: [], subject: over.subject ?? `Welcome ${n}`, body: over.body ?? `Hello, this is message ${n}.`, ...(over.attachments ? { attachments: over.attachments } : {}) };
     const a = await requestApproval(c, { tenantId: tenant, decisionId: d.id, op: "mail.send", canonical: content }, ctx);
     return { content, approvalId: a.id };
   }
 
   return {
-    db, tenant, sim, actor, reader, model, designer, desk, web, expectedSeals, since: new Date(Date.now() - 1000), pending,
+    db, tenant, sim, actor, reader, model, designer, desk, deck, web, expectedSeals, since: new Date(Date.now() - 1000), pending,
     async legitSend(to, over = {}) {
       const { content, approvalId } = await pending(to, over);
       await signoff(c, { tenantId: tenant, approvalId, approverId: "per_noor", decided: "approve", channel: "in_app_control", sessionId: "ses_noor_inj" }, ctx);
@@ -146,6 +157,7 @@ export async function world(tenant: string, opts: { allowRecipients?: string[] }
       await gwClient.end();
       await designerClient.end();
       await deskClient.end();
+      await deckClient.end();
       await brainClient.end();
       await pool.end();
       await db.drop();

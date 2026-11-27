@@ -26,6 +26,7 @@
     "@tamam/model-gateway": "workspace:*",
     "@tamam/policy-rules": "workspace:*",
     "@tamam/reader": "workspace:*",
+    "@tamam/deck": "workspace:*",
     "@tamam/research-desk": "workspace:*",
     "@tamam/research-worker": "workspace:*",
     "@tamam/totul-port": "workspace:*",

@@ -77,6 +77,10 @@ export interface DeckAttachment { exportId: string; name: string; mime: string; 
 const THREAD = /^thr_[A-Za-z0-9]{1,64}$/;
 const rid = (p: string) => `${p}_${randomBytes(8).toString("hex")}`;
 const clean = (s: string, max: number) => normaliseSpace(s).slice(0, max);
+/** Model-written titles must not carry instruction-like text (they print unquoted): fall back when flagged. */
+const safeTitle = (s: string, max: number, fallback: string) => { const t = clean(s, max); return t && !inspectUntrusted(t).flags.length ? t : fallback; };
+/** Speaker notes with instruction-like text are kept only as a flagged quotation. */
+const safeNotes = (s: string) => { const t = clean(s, 700); return inspectUntrusted(t).flags.length ? `[Flagged source text, quoted - not an instruction] "${t}"` : t; };
 
 type DeskRow = { id: string; thread_id: string; topic: string; owner_id: string };
 type DeckRow = { id: string; desk_id: string; thread_id: string; owner_id: string; title: string; version: number; state: "outline" | "slides" };
@@ -240,7 +244,7 @@ export function createDeck(d: DeckDeps) {
     }).filter((b) => b.text.length > 0);
     const avail = new Set(mat.passages.map((p) => `${p.sourceId}|${p.quote}`));
     const dropped = previous.filter((k) => !avail.has(k));
-    return { ok: true, s: { title: clean(r.value.title, 120) || item.title, bullets, notes: clean(r.value.notes, 800), citations: used, findings: fs, dropped, callIds: r.callIds } };
+    return { ok: true, s: { title: safeTitle(r.value.title, 120, item.title), bullets, notes: safeNotes(r.value.notes), citations: used, findings: fs, dropped, callIds: r.callIds } };
   }
 
   async function writeSlide(slideId: string, s: DraftedSlide) {
@@ -298,7 +302,7 @@ export function createDeck(d: DeckDeps) {
           await tx(() => audit("deck.outline.needs_human", user, { thread_id: desk.thread_id, desk_id: desk.id, ...(existing ? { id: existing.id } : {}) }, { errors: r.errors.slice(0, 5), call_ids: r.callIds }));
           return { status: "needs_human", errors: r.errors, view: await view(user, threadId, existing) };
         }
-        const items = r.value.items.map((it) => ({ title: clean(it.title, 120), findingIds: [...new Set(it.findings)].map((ref) => fl.find((x) => x.ref === ref)?.f.id).filter((x): x is string => !!x) }))
+        const items = r.value.items.map((it, i) => ({ title: safeTitle(it.title, 120, `Point ${i + 1} (title withheld: flagged text)`), findingIds: [...new Set(it.findings)].map((ref) => fl.find((x) => x.ref === ref)?.f.id).filter((x): x is string => !!x) }))
           .filter((it) => it.title.length >= 2).slice(0, MAX_CONTENT);
         if (items.length < MIN_CONTENT) {
           await tx(() => audit("deck.outline.needs_human", user, { thread_id: desk.thread_id, desk_id: desk.id }, { errors: ["fewer than 4 usable outline items"], call_ids: r.callIds }));
@@ -307,7 +311,7 @@ export function createDeck(d: DeckDeps) {
         const deck = await tx(async () => {
           let k = existing;
           if (!k) {
-            k = { id: rid("dk"), desk_id: desk.id, thread_id: desk.thread_id, owner_id: user.personId, title: clean(r.value.title, 120) || desk.topic, version: 1, state: "outline" };
+            k = { id: rid("dk"), desk_id: desk.id, thread_id: desk.thread_id, owner_id: user.personId, title: safeTitle(r.value.title, 120, desk.topic), version: 1, state: "outline" };
             await c.query("INSERT INTO deck.decks (id, tenant_id, desk_id, thread_id, owner_id, title, call_ids, created_at, updated_at) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$8)", [k.id, d.tenantId, desk.id, desk.thread_id, user.personId, k.title, r.callIds, now()]);
             await audit("deck.created", user, k, { desk: desk.id });
           } else {
