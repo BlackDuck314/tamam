@@ -9,6 +9,8 @@ import type { TrustedKey } from "@tamam/canonical/seal";
 import { ApprovalError } from "@tamam/core-approval";
 import { composerHandler } from "@tamam/composer/server";
 import type { Composer } from "@tamam/composer";
+import type { Designer } from "@tamam/flow-designer";
+import { designerHandler } from "@tamam/flow-designer/server";
 import type { TamUser } from "@tamam/tam-runtime-port";
 import { AuthError, type Authenticator, type Mode } from "./auth.js";
 import { LinkError, redeemApprovalLink, viewApprovalLink, type LinkCtx } from "./links.js";
@@ -28,6 +30,8 @@ export interface ApiOptions {
   tam?: TamHub;
   /** S1-25: the Email-mode composer for a signed-in owner (brain directory, gateway drafter, Actor, Verifier). */
   composerFor?: (user: User) => Composer;
+  /** S1-14: the automation designer (drafter, versions, dry run, activation via the standing approval). */
+  designer?: Designer;
 }
 
 const verifiedLabel = (op: string | undefined) => (op === "calendar.create_event" ? "invite created and verified" : "email sent and verified");
@@ -80,7 +84,8 @@ export function createApiServer(o: ApiOptions): Server {
         const h = setCookie ? { "set-cookie": setCookie } : {};
         const link = /^\/a\/([A-Za-z0-9_.-]+)$/.exec(path);
         const isComposer = /^\/composer\//.test(path);
-        const endpoint = link ? `${method} /a/:token` : isComposer ? "ANY /composer/*" : `${method} ${path}`;
+        const isFlows = /^\/v1\/flows(\/|$)/.test(path);
+        const endpoint = link ? `${method} /a/:token` : isComposer ? "ANY /composer/*" : isFlows ? "ANY /v1/flows/*" : `${method} ${path}`;
         if (!authorise(user, endpoint)) return send(403, { error: "forbidden", endpoint }, h);
 
         if (endpoint === "GET /v1/me") return send(200, user, h);
@@ -93,6 +98,14 @@ export function createApiServer(o: ApiOptions): Server {
             onApproved: (r, ctx) => {
               if (r.status === "done" && r.verify === "ok" && r.opId) o.tam?.verified(tamUser, { threadId: ctx.threadId, label: verifiedLabel(r.op), evidenceSeq: r.evidenceSeq ?? null, opId: r.opId });
             },
+          })(req, res);
+        }
+        if (isFlows) {
+          if (!o.designer) return send(404, { error: "not_found" }, h);
+          for (const [k, v] of Object.entries(h)) res.setHeader(k, v);
+          return await designerHandler(o.designer, { personId: user.personId, displayName: user.displayName, domains: user.domains, actionTypes: user.actionTypes }, {
+            sessionId: session.sid,
+            onActivated: (r) => { if (r.verified) o.tam?.verified(tamUser, { threadId: r.threadId, label: "automation live and verified", evidenceSeq: null, opId: r.approvalId }); },
           })(req, res);
         }
         if (o.tam && endpoint === "GET /v1/tam/stream") {
@@ -109,7 +122,9 @@ export function createApiServer(o: ApiOptions): Server {
           const body = JSON.parse(Buffer.concat(chunks).toString("utf8") || "{}") as { decision?: unknown };
           if (body.decision !== "approve" && body.decision !== "deny") return send(400, { error: "decision must be approve or deny" }, h);
           const a = await redeemApprovalLink(o.links, o.linkKeys, link![1]!, session, body.decision);
-          return send(200, { approvalId: a.id, state: a.state }, h);
+          // A link that seals a flow's standing approval binds and verifies that exact version (S1-14).
+          const flow = a.state === "sealed" && o.designer ? await o.designer.afterLinkDecision(a.id) : undefined;
+          return send(200, { approvalId: a.id, state: a.state, ...(flow ? { flow } : {}) }, h);
         }
         return send(404, { error: "not_found" }, h);
       } catch (e) {

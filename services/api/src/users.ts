@@ -62,6 +62,8 @@ export const ENDPOINT_ROLES: Record<string, AppRole[] | "any" | "signed_in"> = {
   "ANY /composer/*": ["loop_owner"],
   "POST /v1/actions": ["loop_owner"],
   "POST /v1/flows": ["loop_owner"],
+  /** S1-14: automation designer routes; the policy engine re-checks at save, activate and run. */
+  "ANY /v1/flows/*": ["loop_owner"],
   "POST /v1/brakes": ["it_admin"],
   "GET /v1/audit": ["auditor", "it_admin"],
   /** Approval links: any signed-in person; the link itself is bound to one approver (`sub`). */

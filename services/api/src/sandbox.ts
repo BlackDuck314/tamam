@@ -8,6 +8,7 @@
  * Not the pilot deployment: there the Actor runs in its own process with the write identity, keys come from the vault
  * and Totul is the real tenant (PENDING-REAL S0-01/S0-08).
  */
+import { randomBytes } from "node:crypto";
 import { mkdtempSync } from "node:fs";
 import type { Server } from "node:http";
 import { tmpdir } from "node:os";
@@ -16,6 +17,8 @@ import { createBrain, type Brain } from "@tamam/brain";
 import { generateSigningKey } from "@tamam/canonical/seal";
 import { brainRecipientDirectory, createComposer, gatewayDrafter, serialiser, type Composer } from "@tamam/composer";
 import { createActor } from "@tamam/core-actor";
+import { createDesigner, gatewayFlowDrafter, type Designer } from "@tamam/flow-designer";
+import { brainService, createFlowRuntime } from "@tamam/flow-runtime";
 import { registerPolicyVersion } from "@tamam/core-policy";
 import { loadFixture, readFixture } from "@tamam/db";
 import type { ModelCaller } from "@tamam/model-gateway/client";
@@ -24,6 +27,7 @@ import type { TamRuntime } from "@tamam/tam-runtime-port";
 import { createTotulSim, seedFromFixture, type TotulSim } from "@tamam/totul-sim";
 import pg from "pg";
 import { devLocal, type Mode } from "./auth.js";
+import { issueApprovalLink } from "./links.js";
 import { createApiServer } from "./http.js";
 import { sessionCodec } from "./session.js";
 import { createTamHub, type TamHub } from "./tam.js";
@@ -45,7 +49,10 @@ export interface SandboxApiOptions {
   now?: () => Date;
 }
 
-export interface SandboxApi { server: Server; sim: TotulSim; brain: Brain; tam: TamHub; tenantId: string; close(): Promise<void> }
+export interface SandboxApi { server: Server; sim: TotulSim; brain: Brain; tam: TamHub; designer: Designer; tenantId: string; close(): Promise<void> }
+
+/** The course site of the sandbox course (deployment config; the only origin a flow template may link to). */
+export const SANDBOX_COURSE_SITE = "https://course.example.test/";
 
 export async function createSandboxApi(o: SandboxApiOptions): Promise<SandboxApi> {
   const tenantId = o.tenantId ?? "ten_sandbox";
@@ -69,7 +76,8 @@ export async function createSandboxApi(o: SandboxApiOptions): Promise<SandboxApi
   // Generated per process, never stored: the sandbox has no vault.
   const approvalKey = generateSigningKey("svc:core-approval", "apv-sandbox-1");
   const linkKey = generateSigningKey("svc:api", "link-sandbox-1");
-  const actor = createActor({ client: await conn(), totul: sim.write, trusted: [approvalKey.trusted], env, sim: true, now });
+  const flowGateKey = generateSigningKey("svc:flow-gate", "flow-sandbox-1");
+  const actor = createActor({ client: await conn(), totul: sim.write, trusted: [approvalKey.trusted, flowGateKey.trusted], env, sim: true, now });
   const brain = createBrain({ client: await conn(), env, sim: true, now });
   const userBrain = createBrain({ client: await conn(), env, sim: true, now });
   const composerClient = await conn();
@@ -85,17 +93,29 @@ export async function createSandboxApi(o: SandboxApiOptions): Promise<SandboxApi
     }
     return c;
   };
+  // S1-14: the automation designer on the S1-13 flow runtime (drafter = gateway flow_drafter role).
+  const pool = new pg.Pool({ connectionString: o.dbUrl, max: 3 });
+  const flowBrain = createBrain({ client: await conn(), env, sim: true, now });
+  const runtime = createFlowRuntime({ pool, actor, flowGateKey: flowGateKey.signing, completionKey: randomBytes(32), rules, env, sim: true, clock: { now }, brain: brainService(flowBrain), directory: sim.read.directory });
+  const linkCtx = { client: await conn(), env, sim: true, now };
+  const designer = createDesigner({
+    client: await conn(), tenantId, runtime, brain: flowBrain, drafter: gatewayFlowDrafter({ model: o.model, tenantId }), rules, env, sim: true,
+    courseSite: SANDBOX_COURSE_SITE, today: fixture.anchor_date, now,
+    // The other approvers get a signed one-tap link (S1-08); in the sandbox the token is also shown in the judge console.
+    notifyApprover: async (approvalId, approverId) => ({ token: (await issueApprovalLink(linkCtx, linkKey.signing, { tenantId, approvalId, approverId })).token }),
+  });
   const tam = createTamHub({ runtime: o.runtime, client: await conn(), rules, env, sim: true });
   const server = createApiServer({
     mode: o.mode, tenantId, auth: devLocal(o.mode), brain: userBrain, sessions: sessionCodec(o.sessionKey),
-    links: { client: await conn(), env, sim: true, now }, linkKeys: [linkKey.trusted], tam, composerFor,
+    links: { client: await conn(), env, sim: true, now }, linkKeys: [linkKey.trusted], tam, composerFor, designer,
   });
   return {
-    server, sim, brain, tam, tenantId,
+    server, sim, brain, tam, designer, tenantId,
     async close() {
       server.closeAllConnections();
       await new Promise<void>((r) => server.close(() => r()));
       for (const c of clients) await c.end();
+      await pool.end();
     },
   };
 }

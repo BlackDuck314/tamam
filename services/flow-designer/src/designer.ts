@@ -36,6 +36,8 @@ export interface ActivationView {
   approvalId: string; state: string; contentSha256: string; versionId: string; version: number; flowName: string;
   ruleId: string; approvers: { id: string; name: string; status: "pending" | "approved" }[]; expiresAt: string;
   triggers: string[]; templates: string[]; recipientClass: string;
+  /** The bound version's state, and whether the Verifier read back its registration (this process). */
+  versionState: string; registrationVerified: boolean;
   /** Sandbox only: the signed approval links that went to the other approvers (Karim's inbox in the judge console). */
   simLinks?: { approverId: string; token: string }[];
 }
@@ -72,6 +74,7 @@ export function createDesigner(d: DesignerDeps) {
   const c = d.client;
   const now = () => (d.now ? d.now() : new Date());
   let chain: Promise<unknown> = Promise.resolve();
+  const verifiedVersions = new Set<string>();
   const serial = <T>(fn: () => Promise<T>): Promise<T> => { const n = chain.then(fn); chain = n.catch(() => undefined); return n; };
   const audit = (eventType: string, actor: string, payload: Record<string, unknown>, correlation: Record<string, string>) =>
     withTenant(c, d.tenantId, () => append(c, { tenantId: d.tenantId, component: COMPONENT, eventType, actorIdentity: actor, env: d.env, sim: d.sim, correlation, payload: payload as never, ts: now() }), "tamam_app");
@@ -138,6 +141,7 @@ export function createDesigner(d: DesignerDeps) {
       ruleId: r.a.rule_id ?? "R-FLOW-001", approvers, expiresAt: r.a.expires_at.toISOString(),
       triggers: [...new Set(v.definition.blocks.flatMap((b) => (b.kind === "trigger" ? [b.on] : [])))],
       templates: Object.values(v.definition.templates).map((t) => t.subject), recipientClass: "internal: the joiner (trigger.person) and you",
+      versionState: v.state, registrationVerified: v.state === "active" && verifiedVersions.has(v.versionId),
       ...extra,
     };
   }
@@ -149,6 +153,7 @@ export function createDesigner(d: DesignerDeps) {
     const v = await loadVersion(a.versionId);
     if (v.state === "pending_activation") await d.runtime.activate(d.tenantId, a.versionId, approvalId);
     const ver = await d.runtime.verifyRegistration(d.tenantId, a.versionId);
+    if (ver.ok) verifiedVersions.add(a.versionId);
     return { activated: true, verified: ver.ok };
   }
 
