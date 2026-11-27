@@ -1,0 +1,34 @@
+{
+  "name": "@tamam/flow-designer",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "S1-14 automation designer v0: flow drafter (model gateway flow_drafter role, brain-resolved, closed catalogue), role-filtered palette, edits as new versions, dry run, activation through the fixed standing approval, payroll refusal",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/brain": "workspace:*",
+    "@tamam/core-approval": "workspace:*",
+    "@tamam/core-policy": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@tamam/flow-runtime": "workspace:*",
+    "@tamam/model-gateway": "workspace:*",
+    "@tamam/policy-rules": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@tamam/canonical": "workspace:*",
+    "@tamam/core-actor": "workspace:*",
+    "@tamam/totul-sim": "workspace:*",
+    "@types/pg": "^8.23.1"
+  }
+}
