@@ -13,6 +13,10 @@ import { AutomationMode } from "../automation/AutomationMode.js";
 import type { FlowApi } from "../automation/flowApi.js";
 import { ResearchMode } from "../research/ResearchMode.js";
 import type { ResearchApi } from "../research/researchApi.js";
+import { DeckMode } from "../deck/DeckMode.js";
+import { HttpDeckApi, type DeckApi } from "../deck/deckApi.js";
+
+const DEFAULT_DECK_API = new HttpDeckApi();
 
 export const MODE_ICON: Readonly<Record<Mode, string>> = {
   plan: "☰", research: "⌕", deck: "▭", email: "✉", design: "◇", build: "⚒", automation: "⟲",
@@ -33,12 +37,14 @@ const PLAN_SPEC = {
   },
 };
 
-function ModeBody({ view, brakes, composer, flows, research, topic, threadId }: { view: View; brakes: BrakesState; composer: ComposerApi; flows: FlowApi; research: ResearchApi; topic: string; threadId: string }) {
+function ModeBody({ view, brakes, composer, flows, research, deck, topic, threadId, shown, onOpenMode }: { view: View; brakes: BrakesState; composer: ComposerApi; flows: FlowApi; research: ResearchApi; deck: DeckApi; topic: string; threadId: string; shown: boolean; onOpenMode: (m: Mode) => void }) {
   switch (view.mode) {
     case "plan":
       return <GenRender spec={PLAN_SPEC} />;
     case "research":
       return <ResearchMode api={research} threadId={threadId} topic={topic} />;
+    case "deck":
+      return <DeckMode api={deck} threadId={threadId} refreshKey={shown} onOpenEmail={() => onOpenMode("email")} />;
     case "email":
       return <EmailMode api={composer} brakes={brakes} topic={topic} threadId={threadId} />;
     case "automation":
@@ -48,8 +54,8 @@ function ModeBody({ view, brakes, composer, flows, research, topic, threadId }: 
   }
 }
 
-function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, research, topic, threadId }: {
-  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; composer: ComposerApi; flows: FlowApi; research: ResearchApi; topic: string; threadId: string;
+function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, research, deck, topic, threadId, onOpenMode }: {
+  view: View; shown: boolean; brakes: BrakesState; onSaveState: (viewId: string, s: Record<string, string>) => void; composer: ComposerApi; flows: FlowApi; research: ResearchApi; deck: DeckApi; topic: string; threadId: string; onOpenMode: (m: Mode) => void;
 }) {
   const [notes, setNotes] = useState(view.state.notes ?? "");
   useEffect(() => {
@@ -60,7 +66,7 @@ function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, research
   return (
     <section id={`panel-${view.id}`} role="tabpanel" aria-labelledby={`tab-${view.id}`} hidden={!shown}
       className="view-panel" data-view-id={view.id} data-mode={view.mode} data-shown={shown ? "true" : "false"}>
-      <ModeBody view={view} brakes={brakes} composer={composer} flows={flows} research={research} topic={topic} threadId={threadId} />
+      <ModeBody view={view} brakes={brakes} composer={composer} flows={flows} research={research} deck={deck} topic={topic} threadId={threadId} shown={shown} onOpenMode={onOpenMode} />
       <label className="notes">
         <span className="muted small">My notes ({MODE_LABEL[view.mode]})</span>
         <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} data-testid={`notes-${view.mode}`} />
@@ -69,7 +75,7 @@ function ViewPanel({ view, shown, brakes, onSaveState, composer, flows, research
   );
 }
 
-export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onOpenMode, onPark, onSaveState, composer, flows, research }: {
+export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onOpenMode, onPark, onSaveState, composer, flows, research, deck = DEFAULT_DECK_API }: {
   thread: Thread;
   shownViewId: string;
   rolodex: { order: readonly string[]; index: number } | null;
@@ -81,6 +87,7 @@ export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onO
   composer: ComposerApi;
   flows: FlowApi;
   research: ResearchApi;
+  deck?: DeckApi;
 }) {
   const [picker, setPicker] = useState(false);
   const byId = new Map(thread.views.map((v) => [v.id, v]));
@@ -118,7 +125,7 @@ export function ThreadView({ thread, shownViewId, rolodex, brakes, onSelect, onO
       </div>
       <div className="views">
         {thread.views.map((v) => (
-          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} composer={composer} flows={flows} research={research} topic={thread.title} threadId={thread.id} />
+          <ViewPanel key={v.id} view={v} shown={v.id === shownViewId} brakes={brakes} onSaveState={onSaveState} composer={composer} flows={flows} research={research} deck={deck} topic={thread.title} threadId={thread.id} onOpenMode={onOpenMode} />
         ))}
       </div>
       {rolodex ? (

@@ -20,6 +20,8 @@ export interface DeskView {
   buckets: BucketView[]; prompts: PromptView[]; sources: SourceView[]; notes: NoteView[];
   scope: { buckets: number; sources: number; label: string; web: string };
   promptNotice: string | null;
+  /** E8: slides of this thread's deck made stale by desk changes (null = no deck yet). */
+  slidesAffected?: number | null;
 }
 export interface RunOutcome { status: "ok" | "partial" | "no_results"; reason?: string; added: number; flagged: number; view: DeskView }
 export type DraftOutcome = { status: "drafted"; noteId: string; uncited: number; view: DeskView } | { status: "needs_human"; errors: string[]; view: DeskView };
@@ -86,7 +88,7 @@ export function sourceSpec(s: SourceView) {
 }
 
 /** Spec for the bucket note. Citation numbers are per note, in order of first use. */
-export function noteSpec(note: NoteView, bucketName: string, sources: SourceView[]) {
+export function noteSpec(note: NoteView, bucketName: string, sources: SourceView[], slidesAffected: number | null = null) {
   const nums = new Map<string, number>();
   const citations: string[][] = [];
   const numFor = (sourceId: string, quote: string, flagged: boolean) => {
@@ -104,7 +106,10 @@ export function noteSpec(note: NoteView, bucketName: string, sources: SourceView
   for (const [key, n] of nums) { const id = key.split("|")[0]!; if (!bySource.has(id)) bySource.set(id, n); }
   const findings = note.findings.map((f) => [f.text, f.sourceIds.map((id) => bySource.get(id)).filter((n): n is number => !!n).join(",")]);
   const staleNotice = note.sourcesChangedCount > 0
-    ? `Sources changed since this note was drafted (${note.sourcesChangedCount} change${note.sourcesChangedCount === 1 ? "" : "s"}). Deck: 0 slides affected (no deck yet).`
-    : "";
+    ? `Sources changed since this note was drafted (${note.sourcesChangedCount} change${note.sourcesChangedCount === 1 ? "" : "s"}). ${deckLine(slidesAffected)}`
+    : slidesAffected ? deckLine(slidesAffected) : "";
   return { component: "GenResearchNote", props: { title: `Notes · ${bucketName}`, blocks, citations, findings, staleNotice } };
 }
+
+/** The desk's view of the deck (E8): the real count of slides made stale by desk changes. */
+export const deckLine = (n: number | null) => (n === null ? "Deck: no deck yet." : `Deck: ${n} slide${n === 1 ? "" : "s"} affected.`);

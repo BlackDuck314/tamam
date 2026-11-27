@@ -286,3 +286,32 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 .rd-source-row { display: flex; gap: var(--sp-2); align-items: flex-start; padding: var(--sp-1) 0; font-size: var(--fs-14); }
 .rd-new { color: var(--info); border: 1px solid var(--info); border-radius: var(--r-full); font-size: var(--fs-12); padding: 0 6px; }
 .rd-banner { border: 1px solid var(--warn); color: var(--warn); border-radius: var(--r-input); padding: var(--sp-1) var(--sp-3); font-size: var(--fs-14); }
+
+/* E8 presentation editor (wireframe 04-deck). Generative slide classes never use the reserved gold. */
+.dk { display: flex; flex-direction: column; gap: var(--sp-3); }
+.dk-banner { border-color: var(--warn); color: var(--text); }
+.dk-banner span[aria-hidden] { color: var(--warn); }
+.dk-cols { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; gap: var(--sp-3); align-items: start; }
+.dk-list { display: flex; flex-direction: column; gap: var(--sp-2); }
+.dk-thumb { display: flex; align-items: stretch; gap: var(--sp-1); border: 1px solid var(--line); border-radius: var(--r-card); background: var(--surface); }
+.dk-thumb.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.dk-thumb-main { flex: 1; text-align: start; background: none; border: 0; color: var(--text); padding: var(--sp-2) var(--sp-3); cursor: pointer; font: inherit; }
+.dk-move { display: inline-flex; gap: 2px; align-items: center; padding-inline-end: var(--sp-1); }
+.dk-stale { color: var(--warn); }
+.dk-centre { display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; }
+.dk-actions { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; }
+.dk-side { display: flex; flex-direction: column; gap: var(--sp-3); }
+.dk-outline { display: flex; flex-direction: column; gap: var(--sp-2); padding-inline-start: var(--sp-4); }
+.dk-outline li form { display: inline; }
+.dk-outline input { width: 100%; }
+.dk-editor { display: flex; flex-direction: column; gap: var(--sp-2); }
+.dk-editor textarea, .dk-editor input { width: 100%; }
+.dk-empty { max-width: 640px; }
+.gen-slide { background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--r-panel); padding: var(--sp-8) var(--sp-12); min-height: 360px; display: flex; flex-direction: column; gap: var(--sp-3); aspect-ratio: 16 / 9; overflow: auto; }
+.gen-slide-label { font-size: 11px; letter-spacing: .08em; color: var(--text-muted); }
+.gen-slide-title { font-size: var(--fs-24); }
+.gen-slide-title-kind, .gen-slide-title .gen-slide-title { font-size: var(--fs-32); }
+.gen-slide-bullets { display: flex; flex-direction: column; gap: var(--sp-2); padding-inline-start: var(--sp-6); font-size: var(--fs-20); }
+.gen-slide-sources { display: flex; flex-direction: column; gap: var(--sp-1); list-style: none; font-size: var(--fs-14); }
+.gen-slide-notes { margin-block-start: auto; }
+.gen-slide-foot { border-block-start: 1px solid var(--line); padding-block-start: var(--sp-2); display: flex; flex-direction: column; gap: 2px; }

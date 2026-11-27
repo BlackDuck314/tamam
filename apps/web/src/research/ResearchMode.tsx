@@ -123,6 +123,7 @@ export function ResearchMode({ api, threadId, topic }: { api: ResearchApi; threa
           <div className="rd-head">
             <h2>Prompts board</h2>
             <span className="rd-banner" data-testid="desk-status">Research: {v.sources.filter((s) => s.state !== "discarded").length} sources, {v.buckets.length} bucket{v.buckets.length === 1 ? "" : "s"}</span>
+            {v.slidesAffected ? <span className="rd-banner dk-stale" data-testid="slides-affected">◐ {v.slidesAffected} slide{v.slidesAffected === 1 ? "" : "s"} affected</span> : null}
           </div>
           {v.promptNotice ? <p className="error small">{v.promptNotice}</p> : null}
           {v.prompts.map((p) => (
@@ -193,7 +194,7 @@ export function ResearchMode({ api, threadId, topic }: { api: ResearchApi; threa
           <button type="button" className="btn btn-primary" data-testid="draft-note" disabled={!!busy || inBucket.filter((s) => s.inScope).length === 0} onClick={() => void draft()}>
             {busy === "draft" ? "Tam is drafting…" : note ? "Redraft note" : "Tam: draft note"}
           </button>
-          {note && bucket ? <div data-testid="note"><GenRender spec={noteSpec(note, bucket.name, v.sources)} /></div> : <p className="muted small">No note yet. Pin sources, then ask Tam to draft one; every factual sentence must cite a pinned source.</p>}
+          {note && bucket ? <div data-testid="note"><GenRender spec={noteSpec(note, bucket.name, v.sources, v.slidesAffected ?? null)} /></div> : <p className="muted small">No note yet. Pin sources, then ask Tam to draft one; every factual sentence must cite a pinned source.</p>}
         </section>
         {error ? <p className="error" role="alert">{error}</p> : null}
       </div>

@@ -21,7 +21,7 @@ export interface ComposerApi {
   people(q: string): Promise<Person[]>;
   draft(to: string[], topic: string): Promise<Draft>;
   slots(withIds: string[]): Promise<FreeBusy>;
-  prepareMail(input: { to: string[]; subject: string; body: string; attachment?: { name: string; sha256: string } }): Promise<Prepared>;
+  prepareMail(input: { to: string[]; subject: string; body: string; attachment?: { exportId: string } }): Promise<Prepared>;
   prepareEvent(input: { attendees: string[]; title: string; start: string; end: string; roomId: string | null }): Promise<Prepared>;
   /** `threadId` lets the api publish the Verifier event for this thread on the Tam stream (done/gold, S1-10). */
   approve(approvalId: string, threadId?: string): Promise<ApproveResult>;

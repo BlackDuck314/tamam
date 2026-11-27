@@ -2,6 +2,7 @@
  * Email mode (S1-12; ux-spec §4.5, wireframe 05-email). A stable habit surface: fixed layout, no generative parts.
  *
  *  left   normal composer: To via the people picker only, Cc, Subject, body (Tam drafts it, Noor edits), attachment chip
+ *         (E8-S2: the deck export handed over by "Attach to email"; the server seals its sha256 into the content hash)
  *  right  "Find a time": free/busy strip for Noor + recipients, 3 conflict-free slot chips, rules card
  *  bottom FIXED approval frames (FxApprovalFrame) for Send and Send invite, bound to server approval records
  *
@@ -15,9 +16,7 @@ import { FxApprovalFrame, FxPolicyNotice, type ApprovalPhase, type ApprovalRecor
 import { isRefusal, type ComposerApi, type FreeBusy, type Person, type Refusal } from "./composerApi.js";
 import { FreeBusyStrip } from "./FreeBusyStrip.js";
 import { RecipientPicker } from "./RecipientPicker.js";
-
-/** The thread artefact attached by reference (fictitious; attachment delivery is not in the S1 port). */
-const ATTACHMENT = { name: "deck-v0.2.pdf", sha256: "4be1c3d2a9f0e8b7c6d5e4f3a2b1c0d9e8f7a6b5c4d3e2f1a0b9c8d7e6f5a4a9" };
+import { pendingAttachments, usePendingAttachment } from "../deck/attachments.js";
 
 interface Bound { record: ApprovalRecord; phase: ApprovalPhase; evidenceSeq?: number }
 
@@ -33,6 +32,9 @@ export function EmailMode({ api, brakes, topic, threadId }: { api: ComposerApi; 
   const [refusal, setRefusal] = useState<Refusal | null>(null);
   const [error, setError] = useState<string | null>(null);
   const held = brakes.held;
+  const attachment = usePendingAttachment(threadId);
+  // A new or removed attachment changes the content: a pending (unpressed) approval no longer covers it.
+  useEffect(() => { setMail((m) => (m && m.phase === "pending" ? null : m)); }, [attachment?.exportId]);
   const ids = useMemo(() => to.map((p) => p.id), [to]);
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export function EmailMode({ api, brakes, topic, threadId }: { api: ComposerApi; 
   const onReviewSend = async () => {
     setError(null); setRefusal(null);
     try {
-      const r = await api.prepareMail({ to: ids, subject, body, attachment: ATTACHMENT });
+      const r = await api.prepareMail({ to: ids, subject, body, ...(attachment ? { attachment: { exportId: attachment.exportId } } : {}) });
       if (isRefusal(r)) setRefusal(r); else setMail({ record: r, phase: "pending" });
     } catch (e) { setError((e as Error).message); }
   };
@@ -99,7 +101,12 @@ export function EmailMode({ api, brakes, topic, threadId }: { api: ComposerApi; 
           </label>
           <textarea aria-label="Body" className="body" rows={10} value={body} onChange={(e) => { setBody(e.target.value); dropPendingMail(); }} />
           <div className="composer-foot">
-            <span className="chip" title={`sha256:${ATTACHMENT.sha256}`}><span aria-hidden="true">📎</span> {ATTACHMENT.name} · <span className="mono" dir="ltr">sha256:{ATTACHMENT.sha256.slice(0, 4)}…{ATTACHMENT.sha256.slice(-2)}</span></span>
+            {attachment ? (
+              <span className="chip" title={`sha256:${attachment.sha256}`} data-testid="attachment-chip" data-sha256={attachment.sha256}>
+                <span aria-hidden="true">📎</span> {attachment.name} · <span className="mono" dir="ltr">sha256:{attachment.sha256.slice(0, 8)}…{attachment.sha256.slice(-4)}</span>
+                <button type="button" className="btn btn-small" aria-label={`Remove attachment ${attachment.name}`} onClick={() => threadId && pendingAttachments.clear(threadId)}>✕</button>
+              </span>
+            ) : <span className="muted small" data-testid="no-attachment">No attachment (attach a deck from the Presentation editor)</span>}
             {drafted ? <span className="chip" data-testid="draft-chip">Tam draft{edited ? " · edited by you" : ""}</span> : null}
             <span className="spacer" />
             <button type="button" className="btn" disabled={!ids.length} onClick={() => void onDraft()}>Ask Tam to draft</button>

@@ -38,7 +38,7 @@ describe("T-UI-01 generative registry is read-only", () => {
   const entries = Object.entries(GENERATIVE_REGISTRY);
 
   it("has the expected read-only components and none from the fixed registry", () => {
-    expect(entries.map(([k]) => k).sort()).toEqual(["GenOutline", "GenPlan", "GenResearchNote", "GenSourceCard", "GenSuggestion", "GenTable", "GenText"]);
+    expect(entries.map(([k]) => k).sort()).toEqual(["GenOutline", "GenPlan", "GenResearchNote", "GenSlide", "GenSourceCard", "GenSuggestion", "GenTable", "GenText"]);
     for (const name of Object.keys(CONTROLS_REGISTRY)) expect(GENERATIVE_REGISTRY).not.toHaveProperty(name);
   });
 

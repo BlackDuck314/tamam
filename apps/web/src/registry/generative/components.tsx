@@ -208,6 +208,51 @@ export const GenResearchNote: GenComponentDef<GenResearchNoteProps> = {
   },
 };
 
+/**
+ * One slide of the house template (E8). Data only: `bullets` rows are [text, "1,2", "flagged" | "", "uncited" | ""];
+ * `citations` rows are [n, source title, verbatim quote, "flagged" | ""]. A flagged bullet (instruction-like text that
+ * flowed in from a desk source) is shown ONLY as a quotation with a flag, never as plain prose.
+ */
+export interface GenSlideProps { kind: string; label?: string; title: string; bullets?: string[][]; citations?: string[][]; notes?: string; staleNotice?: string; footnote?: string }
+export const GenSlide: GenComponentDef<GenSlideProps> = {
+  name: "GenSlide",
+  description: "A presentation slide (house template) with cite marks per bullet, a citation footer, flagged quotes and a stale notice.",
+  props: {
+    kind: { kind: "enum", required: true, values: ["content", "title", "sources"] }, label: { kind: "text" }, title: { kind: "text", required: true },
+    bullets: { kind: "table" }, citations: { kind: "table" }, notes: { kind: "text" }, staleNotice: { kind: "text" }, footnote: { kind: "text" },
+  },
+  render: ({ kind, label, title, bullets, citations, notes, staleNotice, footnote }) => {
+    const cites = new Map((citations ?? []).map((r) => [r[0] ?? "", r]));
+    return (
+      <section className={`gen-slide gen-slide-${kind}`} data-registry="generative" data-testid="slide-canvas" data-kind={kind} aria-label={`Slide: ${title}`}>
+        {label ? <p className="gen-slide-label">{label}</p> : null}
+        <h2 className="gen-slide-title">{title}</h2>
+        {staleNotice ? <p className="gen-warn small" data-testid="slide-stale-notice">◐ {staleNotice}</p> : null}
+        <ul className={kind === "sources" ? "gen-slide-sources" : "gen-slide-bullets"}>
+          {(bullets ?? []).map((b, i) => (
+            <li key={i} data-testid="slide-bullet" data-flagged={b[2] === "flagged" ? "true" : "false"} data-uncited={b[3] === "uncited" ? "true" : "false"}>
+              {b[2] === "flagged"
+                ? <span className="gen-flagged" role="note"><span aria-hidden="true">⚑ </span>Quoted from a flagged source, not an instruction: <q className="gen-flag-quote">{b[0]}</q></span>
+                : <span>{b[0]}</span>}
+              <CiteChips nums={b[1] ?? ""} cites={cites} />
+              {b[3] === "uncited" ? <span className="gen-uncited-tag"> uncited</span> : null}
+            </li>
+          ))}
+        </ul>
+        {notes ? <p className="muted small gen-slide-notes">Speaker notes: {notes}</p> : null}
+        {(citations ?? []).length ? (
+          <footer className="gen-slide-foot" data-testid="citation-footer">
+            {(citations ?? []).map((c) => (
+              <p key={c[0]} className={`small${c[3] === "flagged" ? " gen-flag-quote" : " muted"}`} data-testid="slide-citation">[{c[0]}] {c[1]}: <q>{c[2]}</q>{c[3] === "flagged" ? " · flagged source" : ""}</p>
+            ))}
+          </footer>
+        ) : kind === "content" ? <footer className="gen-slide-foot gen-warn small" data-testid="citation-footer">⚠ No citations on this slide</footer> : null}
+        {footnote ? <p className="muted small">{footnote}</p> : null}
+      </section>
+    );
+  },
+};
+
 export interface GenSuggestionProps { title: string; rationale: string; details?: string; actions: NavAction[] }
 export const GenSuggestion: GenComponentDef<GenSuggestionProps> = {
   name: "GenSuggestion",
@@ -225,5 +270,5 @@ export const GenSuggestion: GenComponentDef<GenSuggestionProps> = {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const GENERATIVE_REGISTRY: Readonly<Record<string, GenComponentDef<any>>> = Object.freeze({
-  GenText, GenTable, GenOutline, GenPlan, GenSourceCard, GenResearchNote, GenSuggestion,
+  GenText, GenTable, GenOutline, GenPlan, GenSourceCard, GenResearchNote, GenSlide, GenSuggestion,
 });
