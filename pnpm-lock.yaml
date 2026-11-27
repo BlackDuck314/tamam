@@ -598,6 +598,34 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  services/research-desk:
+    dependencies:
+      '@tamam/audit':
+        specifier: workspace:*
+        version: link:../../packages/audit
+      '@tamam/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      '@tamam/model-gateway':
+        specifier: workspace:*
+        version: link:../model-gateway
+      '@tamam/research-worker':
+        specifier: workspace:*
+        version: link:../research-worker
+      '@tamam/totul-port':
+        specifier: workspace:*
+        version: link:../../packages/totul-port
+      pg:
+        specifier: ^8.23.1
+        version: 8.23.1
+    devDependencies:
+      '@tamam/totul-sim':
+        specifier: workspace:*
+        version: link:../../packages/totul-sim
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
+
   services/research-worker: {}
 
   services/tam-runtime:

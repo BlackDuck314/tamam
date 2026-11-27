@@ -1,0 +1,29 @@
+{
+  "name": "@tamam/research-desk",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Research desk (E7 thin): desks per thread, buckets, Tam-suggested prompts (gateway research role), Research-worker runs, pins, scope, internal files via the Totul READ port, bucket notes with passage-level citations and a deterministic uncited post-check, findings, stale-source flags",
+  "exports": {
+    ".": "./src/index.ts",
+    "./server": "./src/server.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tamam/audit": "workspace:*",
+    "@tamam/db": "workspace:*",
+    "@tamam/model-gateway": "workspace:*",
+    "@tamam/research-worker": "workspace:*",
+    "@tamam/totul-port": "workspace:*",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@tamam/totul-sim": "workspace:*",
+    "@types/pg": "^8.23.1"
+  }
+}
