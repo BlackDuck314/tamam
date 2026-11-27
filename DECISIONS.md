@@ -121,3 +121,27 @@ Dante approved wireframe v2's model ("we are on to something") and added the tea
 - **The CoS manages the roster:** proposes creating, merging or retiring Tams based on use.
 Next: study Grok's multi-bot/tasks model in Dante's Brave; wireframe v3 (notch states incl. a real
 interrupt, Tam roster, talk to a Tam, create a Tam by description, CoS team view).
+
+## 2026-11-27 (Dubai): CORE PRINCIPLE — human attention is the scarce resource
+
+Stated by Dante; sits above every other UI/UX decision. Tamam's objective: verified value per unit of
+human attention. Shift the burden of the task from the human to the AI; keep the human in command,
+not in every loop.
+
+- **Interruptions are expensive, not notifications.** Only for something needing immediate attention,
+  and only the CoS may interrupt. An interruption must carry a DECISION (something only the human can
+  do or approve now), never just information. One-tap "worth it / not worth it" on every interruption;
+  the CoS tracks its false-interruption rate and learns from it.
+- **Everything that can wait goes into the CoS briefing,** at a cadence the user agrees (e.g. morning
+  and evening, mid-day, morning only). Briefings carry suggested COURSES OF ACTION (one-tap choices),
+  not tasks. Tasks are done by Tams.
+- **The do-it-yourself rule for Tams:** if it is policy-aligned, auditable, and reversible or
+  pre-approved, the Tam does it. It asks the human only for what only the human can do or approve.
+- **No orphan Tams.** Every Tam is an AI teammate with a human boss. Infrastructure/background
+  automations report to the Tamam platform admin. When a boss leaves or changes role, their Tams pause
+  until the CoS reassigns them.
+- **The CoS manages and coaches the team:** daily coaching of each Tam against its stated objective
+  and metrics, toward the desired improvement vector; suggests hire / fire / change. Coaching uses
+  outcome evidence + the boss's feedback (guard against metric gaming); a Tam cannot rewrite its own
+  mandate — changes to its instructions are proposals its boss approves. Every Tam carries one
+  headline metric: boss attention cost per outcome.
