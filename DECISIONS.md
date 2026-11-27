@@ -91,3 +91,16 @@ flagged "wrong mental model". These replace the dashboard/judge-console/channel-
 Pending before wireframes: reverse-engineer NotebookLM and fabric.so (Dante's accounts, Playwright + REA skill)
 and mine their source-pinning / citation / pattern UX; then draw the GRAYSCALE navigation+interaction pass
 (flow first, no visual polish — Dante's standing instruction).
+
+## 2026-11-27 (Dubai): spaces + two NotebookLM details (after live reverse-engineering)
+
+- **Spaces per project.** Each project is a space with its own objects, sources, conversation and
+  standing instructions (like a NotebookLM notebook / fabric space). The notch is global and follows
+  you across spaces; the brain explorer spans all spaces. A flat global desktop would become a pile.
+- **Grounding scope is visible in the input.** Like NotebookLM's "(5)" sources badge: the input always
+  shows what the Tam can see for this question, and lets you tighten or widen it.
+- **Opening a space/object starts with the Tam's briefing + 2-3 next steps**, never an empty prompt.
+  The "move the needle" nudge lives there.
+- fabric details adopted: the brain explorer is an openable object; generated outputs are objects
+  that land on the desktop; notes can be pinned to a moment/spot/section of media; ambient ingestion
+  (forwarded email etc.) lands as pointers in a space.
