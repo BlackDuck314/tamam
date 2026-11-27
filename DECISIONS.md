@@ -2,6 +2,19 @@
 
 Newest first. **[D]** = Dante decided. **[P]** = proposed, waiting for Dante. **[TEAM]** = engineering call.
 
+## 2026-11-27 (Dubai): research desk (E7 thin), engineering calls
+
+Made while building branch `s2-research-desk`. Details and proof: `docs/architecture/s2-research-desk-report.md`.
+
+| # | Decision | Status |
+|---|---|---|
+| T-E7-1 | **Two services, so the trifecta holds.** The Research worker (`services/research-worker`) has web access only: it gets prompt text (with addresses removed) and returns source cards. It has no private data and no actions, and dependency-cruiser rule `research-worker-no-private-data-or-actions` enforces this. The research desk (`services/research-desk`) holds the desk state and the internal files, and has no web access. | [TEAM] |
+| T-E7-2 | Prompt suggestions and bucket notes use the gateway's existing **`research`** role. It is a worker role, so the gateway strips tools. No new `drafter` role was added. | [TEAM] |
+| T-E7-3 | **The citation check is deterministic.** A sentence counts as cited only when its quote meets three tests: it is from a pinned, in-scope source; it appears verbatim in the stored source text, with offsets kept; and it shares at least 2 content words with the sentence. Every other factual sentence is marked "uncited". Questions and headings are not checked. This is a lexical proxy, not entailment. Measuring model quality against it is PENDING-REAL. | [TEAM] |
+| T-E7-4 | Flagged sources stay visible and can still be pinned. A citation to a flagged source keeps its flags and is shown only as a quote. Nothing in a source can trigger anything. | [TEAM] |
+| T-E7-5 | "Add file" (E7-S4) reads only text files (`.md`, `.txt`, at most 256 KB), only through the Totul READ port, from a picker of configured Totul Files shortcuts. PDF and Office files are out of scope for the thin desk. | [TEAM] |
+| T-E7-6 | Live search and fetch adapters exist for Firecrawl, Perplexity (search results only) and plain HTTP (query string stripped). They have been tested only against local fake servers. Turning them on needs Dante's spend OK plus vault references. Until then, a deployment without web ports returns an explicit "no results". | [P] Dante: spend OK |
+
 ## 2026-11-27 ~00:45 (Dubai): first flow chosen
 
 | # | Decision | Status |
