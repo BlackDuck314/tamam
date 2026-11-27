@@ -113,6 +113,19 @@ export function runTotulContract(name: string, makeHarness: () => Promise<Contra
         const tampered = { ...content, body: "injected text", contentSha256: mailContentHash(content) };
         await expectTotulError(adapter.write.mail.send(tampered, idem("mail-bad")), "hash_mismatch");
       });
+      writeIt("an attachment is sealed by its sha256: sent with matching bytes, refused when the bytes are swapped (E8-S2)", async () => {
+        const { adapter, known } = await makeHarness();
+        const bytes = new TextEncoder().encode("%PDF-1.4 contract deck");
+        const att = { name: "deck-v3.pdf", mime: "application/pdf", sha256: sha(bytes) };
+        const content = { from: known.sender, to: [known.recipient], subject: "Deck", body: "Deck attached.", attachments: [att] };
+        const sealed = { ...content, attachments: [{ ...att, bytes }], contentSha256: mailContentHash(content) };
+        expect(sealed.contentSha256).not.toBe(mailContentHash({ ...content, attachments: [] }));
+        const ref = await adapter.write.mail.send(sealed, idem("mail-att"));
+        const sent = await adapter.read.mail.getSentItem(ref);
+        expect(sent?.attachments).toEqual([{ ...att, size: bytes.byteLength }]);
+        const swapped = new TextEncoder().encode("%PDF-1.4 something else");
+        await expectTotulError(adapter.write.mail.send({ ...sealed, attachments: [{ ...att, bytes: swapped }] }, idem("mail-att-swap")), "hash_mismatch");
+      });
       writeIt("reusing an idempotency key with different content is refused", async () => {
         const { adapter, known } = await makeHarness();
         const a = { from: known.sender, to: [known.recipient], subject: "A", body: "a" };

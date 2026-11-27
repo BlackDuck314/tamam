@@ -19,7 +19,7 @@ import type { LoadedRules } from "@tamam/policy-rules";
 import type { TotulRead } from "@tamam/totul-port/read";
 import type pg from "pg";
 import { DraftNeedsHuman } from "./drafter.js";
-import type { Candidate, Drafter, RecipientDirectory } from "./ports.js";
+import type { AttachmentSource, Candidate, Drafter, RecipientDirectory } from "./ports.js";
 import { findSlots, slotLabel, type Slot } from "./slots.js";
 
 export interface ComposerDeps {
@@ -39,6 +39,8 @@ export interface ComposerDeps {
   utcOffsetMin?: number;
   workingHours?: [number, number];
   domain?: string;
+  /** E8-S2: deck exports that can be attached (optional; without it a mail cannot carry an attachment). */
+  attachments?: AttachmentSource;
   /** Shared lock when several composers (one per signed-in owner) use one pg client. */
   serial?: <T>(fn: () => Promise<T>) => Promise<T>;
 }
@@ -54,6 +56,8 @@ export interface ApprovalView {
   policy: { ruleId: string; preconditions: string[] };
   approvers: { name: string; status: "pending" | "approved" }[];
   facts: { label: string; value: string }[];
+  /** E8-S2: the sealed attachment (its sha256 is inside `contentSha256`). */
+  attachment?: { name: string; mime: string; sha256: string; size: number };
 }
 export interface Refusal { refused: true; ruleId: string; reason: string; decisionId: string | null; domainOwner: string | null }
 export interface ApproveResult { status: string; op?: string; opId?: string; externalRef?: string; verify?: "ok" | "failed"; evidenceSeq?: number; detail?: string }
@@ -147,23 +151,35 @@ export function createComposer(d: ComposerDeps) {
       };
     }),
 
-    /** Seal-ready mail approval (pending): exact content, hash, effect, recipients, rule, approver. */
+    /**
+     * Seal-ready mail approval (pending): exact content, hash, effect, recipients, rule, approver. An attachment is a deck
+     * export chosen by id (E8-S2): its {name, mime, sha256} go INTO the sealed content hash; a stale export is refused.
+     */
     prepareMail: (input: { to?: unknown; subject?: unknown; body?: unknown; attachment?: unknown }) => serial(async (): Promise<ApprovalView | Refusal> => {
       const people = await pick(input.to, "to");
       const subject = text(input.subject, 200, "subject");
       const body = text(input.body, 20_000, "body");
+      let att: { name: string; mime: string; sha256: string; size: number } | null = null;
+      if (input.attachment !== undefined && input.attachment !== null) {
+        const exportId = (input.attachment as { exportId?: unknown }).exportId;
+        if (typeof exportId !== "string" || !/^dex_[a-f0-9]{16}$/.test(exportId)) throw new ComposerError(422, "an attachment is a deck export (exportId); files cannot be attached by name or hash");
+        const a = d.attachments ? await d.attachments.attachment(d.owner.id, exportId) : null;
+        if (!a) throw new ComposerError(404, "attachment not found");
+        if (!a.current) throw new ComposerError(409, "the deck was edited after this export: export the PDF again, then attach the new file");
+        att = { name: a.name, mime: a.mime, sha256: a.sha256, size: a.size };
+      }
       const ids = people.map((p) => p.id);
       const pol = await policy("mail.send", ids);
       if ("refused" in pol) return pol;
       const emails = await confirmedEmails([d.owner.id, ...ids]);
-      const canonical: MailCanonical = { from: emails.get(d.owner.id)!, to: ids.map((id) => emails.get(id)!), cc: [], subject, body };
+      const canonical: MailCanonical = { from: emails.get(d.owner.id)!, to: ids.map((id) => emails.get(id)!), cc: [], subject, body, ...(att ? { attachments: [{ name: att.name, mime: att.mime, sha256: att.sha256 }] } : {}) };
       const a = await requestApproval(c, { tenantId: d.tenantId, decisionId: pol.decisionId, op: "mail.send", canonical }, ctx);
-      const att = typeof input.attachment === "object" && input.attachment ? input.attachment as { name?: string; sha256?: string } : null;
       return {
-        id: a.id, verb: "Send", effect: `Send 1 email to ${ids.length} internal recipient${ids.length > 1 ? "s" : ""}`,
+        id: a.id, verb: "Send", effect: `Send 1 email to ${ids.length} internal recipient${ids.length > 1 ? "s" : ""}${att ? " with 1 attachment" : ""}`,
         recipients: canonical.to, contentExcerpt: `Subject: ${subject} · “${body.slice(0, 90)}${body.length > 90 ? "…" : ""}”`, contentSha256: a.contentSha256,
-        policy: { ruleId: pol.ruleId, preconditions: ["internal recipients", "owner approves"] }, approvers: await approverView(a.requiredApprovers),
-        facts: att?.name ? [{ label: "Attachment", value: `${att.name} (reference only in this build)` }] : [],
+        policy: { ruleId: pol.ruleId, preconditions: ["internal recipients", "owner approves", ...(att ? ["attachment = current deck export"] : [])] }, approvers: await approverView(a.requiredApprovers),
+        facts: att ? [{ label: "Attachment", value: `${att.name} · ${Math.max(1, Math.round(att.size / 1024))} KB · sha256:${att.sha256}` }] : [],
+        ...(att ? { attachment: att } : {}),
       };
     }),
 
@@ -194,6 +210,13 @@ export function createComposer(d: ComposerDeps) {
     /** The owner pressed the fixed control: sign off → seal → envelope → Actor → Verifier. */
     approve: (approvalId: unknown, session: { sessionId?: string } = {}) => serial(async (): Promise<ApproveResult> => {
       if (typeof approvalId !== "string" || !/^apv_[a-z0-9]+$/.test(approvalId)) throw new ComposerError(400, "approval id");
+      // E8-S2: an attachment must still be the deck's current export when the owner presses Send (an edit after export
+      // invalidates it, even if the approval was prepared before the edit).
+      const pre = await withTenant(c, d.tenantId, () => c.query<{ canonical: MailCanonical | EventCanonical; op: string; state: string }>("SELECT canonical, op, state FROM ops.approvals WHERE id = $1", [approvalId]), "tamam_app");
+      const atts = pre.rows[0]?.op === "mail.send" ? ((pre.rows[0].canonical as MailCanonical).attachments ?? []) : [];
+      for (const x of atts) {
+        if (!d.attachments || !(await d.attachments.isCurrent(x.sha256))) throw new ComposerError(409, "the deck was edited after this export: export the PDF again and review the send again");
+      }
       const sealed = await signoff(c, { tenantId: d.tenantId, approvalId, approverId: d.owner.id, decided: "approve", channel: "in_app_control", sessionId: session.sessionId ?? "ses_local_owner" }, ctx);
       if (sealed.state !== "sealed") return { status: sealed.state, detail: "waiting for other approvers" };
       const envelope = await issueOpEnvelope(c, d.approvalKey, { tenantId: d.tenantId, approvalId, idempotencyKey: `idem_${approvalId}` }, ctx);

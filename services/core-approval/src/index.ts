@@ -27,8 +27,11 @@ export const DEFAULT_APPROVAL_TTL_MS = 48 * 3600_000;
 /** Default op-envelope lifetime: 15 min, never beyond the seal's own expiry. */
 export const DEFAULT_ENVELOPE_TTL_MS = 15 * 60_000;
 
-/** Exact mail content an approver sees and seals: the fields `mailContentHash` covers. */
-export interface MailCanonical { from: string; to: string[]; cc: string[]; subject: string; body: string }
+/**
+ * Exact mail content an approver sees and seals: the fields `mailContentHash` covers. `attachments` (E8-S2) are
+ * references `{name, mime, sha256}`; the sha256 of the exported file is therefore INSIDE the sealed content hash.
+ */
+export interface MailCanonical { from: string; to: string[]; cc: string[]; subject: string; body: string; attachments?: { name: string; mime: string; sha256: string }[] }
 /**
  * Exact event an approver sees and seals (S1-12): the fields `eventContentHash` covers. `organizer` and `attendees`
  * are brain person ids (INV-2); `start`/`end` are canonical ISO-8601 UTC strings; `roomId` is the location (null =
@@ -65,7 +68,10 @@ export class ApprovalError extends Error {
 
 const newId = (p: string) => `${p}_${Date.now().toString(36)}${randomBytes(6).toString("hex")}`;
 const clock = (ctx: ApprovalCtx) => (ctx.now ? ctx.now() : new Date());
-const toJson = (m: MailCanonical): { [k: string]: Json } => ({ from: m.from, to: [...m.to], cc: [...m.cc], subject: m.subject, body: m.body });
+const toJson = (m: MailCanonical): { [k: string]: Json } => ({
+  from: m.from, to: [...m.to], cc: [...m.cc], subject: m.subject, body: m.body,
+  ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ name: a.name, mime: a.mime, sha256: a.sha256 })) } : {}),
+});
 const eventJson = (e: EventCanonical): { [k: string]: Json } => ({ organizer: e.organizer, attendees: [...e.attendees], title: e.title, start: e.start, end: e.end, roomId: e.roomId });
 
 /** The sealed hash of a mail payload: exactly the Totul port's hash (decision a). */

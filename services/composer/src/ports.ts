@@ -25,3 +25,13 @@ export interface RecipientDirectory {
 export interface DraftRequest { ownerName: string; to: Candidate[]; topic: string }
 export interface Draft { subject: string; body: string; by: "tam" | "tam-stub" }
 export interface Drafter { draft(r: DraftRequest): Promise<Draft> }
+
+/**
+ * E8-S2: the deck exports, as the composer sees them. Read-only. An attachment is chosen by export id; the composer seals
+ * its sha256 into the mail content hash and refuses an export that is no longer the deck's current render.
+ */
+export interface DeckAttachmentRef { exportId: string; name: string; mime: string; sha256: string; size: number; current: boolean; threadId: string }
+export interface AttachmentSource {
+  attachment(ownerId: string, exportId: string): Promise<DeckAttachmentRef | null>;
+  isCurrent(sha256: string): Promise<boolean>;
+}

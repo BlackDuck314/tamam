@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "api (S1-08/S1-10/S1-25): authN, roles, signed approval links, Tam SSE hub (propose_action \u2192 policy request), composer routes, automation designer routes (S1-14), research desk routes (E7), sandbox assembly",
+  "description": "api (S1-08/S1-10/S1-25): authN, roles, signed approval links, Tam SSE hub (propose_action → policy request), composer routes, automation designer routes (S1-14), research desk routes (E7), sandbox assembly",
   "exports": {
     ".": "./src/index.ts"
   },
@@ -21,6 +21,7 @@
     "@tamam/core-approval": "workspace:*",
     "@tamam/core-policy": "workspace:*",
     "@tamam/db": "workspace:*",
+    "@tamam/deck": "workspace:*",
     "@tamam/flow-designer": "workspace:*",
     "@tamam/flow-runtime": "workspace:*",
     "@tamam/model-gateway": "workspace:*",
@@ -34,6 +35,7 @@
   "devDependencies": {
     "@tamam/reader": "workspace:*",
     "@tamam/tam-runtime": "workspace:*",
+    "@tamam/totul-port": "workspace:*",
     "@types/pg": "^8.23.1"
   }
 }

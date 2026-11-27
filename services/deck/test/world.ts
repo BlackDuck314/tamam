@@ -53,10 +53,10 @@ export async function world(tenant: string): Promise<World> {
   const gateway = createGateway({ client: await conn(), config: parseRoutingConfig(RAW_CONFIG), secrets: vaultFor({ deepseek: providers[0]!.url, moonshot: providers[1]!.url, local: providers[2]!.url }), env: "test", sim: true });
   const web = fakeWeb();
   const sim = createTotulSim({ seed: seedFromFixture(fixture), session: tenant, sitesDir: mkdtempSync(join(tmpdir(), "tamam-deck-sites-")), webhookKey: Buffer.from("sim-only-test-key-not-a-secret") });
-  let deckRef: Deck | undefined;
-  const desk = createDesk({ artefacts: { slidesAffected: (u, t) => (deckRef ? deckRef.slidesAffected(u, t) : Promise.resolve(null)) }, client: await conn(), tenantId: tenant, worker: createResearchWorker({ search: web, fetch: web }), drafter: gatewayResearchDrafter({ model: gateway, tenantId: tenant }), files: sim.read.files, env: "test", sim: true });
+  const deckRef: { current?: Deck } = {};
+  const desk = createDesk({ artefacts: { slidesAffected: (u, t) => (deckRef.current ? deckRef.current.slidesAffected(u, t) : Promise.resolve(null)) }, client: await conn(), tenantId: tenant, worker: createResearchWorker({ search: web, fetch: web }), drafter: gatewayResearchDrafter({ model: gateway, tenantId: tenant }), files: sim.read.files, env: "test", sim: true });
   const deck = createDeck({ client: await conn(), tenantId: tenant, drafter: gatewayDeckDrafter({ model: gateway, tenantId: tenant }), env: "test", sim: true });
-  deckRef = deck;
+  deckRef.current = deck;
   return {
     db, tenant, desk, deck, model: providers[0]!, deckReply,
     async q(sql, args = []) { return (await db.client.query(sql, args)).rows; },

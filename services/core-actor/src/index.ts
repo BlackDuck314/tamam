@@ -11,6 +11,8 @@
  *      active and carries it; the op is in the version's catalogue and the content is a rendering of one of the
  *      version's sealed templates (@tamam/templates)                → `missing_seal` / `unsupported_op` / `not_in_flow_version`
  *  5. contentHash(content) = envelope hash (= sealed hash for one-shot) → `hash_mismatch`
+ *  5b. attachments (E8-S2, approval-service mail only): the stored bytes for each sealed attachment sha256 exist and
+ *      re-hash to it (a file swapped after sealing is refused, and re-checked at execution) → `attachment_mismatch`
  *  6. sender and every recipient on ops.actor_allowlist           → `not_allow_listed`
  *  7. idempotency: same key → same result and no second send; another envelope over a consumed one-shot seal → `replayed`
  *  8. brakes clear at execution time, else the op is held (INV-6)
@@ -18,6 +20,7 @@
  * reserved `_unattributed` chain so an attacker cannot write into a tenant's chain. Accepted ops are recorded in
  * ops.actor_ops together with their audit event. What is sent is re-read from the sealed canonical payload in the DB.
  */
+import { createHash } from "node:crypto";
 import { append, newCorrelationId, type AuditEnv } from "@tamam/audit";
 import { verifyEnvelope, type TrustedKey } from "@tamam/canonical/seal";
 import { withTenant } from "@tamam/db";
@@ -36,7 +39,7 @@ export const UNATTRIBUTED_TENANT = "_unattributed";
 export type ActorTotulPort = TotulWrite;
 
 export type Refusal = "bad_envelope" | "caller_not_allowed" | "expired" | "missing_seal" | "hash_mismatch" | "not_allow_listed" | "replayed" | "unsupported_op"
-  | "not_in_flow_version";
+  | "not_in_flow_version" | "attachment_mismatch";
 /** Ops the Actor executes. `mail.send_template` comes only from the flow gate; the others only from the approval service. */
 export const SUPPORTED_OPS = ["mail.send", "mail.send_template", "calendar.create_event"] as const;
 export type SupportedOp = (typeof SUPPORTED_OPS)[number];
@@ -48,9 +51,13 @@ export type SubmitResult =
   | { status: "failed"; opId: string; error: string };
 
 export interface MailContent { from: string; to: string[]; cc: string[]; subject: string; body: string }
+/** E8-S2: mail content with sealed attachment references (the bytes are bound by their sha256). */
+export interface MailWithAttachments extends MailContent { attachments?: { name: string; mime: string; sha256: string }[] }
+/** E8-S2: where the Actor reads the bytes of a sealed attachment (the deck exports store). It re-hashes them itself. */
+export interface AttachmentStore { bytes(tenantId: string, sha256: string): Promise<Uint8Array | null> }
 /** Event content as sealed (S1-12): brain person ids, canonical ISO-8601 UTC times, room id or null (video call). */
 export interface EventContent { organizer: string; attendees: string[]; title: string; start: string; end: string; roomId: string | null }
-export type OpContent = MailContent | EventContent;
+export type OpContent = MailContent | MailWithAttachments | EventContent;
 
 const isEvent = (op: string) => op === "calendar.create_event";
 const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
@@ -68,8 +75,9 @@ export function opContentHash(op: string, content: unknown): string | null {
       || !(e.roomId === null || typeof e.roomId === "string")) return null;
     return eventContentHash(toSealedEvent(e));
   }
-  const m = c as unknown as MailContent;
+  const m = c as unknown as MailWithAttachments;
   if (typeof m.from !== "string" || !strs(m.to) || !strs(m.cc ?? []) || typeof m.subject !== "string" || typeof m.body !== "string") return null;
+  if (m.attachments !== undefined && !(Array.isArray(m.attachments) && m.attachments.every((a) => a && typeof a.name === "string" && typeof a.mime === "string" && typeof a.sha256 === "string" && /^[0-9a-f]{64}$/.test(a.sha256)))) return null;
   return mailContentHash(m);
 }
 
@@ -81,6 +89,8 @@ export interface ActorOptions {
   env: AuditEnv;
   sim: boolean;
   now?: () => Date;
+  /** E8-S2: required to send mail with attachments; without it such ops are refused (`attachment_mismatch`). */
+  attachments?: AttachmentStore;
 }
 
 interface EnvelopePayload {
@@ -107,6 +117,17 @@ export function createActor(o: ActorOptions): Actor {
   const tx = <T>(tenantId: string, fn: () => Promise<T>) => withTenant(c, tenantId, fn, "tamam_app");
   const audit = (tenantId: string, eventType: string, payload: AuditPayload, correlation: Record<string, string>) =>
     append(c, { tenantId, component: COMPONENT, eventType, actorIdentity: ACTOR_IDENTITY, env: o.env, sim: o.sim, correlation, payload, ts: now() });
+
+  /** Load and re-hash every sealed attachment; null if any is missing or its bytes do not hash to the seal. */
+  async function attachmentBytes(tenantId: string, content: MailWithAttachments): Promise<{ name: string; mime: string; sha256: string; bytes: Uint8Array }[] | null> {
+    const out = [];
+    for (const a of content.attachments ?? []) {
+      const bytes = o.attachments ? await o.attachments.bytes(tenantId, a.sha256) : null;
+      if (!bytes || createHash("sha256").update(bytes).digest("hex") !== a.sha256) return null;
+      out.push({ name: a.name, mime: a.mime, sha256: a.sha256, bytes });
+    }
+    return out;
+  }
 
   async function refuse(tenantId: string, reason: Refusal, detail: string, corr: Record<string, string> = { req: newCorrelationId("req") }): Promise<SubmitResult> {
     await tx(tenantId, () => audit(tenantId, "actor.op.refused", { reason, detail }, corr));
@@ -155,8 +176,10 @@ export function createActor(o: ActorOptions): Actor {
       if (isEvent(row.op)) {
         ref = await o.totul.calendar.createEvent({ ...toSealedEvent(row.canonical as EventContent), contentSha256: sha }, row.idempotency_key);
       } else {
-        const m = row.canonical as MailContent;
-        const mail: SealedMail = { from: m.from, to: m.to, cc: m.cc ?? [], subject: m.subject, body: m.body, contentSha256: sha };
+        const m = row.canonical as MailWithAttachments;
+        const atts = await attachmentBytes(tenantId, m);
+        if (!atts) throw new TotulError("hash_mismatch", "attachment_mismatch: stored attachment bytes no longer match the seal");
+        const mail: SealedMail = { from: m.from, to: m.to, cc: m.cc ?? [], subject: m.subject, body: m.body, ...(atts.length ? { attachments: atts } : {}), contentSha256: sha };
         ref = await o.totul.mail.send(mail, row.idempotency_key);
       }
       await tx(tenantId, async () => {
@@ -222,6 +245,11 @@ export function createActor(o: ActorOptions): Actor {
         if (!actual || p.payload_sha256 !== actual) return refuse(t, "hash_mismatch", `content ${String(actual).slice(0, 12)} != envelope ${p.payload_sha256.slice(0, 12)}`, corr);
       } else if (!actual || p.payload_sha256 !== sealed || actual !== sealed) {
         return refuse(t, "hash_mismatch", `content ${String(actual).slice(0, 12)} != seal ${sealed.slice(0, 12)}`, corr);
+      }
+      const atts = isEvent(p.op) ? undefined : (content as MailWithAttachments).attachments;
+      if (atts?.length) {
+        if (fromFlowGate) return refuse(t, "not_in_flow_version", "flow templates carry no attachments", corr);
+        if (!(await attachmentBytes(t, content as MailWithAttachments))) return refuse(t, "attachment_mismatch", "a sealed attachment is missing or its bytes do not hash to the sealed sha256", corr);
       }
 
       const lc = (s: string) => s.toLowerCase();

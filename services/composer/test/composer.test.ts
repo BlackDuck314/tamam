@@ -39,7 +39,10 @@ describe("draft → seal → send → verified (FR-EM-2, INV-1)", () => {
     expect(prompt).not.toContain("@example.test");
     expect(draft.body).toMatch(/^Hi Karim,/);
     const edited = `${draft.body}\n\nP.S. Edited by Noor.`;
-    const prep = await post("/mail", { to: ["per_karim"], subject: draft.subject, body: edited, attachment: { name: "deck-v0.2.pdf" } });
+    // E8-S2: an attachment can only be a deck export by id; a name or a bare hash is refused before anything is sealed.
+    expect((await post("/mail", { to: ["per_karim"], subject: draft.subject, body: edited, attachment: { name: "deck-v0.2.pdf" } })).status).toBe(422);
+    expect((await post("/mail", { to: ["per_karim"], subject: draft.subject, body: edited, attachment: { exportId: "dex_0000000000000000" } })).status).toBe(404);
+    const prep = await post("/mail", { to: ["per_karim"], subject: draft.subject, body: edited });
     expect(prep.status).toBe(201);
     const view = prep.json as { id: string; contentSha256: string; recipients: string[]; effect: string; policy: { ruleId: string }; approvers: { name: string }[] };
     expect(view).toMatchObject({ effect: "Send 1 email to 1 internal recipient", recipients: ["karim.mansour@example.test"], policy: { ruleId: "R-MAIL-001" }, approvers: [{ name: "Noor Haddad (you)" }] });

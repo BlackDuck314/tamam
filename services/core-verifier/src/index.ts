@@ -40,12 +40,16 @@ interface OpRow { state: string; op: string; external_ref: string | null; approv
 async function checkMail(deps: VerifierDeps, op: OpRow, mismatches: string[]): Promise<Record<string, unknown>> {
   const item = await deps.mail.getSentItem({ kind: "mail", id: op.external_ref! });
   if (!item) { mismatches.push("sent item not found"); return {}; }
-  const want = op.canonical as { from: string; to: string[]; cc?: string[]; subject: string; body: string };
+  const want = op.canonical as { from: string; to: string[]; cc?: string[]; subject: string; body: string; attachments?: { name: string; mime: string; sha256: string }[] };
   if (item.from.toLowerCase() !== want.from.toLowerCase()) mismatches.push("from");
   if (JSON.stringify(norm(item.to)) !== JSON.stringify(norm([...want.to, ...(want.cc ?? [])]))) mismatches.push("recipients");
   if (item.subject !== want.subject) mismatches.push("subject");
   if (item.bodySha256 !== sha(want.body)) mismatches.push("body");
-  return { id: item.id, from: item.from, to: norm(item.to), subject: item.subject, body_sha256: item.bodySha256 };
+  // E8-S2: the attachments read back must be exactly the sealed ones (name, type, sha256, in order).
+  const gotAtt = (item.attachments ?? []).map((a) => `${a.name}|${a.mime}|${a.sha256}`);
+  const wantAtt = (want.attachments ?? []).map((a) => `${a.name}|${a.mime}|${a.sha256}`);
+  if (JSON.stringify(gotAtt) !== JSON.stringify(wantAtt)) mismatches.push("attachments");
+  return { id: item.id, from: item.from, to: norm(item.to), subject: item.subject, body_sha256: item.bodySha256, ...(wantAtt.length ? { attachment_sha256: (item.attachments ?? []).map((a) => a.sha256) } : {}) };
 }
 
 /** Compare an event op's sealed content with the event read back (organizer, attendees, title, time, location). */

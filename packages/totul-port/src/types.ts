@@ -30,15 +30,23 @@ export type DirChange = { kind: "added" | "updated"; person: Person } | { kind: 
 export interface Query { unreadOnly?: boolean; from?: Address; since?: Date }
 
 export interface MailHeader { id: MailId; folder: string; from: Address; to: Address[]; subject: string; receivedAt: Date }
-export interface MailMessage extends MailHeader { body: string; bodySha256: string }
+/** An attachment as sealed (E8-S2): name, MIME type and the sha256 of its bytes. The hash is what the approval covers. */
+export interface AttachmentRef { name: string; mime: string; sha256: string }
+/** An attachment as sent: the sealed reference plus the bytes, which must hash to `sha256`. */
+export interface SealedAttachment extends AttachmentRef { bytes: Bytes }
+export interface MailMessage extends MailHeader { body: string; bodySha256: string; attachments?: (AttachmentRef & { size: number })[] }
 
-/** Mail content exactly as approved. `contentSha256` = sha256(JCS({from,to,cc,subject,body})). */
+/**
+ * Mail content exactly as approved. `contentSha256` = sha256(JCS({from,to,cc,subject,body})), plus
+ * `attachments: [{name,mime,sha256}]` in the hashed object when (and only when) there are attachments.
+ */
 export interface SealedMail {
   from: Address;
   to: Address[];
   cc?: Address[];
   subject: string;
   body: string;
+  attachments?: SealedAttachment[];
   contentSha256: string;
 }
 

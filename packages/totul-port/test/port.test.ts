@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
@@ -49,6 +50,20 @@ describe("content hashes", () => {
   it("mail hash changes when any sealed field changes", () => {
     expect(mailContentHash({ ...mail, to: ["c@example.test"] })).not.toBe(mailContentHash(mail));
     expect(mailContentHash({ ...mail, body: "b " })).not.toBe(mailContentHash(mail));
+  });
+  it("attachments (E8-S2): no attachment keeps the pre-E8 hash; the attachment sha256, name and mime are all sealed", () => {
+    // Pinned value from before attachments existed: sha256(JCS({from,to,cc,subject,body})).
+    expect(mailContentHash(mail)).toBe(mailContentHash({ ...mail, attachments: [] }));
+    const legacy = createHash("sha256").update('{"body":"b","cc":[],"from":"a@example.test","subject":"s","to":["b@example.test"]}').digest("hex");
+    expect(mailContentHash(mail)).toBe(legacy);
+    const att = { name: "deck-v3.pdf", mime: "application/pdf", sha256: "ab".repeat(32) };
+    const h = mailContentHash({ ...mail, attachments: [att] });
+    expect(h).not.toBe(mailContentHash(mail));
+    expect(mailContentHash({ ...mail, attachments: [{ ...att, sha256: "cd".repeat(32) }] })).not.toBe(h);
+    expect(mailContentHash({ ...mail, attachments: [{ ...att, name: "other.pdf" }] })).not.toBe(h);
+    expect(mailContentHash({ ...mail, attachments: [{ ...att, mime: "text/html" }] })).not.toBe(h);
+    // Bytes never enter the hash directly: they are bound by their sha256.
+    expect(mailContentHash({ ...mail, attachments: [{ ...att, bytes: new Uint8Array([1]) } as typeof att] })).toBe(h);
   });
   it("event hash depends on time", () => {
     const e = { organizer: "p1", attendees: ["p2"], title: "t", start: new Date("2026-12-01T09:00:00Z"), end: new Date("2026-12-01T09:30:00Z") };

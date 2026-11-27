@@ -235,6 +235,9 @@ importers:
       '@tamam/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@tamam/deck':
+        specifier: workspace:*
+        version: link:../deck
       '@tamam/flow-designer':
         specifier: workspace:*
         version: link:../flow-designer
@@ -269,6 +272,9 @@ importers:
       '@tamam/tam-runtime':
         specifier: workspace:*
         version: link:../tam-runtime
+      '@tamam/totul-port':
+        specifier: workspace:*
+        version: link:../../packages/totul-port
       '@types/pg':
         specifier: ^8.23.1
         version: 8.23.1

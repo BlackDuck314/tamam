@@ -23,6 +23,7 @@ import { registerPolicyVersion } from "@tamam/core-policy";
 import { loadFixture, readFixture } from "@tamam/db";
 import type { ModelCaller } from "@tamam/model-gateway/client";
 import { loadRules } from "@tamam/policy-rules";
+import { createDeck, gatewayDeckDrafter, type Deck } from "@tamam/deck";
 import { createDesk, gatewayResearchDrafter, type Desk } from "@tamam/research-desk";
 import { createResearchWorker, type FetchPort, type SearchPort } from "@tamam/research-worker";
 import type { TamRuntime } from "@tamam/tam-runtime-port";
@@ -56,7 +57,7 @@ export interface SandboxApiOptions {
   web?: { search: SearchPort; fetch: FetchPort };
 }
 
-export interface SandboxApi { server: Server; sim: TotulSim; brain: Brain; tam: TamHub; designer: Designer; research: Desk; tenantId: string; close(): Promise<void> }
+export interface SandboxApi { server: Server; sim: TotulSim; brain: Brain; tam: TamHub; designer: Designer; research: Desk; deck: Deck; tenantId: string; close(): Promise<void> }
 
 /** Fictitious internal files in the sandbox's Totul Files (E7-S4 "add a file"), read through the READ port only. */
 export const SANDBOX_FILES = [
@@ -100,7 +101,10 @@ export async function createSandboxApi(o: SandboxApiOptions): Promise<SandboxApi
   const approvalKey = generateSigningKey("svc:core-approval", "apv-sandbox-1");
   const linkKey = generateSigningKey("svc:api", "link-sandbox-1");
   const flowGateKey = generateSigningKey("svc:flow-gate", "flow-sandbox-1");
-  const actor = createActor({ client: await conn(), totul: sim.write, trusted: [approvalKey.trusted, flowGateKey.trusted], env, sim: true, now });
+  // E8: the deck (internal state only). The composer seals an export's sha256; the Actor reads the bytes back by that hash
+  // and re-hashes them before anything is sent.
+  const deck = createDeck({ client: await conn(), tenantId, drafter: gatewayDeckDrafter({ model: o.model, tenantId }), env, sim: true, now });
+  const actor = createActor({ client: await conn(), totul: sim.write, trusted: [approvalKey.trusted, flowGateKey.trusted], env, sim: true, now, attachments: { bytes: (_t, sha256) => deck.bytesBySha(sha256) } });
   const brain = createBrain({ client: await conn(), env, sim: true, now });
   const userBrain = createBrain({ client: await conn(), env, sim: true, now });
   const composerClient = await conn();
@@ -111,7 +115,7 @@ export async function createSandboxApi(o: SandboxApiOptions): Promise<SandboxApi
   const composerFor = (u: { personId: string; displayName: string }): Composer => {
     let c = composers.get(u.personId);
     if (!c) {
-      c = createComposer({ client: composerClient, tenantId, owner: { id: u.personId, name: u.displayName }, read: sim.read, actor, approvalKey: approvalKey.signing, rules, directory, drafter, env, sim: true, now, serial });
+      c = createComposer({ client: composerClient, tenantId, owner: { id: u.personId, name: u.displayName }, read: sim.read, actor, approvalKey: approvalKey.signing, rules, directory, drafter, env, sim: true, now, serial, attachments: deck });
       composers.set(u.personId, c);
     }
     return c;
@@ -131,15 +135,15 @@ export async function createSandboxApi(o: SandboxApiOptions): Promise<SandboxApi
   // through the READ port and drafts through the gateway research role.
   const research = createDesk({
     client: await conn(), tenantId, worker: createResearchWorker(o.web ?? { search: NO_WEB, fetch: NO_WEB }), drafter: gatewayResearchDrafter({ model: o.model, tenantId }),
-    files: sim.read.files, fileShortcuts: SANDBOX_FILES.map((f) => f.path), env, sim: true, now,
+    files: sim.read.files, fileShortcuts: SANDBOX_FILES.map((f) => f.path), env, sim: true, now, artefacts: deck,
   });
   const tam = createTamHub({ runtime: o.runtime, client: await conn(), rules, env, sim: true });
   const server = createApiServer({
     mode: o.mode, tenantId, auth: devLocal(o.mode), brain: userBrain, sessions: sessionCodec(o.sessionKey),
-    links: { client: await conn(), env, sim: true, now }, linkKeys: [linkKey.trusted], tam, composerFor, designer, research,
+    links: { client: await conn(), env, sim: true, now }, linkKeys: [linkKey.trusted], tam, composerFor, designer, research, deck,
   });
   return {
-    server, sim, brain, tam, designer, research, tenantId,
+    server, sim, brain, tam, designer, research, deck, tenantId,
     async close() {
       server.closeAllConnections();
       await new Promise<void>((r) => server.close(() => r()));

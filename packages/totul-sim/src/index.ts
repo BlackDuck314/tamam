@@ -43,7 +43,7 @@ export interface SimOptions {
   filePrefixes?: string[];
 }
 
-interface StoredMail extends MailMessage { idem?: string; contentSha256?: string }
+interface StoredMail extends MailMessage { idem?: string; contentSha256?: string; attachmentBytes?: Uint8Array[] }
 interface Deploy { version: string; sha256: string }
 
 const sha = (b: Uint8Array | string) => createHash("sha256").update(b).digest("hex");
@@ -169,7 +169,7 @@ export function createTotulSim(opts: SimOptions): TotulSim {
         }),
         getSentItem: (ref) => record("read", "mail", "getSentItem", () => {
           const m = mails.get(ref.id);
-          return m && m.folder === "sent" ? { ...header(m), body: m.body, bodySha256: m.bodySha256 } : null;
+          return m && m.folder === "sent" ? { ...header(m), body: m.body, bodySha256: m.bodySha256, ...(m.attachments?.length ? { attachments: m.attachments.map((a) => ({ ...a })) } : {}) } : null;
         }),
         listSentBy: (sender, since) => record("read", "mail", "listSentBy", () =>
           [...mails.values()].filter((m) => m.folder === "sent" && m.from === sender && m.receivedAt >= since).map(header)),
@@ -202,11 +202,19 @@ export function createTotulSim(opts: SimOptions): TotulSim {
         send: (m: SealedMail, idem) => record("write", "mail", "send", () => {
           const hash = mailContentHash(m);
           if (hash !== m.contentSha256) throw new TotulError("hash_mismatch", "mail content does not match seal");
+          // E8-S2: each attachment's bytes must hash to the sealed sha256 (a swapped file is refused).
+          for (const a of m.attachments ?? []) {
+            if (!(a.bytes instanceof Uint8Array) || sha(a.bytes) !== a.sha256) throw new TotulError("hash_mismatch", `attachment ${a.name} bytes do not match the sealed sha256`);
+          }
           const prior = idempotent(mailIdem, idem, hash);
           if (prior) return prior.ref;
           const id = `msg_${randomUUID()}`;
           const at = now();
-          const stored: StoredMail = { id, folder: "sent", from: m.from, to: [...m.to, ...(m.cc ?? [])], subject: m.subject, receivedAt: at, body: m.body, bodySha256: sha(m.body), idem, contentSha256: hash };
+          const attachments = (m.attachments ?? []).map((a) => ({ name: a.name, mime: a.mime, sha256: a.sha256, size: a.bytes.byteLength }));
+          const stored: StoredMail = {
+            id, folder: "sent", from: m.from, to: [...m.to, ...(m.cc ?? [])], subject: m.subject, receivedAt: at, body: m.body, bodySha256: sha(m.body), idem, contentSha256: hash,
+            ...(attachments.length ? { attachments, attachmentBytes: (m.attachments ?? []).map((a) => a.bytes.slice()) } : {}),
+          };
           mails.set(id, stored);
           for (const rcpt of stored.to) {
             if (byEmail(rcpt)) {

@@ -11,6 +11,8 @@ import { composerHandler } from "@tamam/composer/server";
 import type { Composer } from "@tamam/composer";
 import type { Designer } from "@tamam/flow-designer";
 import { designerHandler } from "@tamam/flow-designer/server";
+import type { Deck } from "@tamam/deck";
+import { deckHandler } from "@tamam/deck/server";
 import type { Desk } from "@tamam/research-desk";
 import { researchHandler } from "@tamam/research-desk/server";
 import type { TamUser } from "@tamam/tam-runtime-port";
@@ -36,6 +38,8 @@ export interface ApiOptions {
   designer?: Designer;
   /** E7: the research desk (prompts, Research-worker runs, pins, scope, cited notes). Internal state only. */
   research?: Desk;
+  /** E8: the presentation editor (outline, slides, citations, stale flags, PDF export). Internal state only. */
+  deck?: Deck;
 }
 
 const verifiedLabel = (op: string | undefined) => (op === "calendar.create_event" ? "invite created and verified" : "email sent and verified");
@@ -90,7 +94,8 @@ export function createApiServer(o: ApiOptions): Server {
         const isComposer = /^\/composer\//.test(path);
         const isFlows = /^\/v1\/flows(\/|$)/.test(path);
         const isResearch = /^\/v1\/research\//.test(path);
-        const endpoint = link ? `${method} /a/:token` : isComposer ? "ANY /composer/*" : isFlows ? "ANY /v1/flows/*" : isResearch ? "ANY /v1/research/*" : `${method} ${path}`;
+        const isDeck = /^\/v1\/deck\//.test(path);
+        const endpoint = link ? `${method} /a/:token` : isComposer ? "ANY /composer/*" : isFlows ? "ANY /v1/flows/*" : isResearch ? "ANY /v1/research/*" : isDeck ? "ANY /v1/deck/*" : `${method} ${path}`;
         if (!authorise(user, endpoint)) return send(403, { error: "forbidden", endpoint }, h);
 
         if (endpoint === "GET /v1/me") return send(200, user, h);
@@ -117,6 +122,11 @@ export function createApiServer(o: ApiOptions): Server {
           if (!o.research) return send(404, { error: "not_found" }, h);
           for (const [k, v] of Object.entries(h)) res.setHeader(k, v);
           return await researchHandler(o.research, { personId: user.personId, displayName: user.displayName })(req, res);
+        }
+        if (isDeck) {
+          if (!o.deck) return send(404, { error: "not_found" }, h);
+          for (const [k, v] of Object.entries(h)) res.setHeader(k, v);
+          return await deckHandler(o.deck, { personId: user.personId, displayName: user.displayName })(req, res);
         }
         if (o.tam && endpoint === "GET /v1/tam/stream") {
           for (const [k, v] of Object.entries(h)) res.setHeader(k, v);

@@ -66,6 +66,7 @@ export const ENDPOINT_ROLES: Record<string, AppRole[] | "any" | "signed_in"> = {
   "ANY /v1/flows/*": ["loop_owner"],
   /** E7: research desk routes (internal desk state only; no external effect). */
   "ANY /v1/research/*": ["loop_owner"],
+  "ANY /v1/deck/*": ["loop_owner"],
   "POST /v1/brakes": ["it_admin"],
   "GET /v1/audit": ["auditor", "it_admin"],
   /** Approval links: any signed-in person; the link itself is bound to one approver (`sub`). */
