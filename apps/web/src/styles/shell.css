@@ -205,3 +205,45 @@ input::placeholder, textarea::placeholder { color: var(--text-muted); }
 .fx-status { color: var(--ok); }
 .error { color: var(--danger); }
 .done-line-gold { display: flex; gap: var(--sp-3); align-items: center; border: 1px solid var(--done); border-radius: var(--r-card); padding: var(--sp-3) var(--sp-4); color: var(--done); font-weight: 700; }
+
+/* Automation designer (S1-14, ux-spec §4.9/§4.10, wireframes 09/10). No gold here except the fixed frame and the done line. */
+.app.dock-collapsed { grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--dock-w-collapsed); }
+.dock.dock-collapsed { align-items: center; padding: var(--sp-3) var(--sp-1); text-align: center; }
+.auto-mode { display: grid; grid-template-columns: 300px minmax(0, 1fr) 250px; gap: var(--sp-4); align-items: start; }
+.auto-chat { display: flex; flex-direction: column; gap: var(--sp-3); min-height: 640px; }
+.auto-chat-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
+.auto-chat-log { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); flex: 1; overflow: auto; max-height: 560px; }
+.chat-msg { padding: var(--sp-2) var(--sp-3); border-radius: var(--r-card); white-space: pre-wrap; }
+.chat-you { border: 1px solid var(--line-strong); margin-inline-start: var(--sp-6); }
+.chat-tam { background: var(--surface-2); }
+.auto-chat-form { display: flex; flex-direction: column; gap: var(--sp-2); }
+.auto-chat-form textarea { width: 100%; resize: vertical; }
+.auto-centre { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.auto-head { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.auto-head h2 { font-size: var(--fs-16); }
+.auto-canvas { height: 500px; border: 1px solid var(--line-strong); border-radius: var(--r-card); background: var(--surface); }
+.auto-canvas .react-flow { --xy-background-color: var(--surface); --xy-edge-stroke: var(--line-strong); --xy-background-pattern-color: var(--line); background: var(--surface); border-radius: var(--r-card); }
+.flow-block { background: var(--bg); color: var(--text); border: 2px solid var(--line-strong); border-inline-start-width: 6px; border-radius: var(--r-card); padding: var(--sp-2) var(--sp-3); font-size: var(--fs-12); box-sizing: border-box; }
+.flow-block.selected { box-shadow: 0 0 0 2px var(--accent-text); }
+.flow-block-title { font-weight: 700; font-size: var(--fs-14); }
+.flow-block-sub { color: var(--text-muted); }
+.flow-block-res { margin-block-start: var(--sp-1); color: var(--info); border-block-start: 1px dashed var(--line); padding-block-start: var(--sp-1); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; }
+.flow-block-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tone-trigger { border-color: var(--ok); }
+.tone-wait { border-color: var(--line-strong); }
+.tone-condition { border-color: var(--warn); border-style: solid; }
+.tone-action { border-color: var(--accent); }
+.tone-approval { border-color: var(--text); }
+.tone-ghost { border: 2px dashed var(--danger); color: var(--danger); opacity: .9; }
+.palette-list { list-style: none; margin: 0 0 var(--sp-2); padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); }
+.palette-item { width: 100%; justify-content: flex-start; cursor: pointer; }
+.palette-item:disabled { cursor: default; opacity: .8; }
+.auto-side { display: flex; flex-direction: column; gap: var(--sp-3); }
+.inspector-head { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
+.inspector-form { display: flex; flex-direction: column; gap: var(--sp-2); margin-block: var(--sp-2); }
+.inspector-form textarea { width: 100%; }
+.inspector-actions { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.auto-bottom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.dry-list { margin: 0; padding-inline-start: var(--sp-4); display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-12); }
+.sim-inbox { border-style: dashed; }
+.chat-fx { list-style: none; }

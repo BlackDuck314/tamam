@@ -3,6 +3,7 @@ import { App } from "./App.js";
 import { JsonThreadApi } from "./api/threadApi.js";
 import { seedThreads } from "./api/seed.js";
 import { HttpComposerApi } from "./email/composerApi.js";
+import { HttpFlowApi } from "./automation/flowApi.js";
 import { FakeInbox, StubReader } from "./inbox/fakeInbox.js";
 import { HttpTamPort } from "./tam/tamStream.js";
 
@@ -11,4 +12,4 @@ import { HttpTamPort } from "./tam/tamStream.js";
 // for the api BFF client without touching the shell.
 const api = new JsonThreadApi(globalThis.localStorage, seedThreads);
 const root = document.getElementById("root");
-if (root) createRoot(root).render(<App api={api} inbox={new FakeInbox()} reader={new StubReader()} composer={new HttpComposerApi()} tam={new HttpTamPort()} />);
+if (root) createRoot(root).render(<App api={api} inbox={new FakeInbox()} reader={new StubReader()} composer={new HttpComposerApi()} flows={new HttpFlowApi()} tam={new HttpTamPort()} />);

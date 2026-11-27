@@ -22,6 +22,7 @@
     "@tamam/api": "workspace:*",
     "@tamam/composer": "workspace:*",
     "@tamam/db": "workspace:*",
+    "@tamam/flow-designer": "workspace:*",
     "@tamam/model-gateway": "workspace:*",
     "@tamam/tam-runtime": "workspace:*",
     "@tamam/totul-port": "workspace:*",

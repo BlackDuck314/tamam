@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import type { BrakesState, ThreadApi } from "./api/threadApi.js";
 import type { ComposerApi } from "./email/composerApi.js";
+import type { FlowApi } from "./automation/flowApi.js";
 import { inferResumeCondition } from "./api/threadApi.js";
 import type { InboxRead, ReaderOutput, ReaderPort } from "./inbox/inboxPort.js";
 import { activeView, type Mode, type Thread } from "./model/threads.js";
@@ -31,7 +32,7 @@ const NAV: { id: string; label: string; icon: string; href: string; roles: reado
   { id: "audit", label: "Audit", icon: "✓", href: "#/audit", roles: ["it-admin", "auditor"] },
 ];
 
-export function App({ api, inbox, reader, composer, tam }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort; composer: ComposerApi; tam: TamPort }) {
+export function App({ api, inbox, reader, composer, flows, tam }: { api: ThreadApi; inbox: InboxRead; reader: ReaderPort; composer: ComposerApi; flows: FlowApi; tam: TamPort }) {
   const [tamView, dispatchTam] = useReducer(reduceTam, EMPTY_TAM);
   const [route, setRoute] = useState<Route>(() => parseHash(location.hash));
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -157,13 +158,15 @@ export function App({ api, inbox, reader, composer, tam }: { api: ThreadApi; inb
   const nextCard = thread && !dismissed.has(thread.id) ? tamView.suggestions[thread.id] : undefined;
   const dockItems = tamView.items[thread?.id ?? DOCK_SCOPE] ?? [];
   const scope = thread ? `Thread · ${thread.title} · ${thread.views.length} views · brain (read)` : "Inbox · this message · brain (read)";
+  // ux D5: the automation designer has its own chat on the left, so there the dock collapses to the avatar.
+  const dockCollapsed = !!thread && thread.views.find((v) => v.id === shownViewId)?.mode === "automation";
   const nav = useMemo(() => NAV.filter((n) => n.roles.includes(USER.role)), []);
 
   return (
     <NavContext.Provider value={onNav}>
       <a className="skip" href="#main">Skip to view</a>
       <a className="skip" href="#tam-composer">Skip to Tam</a>
-      <div className="app">
+      <div className={`app${dockCollapsed ? " dock-collapsed" : ""}`}>
         <header className="topbar" role="banner">
           <span className="brand"><span aria-hidden="true">✸</span> Tamam</span>
           <span className="chip">example.test</span>
@@ -192,12 +195,12 @@ export function App({ api, inbox, reader, composer, tam }: { api: ThreadApi; inb
           ) : thread ? (
             <ThreadView thread={thread} shownViewId={shownViewId} rolodex={session} brakes={brakes}
               onSelect={(id) => void commitView(id)} onOpenMode={(m) => void api.openView(thread.id, m).then(replace)}
-              onPark={() => void onPark()} onSaveState={onSaveState} composer={composer} />
+              onPark={() => void onPark()} onSaveState={onSaveState} composer={composer} flows={flows} />
           ) : (
             <p className="muted empty">Thread not found. <a className="internal-link" href="#/home">Back to Home</a></p>
           )}
         </main>
-        <TamDock ref={composerRef} state={avatar} scope={scope} owner={USER.first} onAsk={onAsk} connected={tamView.connected}>
+        <TamDock ref={composerRef} state={avatar} scope={scope} owner={USER.first} onAsk={onAsk} connected={tamView.connected} collapsed={dockCollapsed}>
           {suggestion ? <div data-testid="request-suggestion"><GenRender spec={suggestion} /></div> : null}
           {nextCard ? <div data-testid="next-step-card"><GenRender spec={nextCard} /></div> : null}
           {dockItems.map((i, n) => <div key={n} data-testid="tam-stream-item"><GenRender spec={itemSpec(i)} /></div>)}

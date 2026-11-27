@@ -70,10 +70,15 @@ export function FxKillSwitchBanner({ brakes }: { brakes: BrakesState }) {
   );
 }
 
-export function FxPolicyNotice({ domain, owner, auditId }: { domain: string; owner: string; auditId: string }) {
+export function FxPolicyNotice({ domain, owner, auditId, ruleId, yourDomains }: { domain: string; owner: string; auditId: string; ruleId?: string; yourDomains?: string }) {
   return (
-    <section className="fx-policy" role="note" data-registry="controls">
-      <p><strong>Outside your permissions.</strong> This is outside your automation permissions (domain {domain}). Owner: {owner}.</p>
+    <section className="fx-policy" role="note" data-registry="controls" data-testid="fx-policy-notice" data-rule-id={ruleId}>
+      <p><strong>Not permitted by policy.</strong>{" "}
+        {yourDomains
+          ? <>{domain.charAt(0).toUpperCase() + domain.slice(1)} actions are outside your automation permissions (domain {yourDomains}). Owner of {domain}: {owner}.</>
+          : <>This is outside your automation permissions (domain {domain}). Owner: {owner}.</>}
+      </p>
+      {ruleId ? <p className="small">Rule <span className="mono" dir="ltr">{ruleId}</span> · nothing was drawn or saved. Fixed notice, not generated text.</p> : null}
       <p className="mono muted small" dir="ltr">{auditId}</p>
     </section>
   );

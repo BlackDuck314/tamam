@@ -45,8 +45,17 @@ export function TamAvatar({ state, size = 56 }: { state: AvatarState; size?: num
   );
 }
 
-export const TamDock = forwardRef<HTMLInputElement, { state: AvatarState; scope: string; owner: string; children?: ReactNode; onAsk?: (text: string) => void; connected?: boolean }>(
-  function TamDock({ state, scope, owner, children, onAsk, connected }, composerRef) {
+export const TamDock = forwardRef<HTMLInputElement, { state: AvatarState; scope: string; owner: string; children?: ReactNode; onAsk?: (text: string) => void; connected?: boolean; collapsed?: boolean }>(
+  function TamDock({ state, scope, owner, children, onAsk, connected, collapsed }, composerRef) {
+    if (collapsed) {
+      // ux D5: in the automation designer the chat is on the left; the dock shows only the avatar (one chat, not two).
+      return (
+        <aside className="dock dock-collapsed" aria-label="Tam dock (collapsed: chat is in the designer)" id="tam-dock" data-testid="dock-collapsed">
+          <TamAvatar state={state} size={44} />
+          <div className="dock-state small" role="status" aria-live="polite" data-testid="avatar-state">{AVATAR_LABEL[state]}</div>
+        </aside>
+      );
+    }
     return (
       <aside className="dock" aria-label="Tam dock" id="tam-dock">
         <header className="dock-head">
