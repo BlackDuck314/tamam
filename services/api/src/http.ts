@@ -11,6 +11,8 @@ import { composerHandler } from "@tamam/composer/server";
 import type { Composer } from "@tamam/composer";
 import type { Designer } from "@tamam/flow-designer";
 import { designerHandler } from "@tamam/flow-designer/server";
+import type { Desk } from "@tamam/research-desk";
+import { researchHandler } from "@tamam/research-desk/server";
 import type { TamUser } from "@tamam/tam-runtime-port";
 import { AuthError, type Authenticator, type Mode } from "./auth.js";
 import { LinkError, redeemApprovalLink, viewApprovalLink, type LinkCtx } from "./links.js";
@@ -32,6 +34,8 @@ export interface ApiOptions {
   composerFor?: (user: User) => Composer;
   /** S1-14: the automation designer (drafter, versions, dry run, activation via the standing approval). */
   designer?: Designer;
+  /** E7: the research desk (prompts, Research-worker runs, pins, scope, cited notes). Internal state only. */
+  research?: Desk;
 }
 
 const verifiedLabel = (op: string | undefined) => (op === "calendar.create_event" ? "invite created and verified" : "email sent and verified");
@@ -85,7 +89,8 @@ export function createApiServer(o: ApiOptions): Server {
         const link = /^\/a\/([A-Za-z0-9_.-]+)$/.exec(path);
         const isComposer = /^\/composer\//.test(path);
         const isFlows = /^\/v1\/flows(\/|$)/.test(path);
-        const endpoint = link ? `${method} /a/:token` : isComposer ? "ANY /composer/*" : isFlows ? "ANY /v1/flows/*" : `${method} ${path}`;
+        const isResearch = /^\/v1\/research\//.test(path);
+        const endpoint = link ? `${method} /a/:token` : isComposer ? "ANY /composer/*" : isFlows ? "ANY /v1/flows/*" : isResearch ? "ANY /v1/research/*" : `${method} ${path}`;
         if (!authorise(user, endpoint)) return send(403, { error: "forbidden", endpoint }, h);
 
         if (endpoint === "GET /v1/me") return send(200, user, h);
@@ -107,6 +112,11 @@ export function createApiServer(o: ApiOptions): Server {
             sessionId: session.sid,
             onActivated: (r) => { if (r.verified) o.tam?.verified(tamUser, { threadId: r.threadId, label: "automation live and verified", evidenceSeq: null, opId: r.approvalId }); },
           })(req, res);
+        }
+        if (isResearch) {
+          if (!o.research) return send(404, { error: "not_found" }, h);
+          for (const [k, v] of Object.entries(h)) res.setHeader(k, v);
+          return await researchHandler(o.research, { personId: user.personId, displayName: user.displayName })(req, res);
         }
         if (o.tam && endpoint === "GET /v1/tam/stream") {
           for (const [k, v] of Object.entries(h)) res.setHeader(k, v);

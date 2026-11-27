@@ -241,6 +241,12 @@ importers:
       '@tamam/policy-rules':
         specifier: workspace:*
         version: link:../../packages/policy-rules
+      '@tamam/research-desk':
+        specifier: workspace:*
+        version: link:../research-desk
+      '@tamam/research-worker':
+        specifier: workspace:*
+        version: link:../research-worker
       '@tamam/tam-runtime-port':
         specifier: workspace:*
         version: link:../../packages/tam-runtime-port
