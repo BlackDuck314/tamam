@@ -7,6 +7,8 @@ export interface SimSeed {
   busy: { personId: PersonId; start: Date; end: Date }[];
   slots: string[];
   notes?: Note[];
+  /** Files readable through the READ port (research desk E7-S4: "add a file from Totul Files"). Fictitious text only. */
+  files?: { path: string; text: string; modifiedAt: Date }[];
 }
 
 /** Shape of fixtures/sandbox/v1/sandbox.yaml that the Sim needs (parsed by @tamam/db readFixture). */

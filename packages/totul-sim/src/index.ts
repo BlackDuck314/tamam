@@ -79,6 +79,10 @@ export function createTotulSim(opts: SimOptions): TotulSim {
   const evidence: EvidenceEvent[] = [];
   const seenDeliveries = new Set<string>();
   const notes = opts.seed.notes ?? [];
+  for (const f of opts.seed.files ?? []) {
+    const bytes = new TextEncoder().encode(f.text);
+    files.set(f.path, { bytes, meta: { path: f.path, size: bytes.byteLength, sha256: sha(bytes), modifiedAt: f.modifiedAt } });
+  }
 
   const byEmail = (addr: string) => [...people.values()].find((p) => p.email.toLowerCase() === addr.toLowerCase());
   for (const m of opts.seed.inbox) {

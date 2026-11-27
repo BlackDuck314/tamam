@@ -1,0 +1,16 @@
+{
+  "name": "@tamam/research-worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Research worker (E7, trifecta zone 'web, no private data, no actions'): search/fetch port, real adapters (Firecrawl, Perplexity, plain HTTP fetch; tested against local fake servers only), untrusted-content inspection, source cards",
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing.ts"
+  },
+  "scripts": {
+    "lint": "eslint src test",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}

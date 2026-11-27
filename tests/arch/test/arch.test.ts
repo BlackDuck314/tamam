@@ -49,6 +49,14 @@ describe("architecture rules (dependency-cruiser)", () => {
     expect(v.filter((x) => x[0] === "services/model-gateway/src/providers.ts")).toEqual([]);
     expect(v).not.toContainEqual(["services/reader/src/seeded-violation.ts", "services/model-gateway/src/client.ts", "gateway-client-only-outside-gateway"]);
   });
+  it("keep the Research worker out of private data and actions: no Actor, brain or composer import (E7 trifecta)", async () => {
+    const v = (await run(seededRoot, ["services"], false)).filter((x) => x.rule.name === "research-worker-no-private-data-or-actions").map((x) => [x.from, x.to]);
+    expect(v).toEqual([
+      ["services/research-worker/src/seeded-violation.ts", "services/brain/src/seeded-violation.ts"],
+      ["services/research-worker/src/seeded-violation.ts", "services/composer/src/index.ts"],
+      ["services/research-worker/src/seeded-violation.ts", "services/core-actor/src/allowed.ts"],
+    ]);
+  });
   it("forbid test doubles in production entrypoints, and allow them in test code (S1-25)", async () => {
     const v = (await run(seededRoot, ["services"], false)).filter((x) => x.rule.name === "no-fakes-in-prod").map((x) => [x.from, x.to]);
     expect(v).toEqual([

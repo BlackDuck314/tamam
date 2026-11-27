@@ -598,6 +598,8 @@ importers:
         specifier: ^8.23.1
         version: 8.23.1
 
+  services/research-worker: {}
+
   services/tam-runtime:
     dependencies:
       '@tamam/tam-runtime-port':

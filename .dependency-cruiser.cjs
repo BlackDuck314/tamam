@@ -77,6 +77,15 @@ module.exports = {
       to: { path: "^(services|packages|apps)/[^/]+/src/(testing|fakes)(\\.tsx?$|/)" },
     },
     {
+      name: "research-worker-no-private-data-or-actions",
+      comment: "E7 trifecta zone (solution-architecture §4/§6): the Research worker has web access but NO private data and NO actions. It must not import the Totul port/sim (read or write), the Actor or any safety-core service, the brain, the composer, flow services, the research desk (which holds private files), the api, the db package or a Postgres client.",
+      severity: "error",
+      from: { path: "^services/research-worker/" },
+      to: {
+        path: "^(services/(core-[^/]+|brain|composer|flow-runtime|flow-designer|research-desk|api|tam-runtime)|packages/(totul-port|totul-sim|totul-real|db|audit))/|(^|node_modules/)(pg|@tamam/(core-[^/]+|brain|composer|flow-runtime|flow-designer|research-desk|api|tam-runtime|totul-port|totul-sim|totul-real|db|audit))(/|$)",
+      },
+    },
+    {
       name: "no-circular",
       severity: "error",
       from: {},
