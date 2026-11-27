@@ -1,7 +1,9 @@
 # ADR: Agent runtime for Tams
 
-Status: **[P] proposed, Dante decides** (closes D-003 once decided)
-Date: 2026-11-27. Author: Daedalus engineering subagent.
+Status: **Decided — Letta only** (Dante, 2026-11-27; closed D-003)
+Date: 2026-11-27. Author: Daedalus engineering subagent; decision line revoked and replaced below.
+Decision record: Dante's words — "letta with the brain", "letta alone". The split recommendation
+in §4 is superseded; §4.1 replaces it.
 Evidence: shallow clones read in `/tmp/rt-eval` (since deleted). grok-build at the 2026-09-29 sync, letta-ai/letta at 2026-10-18, letta-ai/letta-code at 2026-11-26. Local `letta` CLI 0.34.71.
 
 ## 1. Context
@@ -31,41 +33,49 @@ Evidence: shallow clones read in `/tmp/rt-eval` (since deleted). grok-build at t
 | Maturity and risk | **2**. A one-way monorepo sync ("Synced from monorepo", `SOURCE_REV`) that does not accept external contributions. Designed around xAI models and auth. Memory is experimental. ACP is young. We cannot influence the roadmap. | **3**. Actively developed (commit on 2026-11-26) and battle-tested on this estate. But the V1 server we might have assumed is archived, the self-host backend is experimental, and the release churn is high (0.34.7x). | grok: `CONTRIBUTING.md`, README note; Letta: git log, letta README |
 | **Total (/45)** | **32** | **36** | |
 
-## 4. Decision (recommendation) [P]
-**A split, with Letta as the resident Tam and grok-build as the build-mode worker, both behind our own seams.**
+## 4. Decision — Letta only [D]
 
-1. **Resident Tam = a letta-code agent per user** running on our own App Server (`letta server --listen` with JWT auth) and the local backend. There is one agent per user, and each workspace mode is a conversation. Letta memory holds only the persona, user preferences and working state. Organisational facts are read from and written to **the brain over MCP**.
-2. **Build worker = grok-build in ACP mode** (`grok agent serve`, or stdio per job) inside a sandboxed container per build job. It points at DeepSeek or Kimi through `[model.*] base_url` and has a strict tool allowlist. A Tam requests a build through a `request_build` tool. The orchestrator starts grok-build on a scratch repo and streams ACP events to the "build" mode pane. The output is a preview URL, never a deploy.
-3. **The model can only request actions.** Neither runtime gets credentials for Totul Digital, email, Cloudflare or GitLab. The only consequential tools are `propose_action(...)` MCP tools, which write a typed request to the **approval/actor service** (deterministic policy → one-tap approval → LLM-free Actor → Verifier → hash-chained audit). Defence in depth: `PreToolUse` hooks plus deny rules in both runtimes, and egress allowlisting.
-4. **Thin runtime adapter.** The workspace talks to `TamRuntime` (send/stream/interrupt/spawn) in our backend, never directly to Letta or ACP. Swapping runtimes is then a single adapter, which protects us from Letta churn and keeps us harness-agnostic, as the vision requires.
+**Letta (letta-code) is the single runtime, and the brain is its long-term memory.**
 
-Fallback if Dante wants one runtime only: **Letta alone** (36/45). Its own coding tools are good enough for a course site.
+1. **A resident Tam = a letta-code agent per user**, on our own App Server with JWT auth and the
+   local backend. One agent per user; each workspace mode is a conversation. Runtime memory holds
+   the Tam's persona, the user's preferences and working state. Organisational facts are read from
+   and written to **the brain** (which, on this estate, also backs the Letta MemFS mirror).
+2. **Specialist Tams and the CoS = letta-code agents too**, with scoped tools and memory, so the
+   whole team model lives in one runtime, one memory system, one permission and scheduling layer.
+3. **No grok-build.** The build mode uses Letta's own coding tools (Bash, edit, patch, worktrees,
+   background tasks). One runtime to operate, version-pin and sandbox; grok-build is a read-only
+   upstream we do not need to pin or bridge.
+4. **The model can only request actions.** The runtime never gets credentials for Totul, email,
+   Cloudflare or GitLab. Consequential tools are `propose_action(...)` MCP tools that write to the
+   deterministic approval/actor service; defence in depth via PreToolUse hooks and deny rules.
+5. **Thin runtime adapter.** The workspace talks to a `TamRuntime` adapter (send/stream/interrupt/
+   spawn), never to Letta directly, so the harness stays swappable and the "one runtime" decision
+   is an implementation detail, not a lock-in.
 
-```
-Browser workspace ──WS──▶ Tamam backend (TamRuntime adapter, auth, UI events)
-                            ├─▶ letta-code App Server: Tam/user (memory, chat, modes)
-                            │      └─ MCP ─▶ Brain (MCP+REST)  ◀─ MCP ─┐
-                            ├─▶ grok-build ACP (build jobs, sandbox) ───┘
-                            └─▶ Approval/Actor service ◀── propose_action (only path to side effects)
-                                   └─ Actor (no LLM) ─▶ Totul Digital / email / CF deploy ─▶ Verifier ─▶ audit
-```
+Rationale (revised): the product is stateful, multi-agent, brain-anchored, attention-budgeted
+work — Letta's exact design. grok-build is a coding harness; it would become a second, dumber
+thing that has to integrate into Letta anyway. Letta-only removes a second runtime, a second
+permission model, an ACP bridge and the originality cost of "a Letta agent with a skin plus a
+Grok worker", while still providing capable coding tools for the build mode.
 
-## 5. Consequences
-- **+** Persistent per-user Tams arrive on day one, using operational knowledge the estate already has.
-- **+** A best-in-class coding loop for the build step, and both runtimes are swappable behind the adapter.
-- **+** One provider config pattern (OpenAI-compatible `base_url`) covers DeepSeek and Kimi in both.
-- **−** Two runtimes (Node and Rust) to operate, version-pin and sandbox.
-- **−** Letta's self-host local backend is experimental. We must pin a version and back up its storage dir (and MemFS git).
-- **−** grok-build is a read-only upstream. We pin a binary/commit and never patch it.
-- **−** We need a backend bridge from ACP to the browser stream.
 
-## 6. Open questions
+
+## 6. Consequences
+Letta-only (see §4):
+- **+** Persistent per-user Tams on day one, using operational knowledge the estate already has (the brain and MemFS mirror are running here).
+- **+** One runtime, one memory system, one permission and scheduling layer; no Rust toolchain, no ACP bridge, no second upstream to pin.
+- **+** One provider config pattern (OpenAI-compatible `base_url`) covers DeepSeek and Kimi.
+- **−** Letta's self-host local backend is experimental: pin a version, back up its storage dir (and MemFS git).
+- **−** Letta's coding tools are capable but not a dedicated build worker; fine for a course site, revisit only if build-mode needs more.
+
+## 7. Open questions
 1. [P] Dante: split (recommended) or Letta-only?
 2. Is Letta Cloud acceptable for the demo, or is a strictly self-hosted local backend required? (This drives the risk score.)
 3. Which models and endpoints? Hosted DeepSeek/Kimi APIs, or self-hosted vLLM? (CPU-only 8c/15 GB cannot serve these models.)
 4. Can the grok-build release binary run with only a custom model and no x.ai login? Smoke-test this on a disposable VM.
-5. How do Letta memory blocks and the brain divide up? Proposed rule: "runtime memory = per-user cache; brain = source of truth". This needs a brain ADR.
+5. How do Letta memory blocks and the brain divide up? Rule (carried): "runtime memory = per-user cache; brain = source of truth". Needs a brain ADR.
 6. Concurrency: how many resident Tam processes fit on the host? Measure RSS per agent.
 
-## 7. Not chosen
+## 8. Not chosen
 - A custom loop on the OpenAI Agents SDK or LangGraph gives maximum originality and control but no resident memory or coding tools out of the box. It is the fallback if both runtimes prove unworkable. It does not clearly beat either option, so it stays off the shortlist.
