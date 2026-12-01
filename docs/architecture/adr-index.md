@@ -27,6 +27,7 @@ Date: 27 Nov 2026. Owner: Daedalus. Labels: **[P]** needs Dante's approval · [T
 | ADR-121 | Backups: nightly age-encrypted dumps to Cloudflare R2; RPO 24 h / RTO 2 h to host A. | **[P]** (R2 account use) |
 | ADR-122 | Fresh build; estate systems are tooling only, never runtime. Carries v0.9 ADR-012. | [D] via D-002/originality rule |
 | ADR-123 | Separate Totul read and write identities; write identity only in the Actor; mTLS service identities on core-net. Carries v0.9 ADR-010. | [TEAM] (Totul identity creation needs Valentin) |
+| ADR-124 | Native agent secrets vault: per-Tam OpenBao KV namespace + per-Tam AppRole, resolved through the TamRuntime port and injected as `$NAME` env refs, like Grok Bot's agent secret store. | [D] requirement · [TEAM] mechanism |
 
 ---
 
@@ -134,6 +135,13 @@ Date: 27 Nov 2026. Owner: Daedalus. Labels: **[P]** needs Dante's approval · [T
 
 ### ADR-123 Identities
 - **Decision:** Totul read identity (ingest/verifier/reconciler), write identity (actor only); mTLS on core-net; DB role per service. **Consequences:** Valentin must create two identities with the narrowest scopes Totul allows (spike S0-02).
+
+### ADR-124 Native agent secrets vault
+- **Requirement (Dante, [D]):** the platform must ship a native, integrated agent secrets vault, "just like Grok Bot" — every Tam holds its own named secrets (API keys, tokens for the systems it acts on), injected by name at runtime, never in code, prompts, logs or the brain.
+- **Context:** ADR-116 puts *platform* secrets in OpenBao (per-service AppRole). That does not cover per-agent secrets: a Tam is an agent with its own credentials, and those must be first-class, harness-agnostic and platform-owned — not something each harness stores its own way (Letta agent secrets, grok secrets) and not the estate's Infisical (ADR-122: estate is tooling only).
+- **Decision:** extend the self-hosted OpenBao with a per-Tam KV namespace `kv/tams/{tam_id}/` and a per-Tam AppRole scoped to that namespace only. The TamRuntime resolves `tam://` references from the Tam's manifest, fetches the values and injects them as `$NAME` environment references into the harness process — mirroring Grok Bot's agent-secret-store pattern. Harnesses never receive vault tokens; they receive only the already-resolved `$NAME` refs they are declared to use.
+- **Alternatives:** estate Infisical (rejected: ADR-122); per-harness native secret stores (rejected: not platform-native, breaks harness-agnosticism); env files in the repo (rejected: ADR-116, no audit).
+- **Consequences:** Tam manifest declares `secrets: [NAME, ...]`; the runtime enforces that a Tam can only resolve names it declares. Per-Tam namespace gives audit and per-agent revocation. Builds on ADR-116's unseal-key custody [P] and reuses the same vault, so no new infra. NFR-SEC-3 and the gitleaks/log-redaction controls now also cover per-Tam secrets.
 
 ## ADRs needing Dante [P]
 ADR-105 (hosting shape), ADR-106 (host B), ADR-107 (runtime), ADR-108 (model providers, caps, sovereignty spend), ADR-115 (Cloudflare Access / identity), ADR-116 (unseal key custody), ADR-118 (deploy fallback, OQ-D4), ADR-120 (alert channel/owner), ADR-121 (R2 for backups).

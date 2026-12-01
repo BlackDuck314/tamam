@@ -561,6 +561,7 @@ Activate (fixed control) → policy (permissions, recipient class, domain) → a
 - **OpenBao** (open-source Vault fork) container, file storage on an encrypted volume, auto-unseal key held offline by Dante + Heph [P]; per-service AppRole; config files contain only **references** (`vault://kv/core/actor/totul_write`). [TEAM ADR-116]
 - Secrets: Totul read identity (ingest/verifier/reconciler — separate instances), Totul write identity (actor only), approval envelope signing key, completion HMAC keys, link-signing key, model provider keys (gateway only), Cloudflare tunnel token (cloudflared only), backup age public key (backup job only; private key offline).
 - Never in prompts, logs, brain, code or images: CI secret-scan (gitleaks) + log redaction filter; gateway refuses requests whose prompt matches secret patterns.
+- **Per-agent secrets (ADR-124):** each Tam holds its own named secrets in a per-Tam OpenBao namespace `kv/tams/{tam_id}/`; the TamRuntime resolves `tam://` refs from the Tam manifest and injects them as `$NAME` env refs — the platform's native agent secrets vault, like Grok Bot's. A Tam can resolve only the names its manifest declares.
 - Sandbox Compose project has **no Totul credentials at all** (TotulSim only).
 
 ## 15. Observability and metrics
