@@ -46,3 +46,41 @@ evidence, not a claim of a live visual walkthrough.
   blocked-on-human, not every event. Add per-Tam notification rules to the roster.
 - **Tasks UI:** a compact tasks-peek/island surfaces running work without navigating away; task
   threads can open beside the main chat. Useful for the notch's ambient/notify states.
+
+## Scott Jenson — "Are we really going to use the same Desktop UX forever?" (KDE/Akademy 2026)
+
+Watched by transcription (Groq Whisper over the CCC media audio, 41 min, ~7.6k words). Source:
+media.ccc.de/v/kde2026-7. Scott Jenson (Apple/Google/Symbian; UX for Mastodon & Home Assistant).
+
+Thesis: the desktop has been frozen for 20+ years because Apple/Microsoft are too entrenched to
+change it and OSS only nibbles at window management. The real lever is WORKING MEMORY — how the
+system helps you remember what you were doing across windows, days and apps. His frame is THREE
+MEMORIES:
+
+1. SPATIAL — a "messy, organic" layout replaces the Cartesian window grid; placement IS memory.
+   Key mechanic: drag toward the edge → the window shrinks and docks; center = working focus,
+   edges = periphery. He moves the menu bar into the center ("icons on the corners is stupid") and
+   shades the background to distinguish them, purely to show "where the morphing happens." A window
+   is readable full-size when focused and still useful small at the edge. NOTE his honesty about a
+   failed variant: he tried sliding/morphing the drag, but "it's not legible, you can't read it,"
+   so he kept a plain shrink — continuity of readability beats clever animation.
+
+2. ASSOCIATIVE — "asking for CONTEXT rather than you providing it." Claude Code reading the
+   filesystem instead of you pasting it "completely changed things." The desktop's job is to
+   reassemble your scattered activity so what you want is already gathered and survives restart.
+
+3. EPISODIC — attention SIGNALS, not content: scroll/dwell time, "did you copy / did you paste"
+   (never the clipboard contents); plain math (no AI) compressed 50 events → 7, producing "your
+   search, your 3 important pages, where you landed." Privacy by design: record THAT you did
+   something, never WHAT.
+
+Warnings that land on Tamam:
+- "It's not about generation, it's about context": every vendor (Apple on-screen awareness, Android
+  assist structure, freedesktop) is building "understand the screen to chat with it," which he
+  calls missing the opportunity. A chatbot over a frozen desktop is the anti-goal.
+- "Solve it for people first; if AI can use it, great, later."
+
+→ Mapped to Tamam: the notch↔workspace must be ONE continuous spatial field (zoom center↔edge),
+not discrete "states"; objects live in loose per-space spatial memory; attention is recorded as
+signals (dwell/copy/mark/dismiss) feeding CoS briefings, never content. The Tams read from that
+spatial+episodic substrate rather than chat being the primary carrier of state.
