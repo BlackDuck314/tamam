@@ -157,19 +157,19 @@ For this first implementation only:
 - **Recipe library**: role-onboarding, security-training, compliance-dashboard (seed recipes).
 - **Canary**: the onboarding-manager story (§6).
 
-## 9. Open decisions for Dante (ADR / requirement)
+## 9. Decisions (settled 2026-12-10)
 
-1. **Editor scope line** (ADR): where does "native essential" end and "delegate to external" begin?
+1. **Editor scope line** (ADR) — **DECIDED**: document/table/chart/flow native; everything else external-trigger (deck = recipe-over-native).: where does "native essential" end and "delegate to external" begin?
    Proposed: document/table/chart/flow native; **everything else external-trigger** — including the
    full spreadsheet, the vector/design tool, the deck (recipe-over-native). Approve or draw a different line?
-2. **Cop escalation surface** (requirement): when the cop escalates, is it always a blocking modal,
+2. **Cop escalation surface** (requirement) — **DECIDED**: block/ask/quarantine/safe-alternative = blocking modal; benign-with-note = inline, dismissible.: when the cop escalates, is it always a blocking modal,
    or can a *low-but-nonzero* finding be a non-blocking inline notice the user can dismiss? Proposed:
    block/ask = modal; quarantine/safe-alternative = modal; benign-with-note = inline, dismissible.
-3. **Delayed-re-review rate** (ADR): default the weighted-random re-sample budget — how aggressive to
+3. **Delayed-re-review rate** (ADR) — **DECIDED**: conservative launch (credential, external-send, LLM-generated-action surfaces only), widen on evidence.: default the weighted-random re-sample budget — how aggressive to
    be at launch vs. how much compute to spend? Proposed: start conservative (only credential,
    external-send, and LLM-generated-action surfaces get re-sampled), widen on evidence.
-4. **Briefing cadence default** (requirement): the CoS briefing rhythm (morning/evening/mid-day/morning-only).
-5. **First demo target** (requirement): is the 28-Dec Championship the first milestone, and is the
+4. **Briefing cadence default** (requirement) — **DECIDED**: morning + evening.: the CoS briefing rhythm (morning/evening/mid-day/morning-only).
+5. **First demo target** (requirement) — **DECIDED**: 28-Dec Championship first; §6 canary is the demoable spine.: is the 28-Dec Championship the first milestone, and is the
    canary §6 the demoable spine — or do we ship a wider slice?
 
 ---
