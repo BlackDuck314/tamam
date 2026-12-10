@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Tamam — wireframe v4 · spatial working memory (grayscale)</title>
+<style>
+/* GRAYSCALE. The spatial field is the star; no color, no polish. */
+:root{
+  --ink:#111; --dim:#6b6b6b; --line:#bdbdbd; --soft:#f2f2f2; --bg:#e6e6e6;
+  --edge:#111; --focus:#000;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:13px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden}
+.stage{position:fixed;inset:0;background:
+  radial-gradient(110% 95% at 50% 40%, #fbfbfb 0%, #ececec 55%, #dfdfdf 100%);
+  overflow:hidden;}
+/* the field: center = focus, edges = periphery (Jenson's center/periphery split) */
+.field{position:absolute;inset:0}
+/* faint center/periphery shading so the morph is legible */
+.field .zone{position:absolute;border-radius:24px;pointer-events:none}
+.zone.center{left:50%;top:50%;transform:translate(-50%,-50%);width:min(760px,72vw);height:64vh;background:rgba(0,0,0,0.015);border:1px dashed rgba(0,0,0,0.10)}
+.zone.edge{inset:0;background:radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0,0,0,0.05) 100%)}
+/* the CoS notch — always at top-center, but it is the SAME object that grows into focus */
+.notch{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:50;
+  background:#111;color:#fff;border-radius:0 0 16px 16px;padding:8px 14px 10px;
+  display:flex;align-items:center;gap:9px;cursor:grab;transition:all .28s cubic-bezier(.3,1.2,.4,1);
+  box-shadow:0 6px 18px -8px rgba(0,0,0,.6);border:1px solid #000;}
+.notch:active{cursor:grabbing}
+.notch .face{width:28px;height:24px;border-radius:7px;background:#444;text-align:center;line-height:24px;font-size:10px;flex:0 0 auto}
+.notch .t{font-size:11px;line-height:1.15;white-space:nowrap;overflow:hidden}
+.notch .t small{display:block;color:#aaa;font-size:9px}
+.notch .faces{display:flex;gap:5px}
+.notch .f{width:24px;height:21px;border-radius:6px;background:#3a3a3a;text-align:center;line-height:21px;font-size:9px;position:relative}
+.notch .f b{position:absolute;right:-3px;top:-4px;background:#fff;color:#111;border-radius:50%;font-size:7px;width:12px;height:12px;line-height:12px}
+.notch .chev{margin-left:2px;color:#888;font-size:10px}
+/* when focused, the notch grows into the workspace card — same node, more detail */
+.notch.focused{left:50%;top:46%;transform:translate(-50%,-50%);width:min(720px,76vw);padding:22px 26px;border-radius:18px;cursor:default}
+.notch.focused .face{width:40px;height:34px;font-size:13px}
+.notch.focused .t{font-size:16px;white-space:normal}
+.notch.focused .t small{font-size:11px;color:#bbb}
+.notch.focused .chev{transform:rotate(90deg)}
+.notch.focused .detail{display:block}
+.detail{display:none;margin-top:14px}
+/* parked objects — live at the periphery, still legible when small (Jenson's rule) */
+.obj{position:absolute;background:#fff;border:1.5px solid var(--line);border-radius:11px;padding:9px 11px;cursor:grab;box-shadow:0 2px 8px -3px rgba(0,0,0,.25);transition:box-shadow .2s, border-color .2s;user-select:none}
+.obj:hover{border-color:#111}
+.obj.dragging{box-shadow:0 12px 30px -6px rgba(0,0,0,.4);border-color:#000;z-index:60}
+.obj .ty{font-size:9px;color:var(--dim);text-transform:uppercase;letter-spacing:.05em}
+.obj .nm{display:block;font-size:13px;font-weight:600;margin:2px 0 1px}
+.obj .mt{font-size:10px;color:var(--dim)}
+.obj.lg{width:230px}.obj.md{width:180px}.obj.sm{width:132px;padding:6px 8px}
+.obj.sm .nm{font-size:11px}.obj.sm .mt{display:none}
+.obj.parked{opacity:.9;border-style:dashed}
+.huddle{position:absolute;border:1px dashed rgba(0,0,0,.15);border-radius:12px;padding:24px 16px 12px;min-width:140px}
+.huddle .lbl{position:absolute;top:-8px;left:12px;background:#ececec;padding:0 7px;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+/* focused object mode: it grows to center and reveals its editor */
+.obj.focused{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(700px,74vw);min-height:380px;cursor:default;padding:20px 22px;z-index:55;border:2px solid #000}
+.obj.focused .body{display:block}
+.obj .body{display:none}
+.obj .body .row{height:10px;background:#eee;border-radius:4px;margin:9px 0}
+/* visual: the zoom keeps content legible at every size (no blur/scale trick) */
+.hintbar{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:11px;color:var(--dim);z-index:70;text-align:center}
+.legend{position:fixed;top:10px;right:12px;font-size:11px;color:var(--dim);z-index:65}
+.legend b{color:#111}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="field">
+    <div class="zone edge"></div>
+    <div class="zone center"></div>
+
+    <!-- The CoS notch: THE SAME object as the focused workspace, just at edge size -->
+    <div class="notch" id="notch">
+      <span class="face">C</span>
+      <span class="t">CoS Tam<small>chief of staff · 1 needs you</small></span>
+      <span class="faces"><span class="f">L&D<b>2</b></span><span class="f">FIN</span><span class="f">SEC</span></span>
+      <span class="chev">›</span>
+      <div class="detail">
+        <div style="font-size:13px;color:#ddd;margin-bottom:8px">What needs you now:</div>
+        <div class="obj lg" style="position:static;box-shadow:none;margin:0 0 10px;border:1.5px solid #fff">
+          <span class="ty">decision · only you</span>
+          <span class="nm">Block the €18,400 supplier payment?</span>
+          <span class="mt">FIN froze it · releases in 4m 12s · rule FIN-7</span>
+        </div>
+        <div style="font-size:12px;color:#aaa">Drag me to the center to focus, back to the edge to park.</div>
+      </div>
+    </div>
+
+    <!-- parked objects in loose spatial memory (placement is the memory) -->
+    <div class="obj lg" id="doc" style="left:34px;top:58%">
+      <span class="ty">document</span><span class="nm">New-joiner AI course</span><span class="mt">L&D · 6/12 slides</span>
+      <div class="body">
+        <div class="row" style="width:60%"></div><div class="row" style="width:80%"></div><div class="row" style="width:45%"></div><div class="row" style="width:70%"></div><div class="row" style="width:35%"></div>
+      </div>
+    </div>
+    <div class="obj md" id="flow" style="right:40px;top:24%">
+      <span class="ty">flow</span><span class="nm">Quiz follow-up</span><span class="mt">runs Wed · 4/5 pass</span>
+    </div>
+    <div class="obj sm" id="policy" style="right:60px;bottom:22%">
+      <span class="ty">source ↗</span><span class="nm">AI policy v3</span>
+    </div>
+
+    <!-- an associative huddle: the system regrouped related things for you -->
+    <div class="huddle" style="left:40px;top:18%">
+      <span class="lbl">associative · this week</span>
+      <div class="obj md" id="research" style="position:static;margin-bottom:8px">
+        <span class="ty">research</span><span class="nm">What to teach</span><span class="mt">3 sources · 2 flagged</span>
+      </div>
+      <div class="obj sm" id="note" style="position:static">
+        <span class="ty">note</span><span class="nm">5 things to know</span>
+      </div>
+    </div>
+
+    <div class="zone center" style="pointer-events:none"></div>
+  </div>
+</div>
+<div class="legend">click an object → <b> center (focus)</b> · click again → <b> back to edge</b> · drag → <b> re-park</b> (placement = memory)</div>
+<div class="hintbar" id="hint">The notch at the top is the same thing as the workspace in the center — just at a different zoom (Jenson: center = working, edge = periphery, legible at every size).</div>
+
+<script>
+/* One continuous spatial field. Focus = zoom to center; park = shrink to the edge. */
+let dragged=null, offX=0, offY=0;
+
+function toCenter(el){
+  document.querySelectorAll('.obj.focused,.notch.focused').forEach(x=>x.classList.remove('focused'));
+  el.classList.toggle('focused');
+}
+// click objects / notch to focus; click again to return (revert to their parked pos)
+document.querySelectorAll('.obj,.notch').forEach(el=>{
+  el.addEventListener('click',e=>{
+    if(el===dragged) return;
+    e.stopPropagation();
+    toCenter(el);
+    document.getElementById('hint').textContent = el.classList.contains('focused')
+      ? 'Focused (center). Click again to return it to the edge, or drag to re-park it somewhere new.'
+      : 'Returned to the edge. Its place (and its size) is your spatial memory of it.';
+  });
+});
+// drag to re-park (placement = memory)
+document.querySelectorAll('.obj,.notch').forEach(el=>{
+  el.addEventListener('mousedown',e=>{
+    if(el.classList.contains('focused')) return;
+    dragged=el; el.classList.add('dragging');
+    const r=el.getBoundingClientRect();
+    offX=e.clientX-r.left; offY=e.clientY-r.top;
+    e.preventDefault();
+  });
+});
+window.addEventListener('mousemove',e=>{
+  if(!dragged) return;
+  dragged.style.left=(e.clientX-offX)+'px';
+  dragged.style.top=(e.clientY-offY)+'px';
+  dragged.style.transform='none';
+});
+window.addEventListener('mouseup',()=>{ if(dragged){dragged.classList.remove('dragging');dragged=null;} });
+
+// clicking the empty field clears focus
+document.querySelector('.field').addEventListener('click',e=>{
+  if(e.target.closest('.obj,.notch')) return;
+  document.querySelectorAll('.obj.focused,.notch.focused').forEach(x=>x.classList.remove('focused'));
+});
+</script>
+</body>
+</html>

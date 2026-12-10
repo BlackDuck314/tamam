@@ -161,3 +161,19 @@ permissions; notifications on completion/waiting. Adopted:
 - CoS team/coaching roster with objective, evidence, per-Tam notification policy, attention cost
   per outcome, and hire/fire/change suggestions.
 Files: brand/mockups/wireframes-v3.html and v3/step-0..6.png.
+
+## 2026-11-27 (Dubai): spatial working memory becomes the surface (wireframe v4)
+
+After Scott Jenson's KDE 2026 talk (transcribed via Groq Whisper), the surface is re-framed from
+discrete modes/states to ONE continuous spatial field. Three Jenson concepts adopted:
+1. **Spatial memory** — objects live in a loose, organic layout; placement IS memory; drag-to-edge
+   shrinks-and-docks, center = working focus, edge = periphery; "legible at every size, never
+   blur-and-scale." The notch and the focused workspace are THE SAME object at different zoom.
+2. **Associative memory** — the system groups related objects ("this week", "what you need now")
+   so your context is already gathered; you don't reconstruct it.
+3. **Episodic memory** — attention SIGNALS (dwell, mark, dismiss, copy/paste boolean), never content;
+   plain math, privacy by design; feeds the CoS briefings and worth-it ratings.
+Explicitly rejected (Jenson's warning): "understand-the-screen-to-chat-with-it" — a chatbot over a
+frozen desktop is the anti-goal; Tamam's desktop/notch is the memory system, Tams read from it.
+Artifact: brand/mockups/wireframes-v4.html (interactive: click-to-zoom, drag-to-park), served live at
+the shell dev server. Replaces the v3 three-state (ambient/briefing/interrupt) navigation as the model.
