@@ -11,7 +11,9 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r --workspace-concurrency=2 test",
     "arch": "depcruise --config .dependency-cruiser.cjs services packages apps tests",
-    "secrets": "gitleaks detect --no-banner --redact"
+    "secrets": "gitleaks detect --no-banner --redact",
+    "diagram": "likec4 build -o .likec4/build docs/architecture/current",
+    "dev:shell": "pnpm --filter @tamam/shell dev"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
@@ -19,7 +21,8 @@
     "eslint": "^9.39.5",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^3.2.7"
+    "vitest": "^3.2.7",
+    "likec4": "^1.61.1"
   },
   "pnpm": {
     "onlyBuiltDependencies": [

@@ -8,3 +8,5 @@ playwright/.auth/
 coverage/
 .sim-sites/
 dist/
+.likec4/
+npm-debug.log*
