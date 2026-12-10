@@ -177,3 +177,19 @@ Explicitly rejected (Jenson's warning): "understand-the-screen-to-chat-with-it" 
 frozen desktop is the anti-goal; Tamam's desktop/notch is the memory system, Tams read from it.
 Artifact: brand/mockups/wireframes-v4.html (interactive: click-to-zoom, drag-to-park), served live at
 the shell dev server. Replaces the v3 three-state (ambient/briefing/interrupt) navigation as the model.
+
+## 2026-11-27 (Dubai): Censor/Auditor ("Cop") + space↔team decoupling
+
+Security model ("Abu Dhabi police"): three layers — inline censor (quiet-by-default, Jev + local DLP),
+delayed random re-review (weighted-random, variable rate, re-samples in hindsight context), and the
+escalation cop (full assessment → resolution to the principal). Hard rule: no human override of a
+categorically forbidden action (the principal cannot authorize a "hack"); the auditor reports to the
+PRINCIPAL, independent of the CoS/operational Tams; every decision hash-chained. Spec:
+docs/architecture/censor-auditor-spec.md.
+
+Space ↔ team: DECOUPLED (option b). A SPACE = bundle of object-references + the chat + context
+("what we are looking at"); a TEAM = a named set of Tams ("who is here"). Orthogonal: point any
+team at any space without rebuilding either; both switchable/creatable/modifiable. CoS is global,
+never a team member. Object model: Object (file/note/link/chat/flow/deck/source-pointer) vs Bundle
+(=space, a contextual reference-group, not an owning folder); an object may belong to many bundles —
+same pointer model as the brain.
