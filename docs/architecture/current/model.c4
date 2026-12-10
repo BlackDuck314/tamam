@@ -1,0 +1,125 @@
+// Tamam — current architecture (rebuilt 2026-12-10)
+// Living structural truth, likec4 DSL. Pivot from v0 (archived) to: workspace of spaces +
+// teams of Tams, attention-directed notch + sliding sheet, Letta-only runtime, censor/auditor cop.
+//
+// The boundary that matters most: no component below the runtime holds credentials, and every
+// consequential action flows through the cop → broker → policy, with the human principal as the
+// only accountability (but never as an override of a categorically-forbidden action).
+
+model {
+
+  // ── the human ─────────────────────────────────────────────────────────
+  principal = person 'Principal' {
+    description 'The human in command. Accountability + discretionary approvals; the scarce resource.'
+  }
+
+  // ── the product surface (one spatial field) ──────────────────────────
+  workspace = system 'Tamam workspace' {
+    description 'One continuous spatial field: notch → focus area → sliding sheet (Scott Jenson working-memory model).'
+
+    shell = container 'Web shell' {
+      technology 'Vite + React 19 (apps/shell)'
+
+      notch = component 'Notch / attention director' {
+        description 'CoS always-on + specialist Tam roster + team pill. Center=working, edge=periphery.'
+      }
+      sheet = component 'Sliding sheet (chat)' {
+        description 'docked/peek/half/full; auto-peek-then-settle; scope chip = focus → space → brain.'
+      }
+      objectfield = component 'Object field' {
+        description 'Loose spatial memory; associative bundles; click-to-zoom. Spaces are bundles of object-references.'
+      }
+      teamshelf = component 'Team shelf' {
+        description 'Switch/create/modify teams (who is here), decoupled from spaces (what you look at).'
+      }
+    }
+  }
+
+  // ── the runtime (Letta only) ─────────────────────────────────────────
+  runtime = system 'Tams runtime' {
+
+    tamruntime = container 'TamRuntime adapter' {
+      technology 'Letta only (ADR-107 revised)'
+      description 'Thin seam; the workspace never talks to Letta directly.'
+
+      cos = component 'CoS Tam' {
+        description 'One per user; global; oversees specialist Tams; sole interrupter; briefs at agreed cadence.'
+      }
+      specialists = component 'Specialist Tams' {
+        description 'One Letta agent each; scoped tools + memory; a role with a human boss; zero is valid.'
+      }
+    }
+  }
+
+  // ── the brain (memory + knowledge, the source of truth) ──────────────
+  brain = system 'Brain' {
+    dbbrain = database 'Knowledge graph + provenance' {
+      description 'Knowledge store + index; typed pointers to data owned elsewhere; probeable_state vs historical/procedural.'
+    }
+  }
+
+  // ── the security control plane (the "cop") ───────────────────────────
+  security = system 'Censor / Auditor ("cop")' {
+    broker = component 'Prompt/action broker' {
+      description 'Every LLM call + consequential action routes here. allow / transform / confirm / approve / deny.'
+    }
+    inline = component 'Inline censor' {
+      description 'Jev + local DLP first; quiet-by-default; threshold → loud.'
+    }
+    delayed = component 'Delayed random re-review' {
+      description 'Weighted-random, variable-rate re-sampling in hindsight context (action ledger).'
+    }
+    cop = component 'Auditor (cop)' {
+      description 'Reports to the PRINCIPAL only, independent of CoS/Tams. Verdicts are the policy engine\'s, not overlappable.'
+    }
+  }
+
+  // ── systems of record the brain points to (data, owned elsewhere) ────
+  externals = group 'Systems of record (data, not in the brain)' {
+    filesystem = system 'Files / Drive / Git'
+    records = system 'CRM / ERP / LMS / finance'
+    comms = system 'Email / chat / calendar'
+  }
+
+  // ── relationships ────────────────────────────────────────────────────
+  principal -> workspace 'drives'
+  principal -> security 'approves within policy'
+
+  workspace.shell -> runtime.tamruntime 'send / stream / interrupt'
+  runtime.tamruntime -> runtime.cos 'spawn'
+  runtime.tamruntime -> runtime.specialists 'spawn'
+  runtime.cos -> runtime.specialists 'coordinates + coaches'
+
+  runtime.tamruntime -> brain.dbbrain 'read / propose-fact (MCP)'
+  runtime.cos -> brain.dbbrain 'recall + write outcome'
+
+  brain.dbbrain -> externals.filesystem 'points to'
+  brain.dbbrain -> externals.records 'points to'
+  brain.dbbrain -> externals.comms 'points to'
+
+  // the control plane sits in front of everything that talks to a model or acts
+  workspace.sheet -> security.broker 'every prompt'
+  runtime.tamruntime -> security.broker 'every LLM call + action'
+  security.broker -> security.inline 'score (real-time)'
+  security.broker -> security.delayed 're-sample later'
+  security.broker -> security.cop 'escalate above threshold'
+  security.cop -> principal 'propose resolution'
+}
+
+views {
+  view index {
+    title 'Tamam — system context (cop in front of everything, brain as memory)'
+    include principal, workspace, runtime, brain, security, externals
+  }
+
+  view of_workspace of workspace {
+    title 'Workspace → runtime, with the cop gating the seam'
+    include *
+  }
+
+  view cop_in_front {
+    title 'Every model path routes through the broker'
+    include workspace.sheet, runtime.tamruntime,
+      security.broker, security.inline, security.delayed, security.cop, principal
+  }
+}
