@@ -1,48 +1,41 @@
+export type SheetPos = "docked" | "peek" | "half" | "full";
+
 export type TamStatus = "idle" | "working" | "watching" | "needs-you";
-
-export type Autonomy = "watch" | "suggest" | "act-with-approval" | "act-alone";
-
-export type NotifyPolicy =
-  | "all-activity"
-  | "done-and-waiting"
-  | "waiting-only"
-  | "cos-urgent-only"
-  | "none";
 
 export interface Tam {
   id: string;
   name: string;
   role: string;
-  boss: string;
   status: TamStatus;
   badge?: number;
-  autonomy: Autonomy;
-  notify: NotifyPolicy;
-  objective: string;
-  /** minutes of the boss's attention per delivered outcome */
-  attentionPerOutcome: number;
 }
 
-export interface Interruption {
+export interface Team {
   id: string;
-  decision: string;
-  reason: string;
-  deadline: string;
-  owner: "cos";
-  policyRef: string;
+  name: string;
+  tamIds: string[];
 }
 
-export interface BriefingChoice {
+export interface Space {
   id: string;
-  title: string;
-  detail: string;
-  tam: string;
+  name: string;
 }
 
 export interface SpaceObject {
   id: string;
-  type: "agent" | "document" | "source" | "flow" | "media" | "note";
+  type: "document" | "flow" | "source" | "note" | "research" | "decision";
   name: string;
   meta: string;
-  isNew?: boolean;
+  x: number; // percent, for loose spatial placement
+  y: number;
+  size: "lg" | "md" | "sm";
+  bundle: string; // the associative grouping it belongs to (huddle label)
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "tam";
+  text: string;
+  /** what the answer cites / scopes to */
+  scopeNote?: string;
 }

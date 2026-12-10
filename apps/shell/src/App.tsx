@@ -1,69 +1,56 @@
-import { useState } from "react";
-import { TEAM } from "./data/team.js";
+import { useCallback, useMemo, useState } from "react";
+import { OBJECTS, SPACES, TAMS, TEAMS } from "./data/team.js";
 import { TeamNotch } from "./components/TeamNotch.js";
-import { ObjectDesktop } from "./components/ObjectDesktop.js";
-import { Briefing } from "./components/Briefing.js";
-import { InterruptionCard } from "./components/InterruptionCard.js";
-import type { Interruption, SpaceObject } from "./model/types.js";
-
-const OBJECTS: SpaceObject[] = [
-  { id: "tam", type: "agent", name: "L&D Tam", meta: "working · 6/12 slides" },
-  { id: "deck", type: "document", name: "New-joiner AI", meta: "being built", isNew: true },
-  { id: "policy", type: "source", name: "AI policy v3", meta: "pointer" },
-  { id: "quiz", type: "flow", name: "Quiz follow-up", meta: "runs Wed" },
-];
-
-const INTERRUPTION: Interruption = {
-  id: "int-1",
-  decision: "Block the €18,400 supplier payment?",
-  reason: "Releases in 4 min 12s. New bank details arrived 9 minutes ago, outside the 24-hour cooling-off rule. FIN Tam froze it.",
-  deadline: "4m 12s",
-  owner: "cos",
-  policyRef: "rule FIN-7",
-};
+import { TeamShelf } from "./components/TeamShelf.js";
+import { ObjectField } from "./components/ObjectField.js";
+import { Sheet } from "./components/Sheet.js";
 
 export default function App() {
-  const cos = TEAM.find((t) => t.id === "cos")!;
-  const [state, setState] = useState<"ambient" | "briefing" | "interrupt">("ambient");
+  const cos = TAMS.find((t) => t.id === "cos")!;
+  const [teamId, setTeamId] = useState("sales");
+  const [spaceId, setSpaceId] = useState("pipeline");
+  const [focusedId, setFocusedId] = useState<string | null>(null);
+  const [shelfOpen, setShelfOpen] = useState(false);
+  const [teams, setTeams] = useState(TEAMS);
+
+  const team = teams.find((t) => t.id === teamId) ?? teams[0]!;
+  const roster = useMemo(() => team.tamIds.map((id) => TAMS.find((t) => t.id === id)!).filter(Boolean), [team]);
+  const space = SPACES.find((s) => s.id === spaceId)!;
+  const focused = OBJECTS.find((o) => o.id === focusedId) ?? null;
+
+  const switchTeam = useCallback((id: string) => {
+    setTeamId(id);
+    setShelfOpen(false);
+  }, []);
+
+  const newTeam = useCallback(() => {
+    const name = "New team";
+    const t = { id: `t${Date.now()}`, name, tamIds: ["cos"] };
+    setTeams((ts) => [...ts, t]);
+    setTeamId(t.id);
+    setShelfOpen(false);
+  }, []);
+
+  const park = useCallback((id: string, x: number, y: number) => {
+    // placement = memory; a real backend would persist x/y here
+    void x; void y; void id;
+  }, []);
 
   return (
-    <div className="app">
-      <TeamNotch tams={TEAM} coS={cos} />
+    <div className="app v5">
+      <TeamNotch cos={cos} roster={roster} teamName={team.name} onTeamSwitch={() => setShelfOpen((v) => !v)} />
 
-      <div className="rail" aria-label="Spaces">
-        <span className="sp on">Home</span>
-        <span className="sp">New-joiner AI</span>
-        <span className="sp">Invoices</span>
-        <span className="sp add">+</span>
-        <span className="sp brain">Brain</span>
-      </div>
+      {shelfOpen ? (
+        <TeamShelf teams={teams} tams={TAMS} current={teamId} onSelect={switchTeam} onNew={newTeam} onClose={() => setShelfOpen(false)} />
+      ) : null}
 
-      <main className="main">
-        <div className="statebar">
-          <button onClick={() => setState("ambient")} className={state === "ambient" ? "on" : ""}>ambient</button>
-          <button onClick={() => setState("briefing")} className={state === "briefing" ? "on" : ""}>briefing</button>
-          <button onClick={() => setState("interrupt")} className={state === "interrupt" ? "on" : ""}>interrupt</button>
-          <span className="hint">tap to preview each attention state</span>
-        </div>
+      <div className="space-tag">space · <b>{space.name}</b></div>
 
-        {state === "interrupt" ? (
-          <InterruptionCard item={INTERRUPTION} />
-        ) : state === "briefing" ? (
-          <>
-            <div className="hdr"><h1>Morning, Mariam</h1><span>08:30 briefing · next 17:30</span></div>
-            <Briefing choices={[
-              { id: "b1", tam: "L&D Tam", title: "Publish the course after HR + Security review", detail: "L&D sends for both approvals and books Friday 15:00." },
-              { id: "b2", tam: "FIN Tam", title: "Chase the 2 unmatched invoices", detail: "Within supplier-contact policy. Reports tomorrow." },
-              { id: "b3", tam: "CoS", title: "Give the Championship project its own Tam", detail: "You've asked the CoS about it 4 times this week." },
-            ]} />
-          </>
-        ) : (
-          <>
-            <div className="hdr"><h1>New-joiner AI course</h1><span>2 Tams active here</span></div>
-            <ObjectDesktop objects={OBJECTS} />
-          </>
-        )}
-      </main>
+      <ObjectField objects={OBJECTS} focusedId={focusedId} onFocus={(id) => setFocusedId((cur) => (cur === id ? null : id))} onPark={park} />
+
+      <Sheet focusedName={focused?.name ?? null} spaceName={space.name} onSend={() => {}} />
+
+      <div className="legend">click object → <b>focus</b> · click team pill → <b>switch team</b> · drag the sheet's grip ↔ <b>more/less chat</b> · double-click sheet → <b>full</b></div>
     </div>
   );
 }
