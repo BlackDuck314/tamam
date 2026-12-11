@@ -37,3 +37,8 @@ never committed. `.env.example` is the only env file tracked.
 - [ ] api.Dockerfile (AppServerTam + cop)
 - [ ] prove cell on social02
 - [ ] deploy to Kiruna
+
+## Provider note (confirmed)
+DeepSeek is env-configured: the bundle maps `deepseek` → `DEEPSEEK_API_KEY` (letta.js). No `connect`
+flow needed — just set `DEEPSEEK_API_KEY` in the cell (compose `.env`). Proven live: a cell turn
+streamed `"cell-ready"` with the key set.
