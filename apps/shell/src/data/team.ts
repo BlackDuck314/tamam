@@ -1,15 +1,15 @@
 import type { Space, SpaceObject, Tam, Team } from "../model/types.js";
 
 export const TAMS: Tam[] = [
-  { id: "cos", name: "CoS", role: "chief of staff · in command", status: "needs-you" },
-  { id: "ld", name: "L&D", role: "learning & development", status: "working", badge: 2 },
-  { id: "fin", name: "FIN", role: "finance", status: "idle" },
-  { id: "sec", name: "SEC", role: "security", status: "watching" },
-  { id: "sales", name: "S", role: "sales", status: "idle" },
-  { id: "mkt", name: "M", role: "marketing", status: "idle" },
-  { id: "lead", name: "L", role: "lead management", status: "idle" },
-  { id: "res", name: "R", role: "research", status: "working" },
-  { id: "eng", name: "E", role: "engineering", status: "idle" },
+  { id: "cos", name: "CoS", role: "chief of staff · in command", status: "needs-you", hue: 42 },
+  { id: "ld", name: "L&D", role: "learning & development", status: "working", badge: 2, hue: 210 },
+  { id: "fin", name: "FIN", role: "finance", status: "idle", hue: 158 },
+  { id: "sec", name: "SEC", role: "security", status: "watching", hue: 352 },
+  { id: "sales", name: "S", role: "sales", status: "idle", hue: 18 },
+  { id: "mkt", name: "M", role: "marketing", status: "idle", hue: 268 },
+  { id: "lead", name: "L", role: "lead management", status: "idle", hue: 92 },
+  { id: "res", name: "R", role: "research", status: "working", hue: 30 },
+  { id: "eng", name: "E", role: "engineering", status: "idle", hue: 200 },
 ];
 
 export const TEAMS: Team[] = [

@@ -15,7 +15,7 @@ export function TeamNotch({
 }) {
   return (
     <div className="notch">
-      <span className="face">{cos.name.slice(0, 1)}</span>
+      <span className="face" style={cos.hue != null ? { background: `hsl(${cos.hue} 42% 38%)` } : undefined}>{cos.name.slice(0, 1)}</span>
       <span className="t">
         {cos.name} Tam
         <small>{cos.role}</small>
@@ -25,9 +25,12 @@ export function TeamNotch({
       </button>
       <span className="faces">
         {roster.map((t) => (
-          <span key={t.id} className={`f ${t.status}`} title={`${t.name} · ${STATUS_LABEL[t.status]}`}>
+          <span key={t.id}
+            className={`f ${t.status}`}
+            style={t.hue != null ? { background: `hsl(${t.hue} 42% 38%)`, color: "#fff" } : undefined}
+            title={`${t.name} · ${STATUS_LABEL[t.status]}`}>
             {t.name.slice(0, 1)}
-            {t.badge ? <b className="badge">{t.badge}</b> : null}
+            {t.badge ? <b className={`badge ${t.status === "needs-you" ? "needs-you" : ""}`}>{t.badge}</b> : null}
           </span>
         ))}
         <span className="f add" aria-hidden="true">+</span>

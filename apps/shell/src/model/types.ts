@@ -8,6 +8,8 @@ export interface Tam {
   role: string;
   status: TamStatus;
   badge?: number;
+  /** a per-Tam identity hue (deg) — the ONLY place "free" color lives (design rule: color in avatars, not chrome) */
+  hue?: number;
 }
 
 export interface Team {

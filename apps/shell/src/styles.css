@@ -97,3 +97,11 @@ body { font: 13px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; 
 /* ---- legend ---- */
 .legend { position: fixed; bottom: 8px; left: 12px; max-width: 300px; font-size: 10px; color: var(--dim); z-index: 60; line-height: 1.35; }
 .legend b { color: var(--t-ink); }
+
+/* ---- semantic color (the first color in the chrome) ---- */
+/* urgent = the live decision + interrupt; sealed = done/verified; needs-you = quiet waiting */
+.obj.decision { border-color: var(--t-urgent); }
+.obj.decision .ty { color: var(--t-urgent); }
+.obj.decision .nm { font-weight: 700; }
+.f.needs-you .badge.needs-you, .notch .face[style*="hsl"] { box-shadow: 0 0 0 1.5px var(--t-urgent); }
+.notch .f.needs-you { outline: 1.5px solid var(--t-urgent); outline-offset: 1px; }
