@@ -15,7 +15,8 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 
 ## Column: In progress (this sprint)
 - S1-06 cop escalation modal (S3-02) (M · ~EPIC-COP · daedalus)
-- Color UX: wire urgent/sealed + Tam identity colors (S · ~EPIC-SURFACE · daedalus)
+- Color UX: wire urgent/sealed + Tam identity colors (S · ~EPIC-SURFACE · daedalus) — DONE, see below
+- [DECISION] EPIC-BRAIN fork: reuse estate engine (A) vs purpose-built (B) vs schema-only (C) · ~dante · BLOCKED
 
 ## Column: Done
 - S1-01 skin system + Ledger default (done · 5f6088f/6d5c08c)
@@ -25,6 +26,8 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 - S2-05 recipe engine (done · 8b4b738)
 - S5 adapters (done · 831f93c)
 - epics.md + backlog-v1.md (done)
+- Color UX (S1) — Tam identity hues + urgent/sealed (done · 17b8b4b)
+- EPIC-DEPLOY letta leg — pinned image builds, own backend, own agents Tam-CoS/Tam-LD, auth App Server, DeepSeek, streams "cell-ready" (done · 4d513ab/bd4c040)
 
 ## Definition of done (uniform)
 1. Real (not mocked) where the card says so; 2. typecheck + tests green; 3. committed as Daedalus;
