@@ -28,3 +28,22 @@ _(empty — nothing yet)_
   invariants still hold. BLOCKED the shell→runtime wiring on this until Dante weighs in (it's cheap to decide,
   expensive to redo).
 - Meanwhile I proceeded on NON-DEPENDENT work (inline censor, cop modal, recipes model, simulated adapters).
+
+### 2026-12-11 (~04:15 UTC) — consolidated: what Daedalus needs from Dante on return
+**A. Runtime port (the one real fork, blocks the Tams).** Extend the old `@tamam/tam-runtime-port`
+(thread-centric, single-Tam) to the new model (teams-of-Tams + spaces + the sheet stream), keeping
+its normalize/propose_action invariants — OR write a v2 port and let the old one be legacy.
+My rec: EXTEND. One word ("extend"/"v2") unblocks S1-03/04.
+
+**B. Visual pass needs your eyes + a vision model.** Rive Tam avatar art (joint), and the exact
+token hexes for Ledger/Graphite/Foundry/Dusk. I'll switch /model to a vision model when you want
+the QA done together.
+
+**C. Confirm the low-stakes calls I already made (all reversible):**
+- Tam identity = separate Letta agents per Tam (CoS + specialists).
+- Ledger = default skin; Graphite/Foundry/Dusk ship alongside.
+- Conservative delayed-re-review launch (credential/external-send/LLM-action only).
+- Briefing = morning + evening.
+
+**D. Demo format (for the 28-Dec milestone):** recorded video vs. live walkthrough? (Affects S5
+polish effort.) Deferred until the canary runs.

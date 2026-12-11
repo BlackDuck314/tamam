@@ -78,3 +78,13 @@ integration (S5), not the individual surfaces.
 - **High**: (a) exact "real vs simulated" line for steps 3/8/9 if the stub depth matters to judging;
   (b) whether the demo is a recorded video vs a live walkthrough; (c) any model/host decision beyond
   "DeepSeek on this host." → logged, asked when Dante returns.
+
+## Next-steps (pinned 2026-12-11 ~04:15, for the next working session)
+Ordered, with what blocks what:
+1. **S1-03/04 — TamRuntime wiring** — BLOCKED on port decision (see decision-log A). This is the
+   critical path: nothing "runs" until the shell talks to a real CoS + specialist Tam.
+2. **S1-06 finish — cop escalation modal (S3-02)** — compose local DLP (done) + Jev judge + the
+   modal against the broker; independent of (1).
+3. **S2-01..04 — editors** — document MODEL is done (d92d474); do table/chart/flow models, then the
+   React views in apps/shell (skin-token driven).
+4. **S5 — canary run-through** — unblocks once (1)+(3) land; uses recipes (8b4b738) + adapters (831f93c).
