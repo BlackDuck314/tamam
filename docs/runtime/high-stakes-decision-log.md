@@ -55,3 +55,10 @@ polish effort.) Deferred until the canary runs.
   own brain engine (fresh scoped tenant) + own Letta App Server (CoS + specialist Tams) + own API/cop.
   Shell points at it over AppServerTam. Estate = dev tooling only.
 - Direction: "propose with logic and common sense" — I had over-offered optional reuse; self-contained is the answer.
+
+### 2026-12-11 (~13:55 UTC) — Deployment target DECIDED (Dante)
+- Host: **Kiruna** (100.96.253.17). Shape: **Docker Compose stack** (one cell, private network):
+  tamam-postgres (brain store) + tamam-brain (knowledge engine, scoped tenant) + tamam-letta
+  (own App Server, CoS + specialist Tams, model routing → DeepSeek) + tamam-api (AppServerTam seam + cop).
+- Sequence: build + prove the cell on social02 FIRST (build/verification only), then `docker compose
+  up -d` on Kiruna verbatim. Repo source of truth: deploy/compose.yaml (to be written).
