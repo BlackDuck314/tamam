@@ -1,3 +1,4 @@
+CREATE EXTENSION IF NOT EXISTS vector;
 -- Tamam brain kernel — migration 0002: recall vectors on nodes.
 -- Schema-agnostic embeddings so recall works for any node kind the user creates.
 

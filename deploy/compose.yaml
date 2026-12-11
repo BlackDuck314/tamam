@@ -12,7 +12,7 @@ name: tamam
 
 services:
   tamam-postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_DB: continuous_claude
       POSTGRES_USER: tamam
