@@ -54,3 +54,18 @@ If/when the boss-dashboard (canary step 12) needs *accurate* text-to-SQL over re
 NVIDIA Auto Ontology as ONE scoped service via MCP — it complements the brain (memory) with a
 semantic map over structured data (calculation rules, lineage, trust of numbers). Never a brain
 replacement; the brain still owns the pointer "the dashboard lives here".
+
+## EPIC-DEPLOY — self-contained cell (Kiruna)
+One Docker Compose cell on Kiruna: tamam-postgres + tamam-brain + tamam-letta + tamam-api, private
+network, nothing shared with the engineer's Letta or the estate ai-staff brain. Prove locally first,
+then `docker compose up -d` on Kiruna verbatim.
+- Accept: `deploy/compose.yaml` is the single source of truth; the letta leg boots, creates its own
+  agents, serves over AppServerTam with capability-token auth, and streams a real turn.
+
+## EPIC-BRAIN — OPEN DECISION: reuse estate engine vs purpose-built
+[OPEN, consequential — Dante to decide] The estate brain is NOT self-contained: it imports
+`ai-staff/src/zteam` and runs 201 migrations into `continuous_claude`. Options: (A) reuse that
+engine into a fresh DB (fast, but couples Tamam to ai-staff internals), (B) write a purpose-built
+minimal brain (nodes/edges/trust tiers/pointers/embeddings, reusing the *patterns* not the code —
+slower, actually "ours"), (C) copy the schema (201 migrations) but write a thin own engine.
+Recommendation: **B, built thin**. Blocked until Dante picks.
