@@ -47,3 +47,11 @@ the QA done together.
 
 **D. Demo format (for the 28-Dec milestone):** recorded video vs. live walkthrough? (Affects S5
 polish effort.) Deferred until the canary runs.
+
+### 2026-12-11 (~13:45 UTC) — Self-contained Tamam cell (decided with Dante)
+- Dante: Tams get their OWN server, OWN brain, fully self-contained — no tether to Daedalus's brain /
+  the estate `ai-staff` brain. A tether is bad on security + cleanliness + originality.
+- Architecture (recorded in model.c4): ONE Tamam server (Docker cell) = own Postgres (brain store) +
+  own brain engine (fresh scoped tenant) + own Letta App Server (CoS + specialist Tams) + own API/cop.
+  Shell points at it over AppServerTam. Estate = dev tooling only.
+- Direction: "propose with logic and common sense" — I had over-offered optional reuse; self-contained is the answer.

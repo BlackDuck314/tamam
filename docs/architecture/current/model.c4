@@ -1,10 +1,10 @@
-// Tamam — current architecture (rebuilt 2026-12-10)
-// Living structural truth, likec4 DSL. Pivot from v0 (archived) to: workspace of spaces +
-// teams of Tams, attention-directed notch + sliding sheet, Letta-only runtime, censor/auditor cop.
+// Tamam — current architecture (living truth, likec4 DSL). Updated 2026-12-11.
 //
-// The boundary that matters most: no component below the runtime holds credentials, and every
-// consequential action flows through the cop → broker → policy, with the human principal as the
-// only accountability (but never as an override of a categorically-forbidden action).
+// KEY CHANGE (2026-12-11, Dante): EVERYTHING is SELF-CONTAINED on ONE Tamam server. No tether to
+// the engineer's own Letta/brain. One Docker cell = own Postgres (brain store) + own brain engine
+// (fresh, scoped tenant) + own Letta App Server (the CoS + specialist Tams) + own API/cop. The
+// shell points at that cell over AppServerTam. At runtime Tamam is a closed cell; the estate is
+// dev tooling only.
 
 specification {
   element person
@@ -43,86 +43,88 @@ model {
     }
   }
 
-  // ── the runtime (Letta only) — each Tam is a running agent (a container) ──
-  runtime = system 'Tams runtime' {
-    description 'Letta only (ADR-107 revised); the brain is memory.'
+  // ── THE TAMAM SERVER (one self-contained cell) ───────────────────────
+  tamam = system 'Tamam server (self-contained)' {
+    description 'One Docker cell on the target host. Nothing shared with the engineer or the estate brain.'
 
-    tamruntime = container 'TamRuntime adapter' {
-      technology 'Letta App Server'
-      description 'Thin seam; the workspace never talks to Letta directly.'
+    brain = container 'Tamam brain (scoped tenant)' {
+      technology 'Postgres knowledge graph + provenance'
+      dbbrain = component 'Knowledge graph + provenance' {
+        description 'Product knowledge only: roles, policies, spaces, facts. Typed pointers to data owned elsewhere.'
+      }
     }
-    cos = container 'CoS Tam' {
-      description 'One per user; global; oversees specialist Tams; sole interrupter; briefs at agreed cadence.'
+
+    letta = container 'Letta App Server (own install)' {
+      technology 'Letta App Server · model routing → DeepSeek'
+      cos = component 'CoS Tam' {
+        description 'One per user; global; oversees specialists; sole interrupter; briefs at agreed cadence.'
+      }
+      specialists = component 'Specialist Tams' {
+        description 'One Letta agent each; scoped tools + memory; a role with a human boss.'
+      }
     }
-    specialists = container 'Specialist Tams' {
-      description 'One Letta agent each; scoped tools + memory; a role with a human boss; zero is valid.'
+
+    api = container 'API + cop (runtime device)' {
+      technology 'AppServerTam adapter + broker'
+      seam = component 'TamRuntime seam' {
+        description 'The shell talks here over AppServerTam; never to Letta directly.'
+      }
+      controlplane = component 'Cop control plane' {
+        broker = component 'Prompt/action broker' {
+          description 'allow / transform / confirm / approve / deny.'
+        }
+        inline = component 'Inline censor' {
+          description 'local DLP first (offline), then Jev; quiet-by-default.'
+        }
+        delayed = component 'Delayed random re-review' {
+          description 'weighted-random, variable-rate, hindsight context.'
+        }
+        cop = component 'Auditor (cop)' {
+          description 'Reports to the PRINCIPAL only; no human override of forbidden actions.'
+        }
+      }
     }
   }
 
-  // ── the brain (memory + knowledge, the source of truth) ──────────────
-  brain = system 'Brain' {
-    dbbrain = database 'Knowledge graph + provenance' {
-      description 'Knowledge store + index; typed pointers to data owned elsewhere; probeable_state vs historical/procedural.'
-    }
-  }
-
-  // ── the security control plane (the "cop") ───────────────────────────
-  security = system 'Censor / Auditor ("cop")' {
-
-    controlplane = container 'Control plane' {
-      broker = component 'Prompt/action broker' {
-        description 'Every LLM call + consequential action routes here. allow / transform / confirm / approve / deny.'
-      }
-      inline = component 'Inline censor' {
-        description 'Jev + local DLP first; quiet-by-default; threshold → loud.'
-      }
-      delayed = component 'Delayed random re-review' {
-        description 'Weighted-random, variable-rate re-sampling in hindsight context (action ledger).'
-      }
-      cop = component 'Auditor (cop)' {
-        description 'Reports to the PRINCIPAL only, independent of CoS/Tams. Verdicts are the policy engine\'s, not overlappable.'
-      }
-    }
-  }
-
-  // ── systems of record the brain points to (data, owned elsewhere) ────
+  // ── systems of record the brain points to (data owned elsewhere) ────
   filesystem = system 'Files / Drive / Git'
   records = system 'CRM / ERP / LMS / finance'
   comms = system 'Email / chat / calendar'
 
   // ── relationships ────────────────────────────────────────────────────
   principal -> workspace.shell 'drives'
-  principal -> security.controlplane.cop 'approves within policy'
+  principal -> tamam.api.controlplane.cop 'approves within policy'
 
-  workspace.shell -> runtime.tamruntime 'send / stream / interrupt'
-  runtime.tamruntime -> runtime.cos 'spawn'
-  runtime.tamruntime -> runtime.specialists 'spawn'
-  runtime.cos -> runtime.specialists 'coordinates + coaches'
+  workspace.shell -> tamam.api.seam 'send / stream / interrupt (AppServerTam)'
+  tamam.api.seam -> tamam.letta.cos 'spawn / message'
+  tamam.api.seam -> tamam.letta.specialists 'spawn / message'
+  tamam.letta.cos -> tamam.letta.specialists 'coordinates + coaches'
 
-  runtime.cos -> brain.dbbrain 'recall + write outcome'
-  runtime.specialists -> brain.dbbrain 'recall + write outcome'
+  tamam.letta.cos -> tamam.brain.dbbrain 'recall + propose-fact'
+  tamam.letta.specialists -> tamam.brain.dbbrain 'recall + propose-fact'
 
-  brain.dbbrain -> filesystem 'points to'
-  brain.dbbrain -> records 'points to'
-  brain.dbbrain -> comms 'points to'
+  tamam.brain.dbbrain -> filesystem 'points to'
+  tamam.brain.dbbrain -> records 'points to'
+  tamam.brain.dbbrain -> comms 'points to'
 
-  // the control plane sits in front of everything that talks to a model or acts
-  workspace.shell.sheet -> security.controlplane.broker 'every prompt'
-  runtime.tamruntime -> security.controlplane.broker 'every LLM call + action'
-  security.controlplane.broker -> security.controlplane.inline 'score (real-time)'
-  security.controlplane.broker -> security.controlplane.delayed 're-sample later'
-  security.controlplane.broker -> security.controlplane.cop 'escalate above threshold'
-  security.controlplane.cop -> principal 'propose resolution'
+  // the cop sits in front of every model call / action, INSIDE the cell
+  workspace.shell.sheet -> tamam.api.controlplane.broker 'every prompt'
+  tamam.letta.cos -> tamam.api.controlplane.broker 'every LLM call + action'
+  tamam.letta.specialists -> tamam.api.controlplane.broker 'every LLM call + action'
+  tamam.api.controlplane.broker -> tamam.api.controlplane.inline 'score (real-time)'
+  tamam.api.controlplane.broker -> tamam.api.controlplane.delayed 're-sample later'
+  tamam.api.controlplane.broker -> tamam.api.controlplane.cop 'escalate above threshold'
+  tamam.api.controlplane.cop -> principal 'propose resolution'
 }
 
 views {
   view index {
-    title 'Tamam — system context (cop in front of everything, brain as memory)'
-    include *
+    title 'Tamam — self-contained cell (own brain + own Letta + own cop), shell points at it'
+    include principal, workspace, tamam, filesystem, records, comms
   }
 
-  view of_workspace of workspace {
-    title 'Workspace → runtime, with the cop gating the seam'
+  view cell of tamam {
+    title 'Inside the Tamam server: brain · Letta Tams · cop, all isolated'
     include *
   }
 }
