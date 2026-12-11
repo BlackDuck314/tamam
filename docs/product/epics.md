@@ -48,3 +48,9 @@ Chat-drawn flow editor; simulate (nothing sends); publish; objective-nudge; alwa
 HRMS / helpdesk / LMS / compliance / BI ports — simulated for the canary, real later.
 - Serves: 1, 3, 8–9, 12.
 - Accept: every external side-effect goes through a typed adapter (simulated, swappable).
+
+## EPIC-ANALYTICS (future, optional) — governed numbers
+If/when the boss-dashboard (canary step 12) needs *accurate* text-to-SQL over real data, integrate
+NVIDIA Auto Ontology as ONE scoped service via MCP — it complements the brain (memory) with a
+semantic map over structured data (calculation rules, lineage, trust of numbers). Never a brain
+replacement; the brain still owns the pointer "the dashboard lives here".
