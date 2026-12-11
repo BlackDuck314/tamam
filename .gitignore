@@ -10,3 +10,4 @@ coverage/
 dist/
 .likec4/
 npm-debug.log*
+deploy/.env

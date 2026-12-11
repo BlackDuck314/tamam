@@ -1,0 +1,79 @@
+# Tamam — self-contained deployment cell (Kiruna)
+#
+# ONE cell, private network, shared with nothing. Source of truth for the Tamam runtime.
+#   tamam-postgres — brain store (fresh, scoped, EMPTY continuous_claude schema)
+#   tamam-brain    — knowledge-graph engine (recall / propose_fact / promotion), own ADMIN_URL
+#   tamam-letta    — Letta App Server (own data dir + agents: CoS + specialists), model → DeepSeek
+#   tamam-api      — the runtime device: AppServerTam seam (shell endpoint) + the cop (DLP/broker/auditor)
+#
+# Establ. nothing here touches the estate ai-staff brain, the engineer's Letta, or bigset-db.
+
+name: tamam
+
+services:
+  tamam-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: continuous_claude
+      POSTGRES_USER: tamam
+      POSTGRES_PASSWORD: ${TAMAM_DB_PASSWORD:-tamam-dev-password}
+    volumes:
+      - tamam-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tamam -d continuous_claude"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [tamam]
+
+  tamam-brain:
+    # Built from our code (docs/architecture/current), not a pulled image: the knowledge engine
+    # + the rehearsed migration chain run against an EMPTY continuous_claude. See deploy/README.md.
+    build:
+      context: ../
+      dockerfile: deploy/brain.Dockerfile
+    environment:
+      ADMIN_URL: postgresql://tamam:${TAMAM_DB_PASSWORD:-tamam-dev-password}@tamam-postgres:5432/continuous_claude
+    depends_on:
+      tamam-postgres:
+        condition: service_healthy
+    networks: [tamam]
+
+  tamam-letta:
+    # Reproducible: node:22 + pinned letta-code (the exact version proven live: 0.34.98).
+    build:
+      context: .
+      dockerfile: letta.Dockerfile
+    command: ["letta", "server", "--listen", "ws://0.0.0.0:8283"]
+    environment:
+      DISABLE_AUTOUPDATER: "1"
+      # DeepSeek key/vault refs resolved inside the cell; never in config.
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    volumes:
+      - tamam-letta-data:/root/.letta
+    ports:
+      - "8283:8283"
+    depends_on:
+      - tamam-brain
+    networks: [tamam]
+
+  tamam-api:
+    # The runtime device: AppServerTam seam the shell calls + the cop. Built from services/tam-runtime.
+    build:
+      context: ../
+      dockerfile: deploy/api.Dockerfile
+    environment:
+      TAMAM_LEtta_URL: ws://tamam-letta:8283/ws
+    ports:
+      - "8284:8284"
+    depends_on:
+      - tamam-letta
+    networks: [tamam]
+
+volumes:
+  tamam-pgdata:
+  tamam-letta-data:
+
+networks:
+  tamam:
+    driver: bridge
