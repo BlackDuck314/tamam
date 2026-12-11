@@ -67,3 +67,10 @@ polish effort.) Deferred until the canary runs.
 Dante: 'c is migrate the brain, not the existing ai-staff. The brain is GLOBAL and should adapt to any Tamam structure the user creates, not hardcoded to my ai-staff setup.'
 
 Corrected meaning: extract the brain KERNEL (generic graph: knowledge_nodes/edges + brain_spine trust tiers + hash-chained audit + pointers + embeddings) as its OWN generic schema + thin engine, with NO ai-staff tenant/RLS/federation/harness coupling. The graph is domain-agnostic: a Tamam user's teams/spaces/facts are typed nodes/edges, not a hardcoded domain model. NOT 'copy the 201 migrations' (that's the ai-staff instance), NOT 'import ai-staff zteam' (that's the monolith it was wrongly built inside).
+
+### 2026-12-11 (~18:55 UTC) — name collision found (flag, not block)
+A pre-existing `services/brain` (old S1-07 scaffold: REST + read-only MCP + Totul directory sync)
+already claimed the package name `@tamam/brain`. My new generic kernel should NOT squat the same
+name; I put the kernel in `packages/brain` as a SEPARATE `@tamam/brain-kernel` (or rename the
+legacy one). Flagged for a cleanup pass: the legacy `services/brain` is pre-pivot (Totul-specific
+directory sync) and belongs in the archive. Not blocking the kernel build.

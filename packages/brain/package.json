@@ -1,0 +1,14 @@
+{
+  "name": "@tamam/brain-kernel",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The generic, global brain kernel: domain-agnostic graph (nodes/edges + trust tiers + hash-chained spine + pointers + embeddings). Adapts to any Tamam structure; no ai-staff coupling.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
