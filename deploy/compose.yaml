@@ -44,13 +44,13 @@ services:
     build:
       context: .
       dockerfile: letta.Dockerfile
-    command: ["letta", "server", "--listen", "ws://0.0.0.0:8283"]
     environment:
       DISABLE_AUTOUPDATER: "1"
       # DeepSeek key/vault refs resolved inside the cell; never in config.
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     volumes:
       - tamam-letta-data:/root/.letta
+      - tamam-ws-token:/run/tamam
     ports:
       - "8283:8283"
     depends_on:
@@ -73,6 +73,7 @@ services:
 volumes:
   tamam-pgdata:
   tamam-letta-data:
+  tamam-ws-token:
 
 networks:
   tamam:
