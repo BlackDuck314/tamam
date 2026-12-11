@@ -68,7 +68,7 @@ then `docker compose up -d` on Kiruna verbatim.
 engine into a fresh DB (fast, but couples Tamam to ai-staff internals), (B) write a purpose-built
 minimal brain (nodes/edges/trust tiers/pointers/embeddings, reusing the *patterns* not the code —
 slower, actually "ours"), (C) copy the schema (201 migrations) but write a thin own engine.
-DECIDED 2026-12-11: **C** — reuse the 201-migration SCHEMA, write a thin own engine (trust/recall/write) over it. Own logic, proven shape, no ai-staff engine import.
+DECIDED 2026-12-11: **C** — extract the brain KERNEL as a GENERIC, global mechanism: a domain-agnostic graph (nodes/edges + trust tiers + hash-chained spine + pointers + embeddings) that adapts to any Tamam user structure, with NO ai-staff tenant/RLS/federation coupling. Thin own engine over a minimal own schema (NOT the 201 ai-staff migrations; NOT the ai-staff monolith).
 
 ## EPIC-COP (extended) — JIT credential authorization
 No standing credentials for Tams. Approve → Infisical issues scoped+TLL JIT secret → Tam acts →

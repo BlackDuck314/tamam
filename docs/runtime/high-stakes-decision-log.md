@@ -63,5 +63,7 @@ polish effort.) Deferred until the canary runs.
 - Sequence: build + prove the cell on social02 FIRST (build/verification only), then `docker compose
   up -d` on Kiruna verbatim. Repo source of truth: deploy/compose.yaml (to be written).
 
-### 2026-12-11 (~15:00 UTC) — EPIC-BRAIN fork DECIDED: C
-Dante: 'c'. Reuse the 201-migration SCHEMA (proven shape: trust tiers, provenance, probeable_state, embeddings) into a fresh scoped DB; write a THIN OWN ENGINE over it (recall/remember/trust), not importing ai-staff's zteam/brain_first. Own logic, self-contained.
+### 2026-12-11 (~15:15 UTC) — EPIC-BRAIN fork DECIDED: C, CLARIFIED
+Dante: 'c is migrate the brain, not the existing ai-staff. The brain is GLOBAL and should adapt to any Tamam structure the user creates, not hardcoded to my ai-staff setup.'
+
+Corrected meaning: extract the brain KERNEL (generic graph: knowledge_nodes/edges + brain_spine trust tiers + hash-chained audit + pointers + embeddings) as its OWN generic schema + thin engine, with NO ai-staff tenant/RLS/federation/harness coupling. The graph is domain-agnostic: a Tamam user's teams/spaces/facts are typed nodes/edges, not a hardcoded domain model. NOT 'copy the 201 migrations' (that's the ai-staff instance), NOT 'import ai-staff zteam' (that's the monolith it was wrongly built inside).
