@@ -15,8 +15,9 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 
 ## Column: In progress (this sprint)
 - S1-06 cop escalation modal (S3-02) (M · ~EPIC-COP · daedalus)
+- EPIC-BRAIN kernel wiring into the cell (BrainStore in tamam-brain container + recall into Tams) (M · ~EPIC-BRAIN · daedalus)
 - Color UX: wire urgent/sealed + Tam identity colors (S · ~EPIC-SURFACE · daedalus) — DONE, see below
-- EPIC-BRAIN build (C): copy 201-migration schema, thin own engine (trust/recall/write) · ~daedalus · in progress
+- EPIC-BRAIN build (C): copy 201-migration schema, thin own engine · DONE — generic kernel + live pg proof (f12f7f7)
 
 ## Column: Done
 - S1-01 skin system + Ledger default (done · 5f6088f/6d5c08c)
