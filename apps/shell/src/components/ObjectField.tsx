@@ -1,44 +1,48 @@
 import type { SpaceObject } from "../model/types.js";
 
+/**
+ * The object field. Layout model:
+ *  - Each bundle is a HUDDLE (a labelled frame) laid out in a column on the field.
+ *  - Objects flow INSIDE their huddle (no absolute positioning — otherwise they escape and stack).
+ *  - Only free-standing objects (bundle === "loose") are positioned absolutely by their own x/y.
+ * This keeps "associative grouping" visible without the two layout systems fighting each other.
+ */
 export function ObjectField({
   objects,
   focusedId,
   onFocus,
-  onPark,
 }: {
   objects: SpaceObject[];
   focusedId: string | null;
   onFocus: (id: string) => void;
-  onPark: (id: string, x: number, y: number) => void;
 }) {
-  // Group objects into bundles (associative memory: the system regrouped them)
   const bundles = new Map<string, SpaceObject[]>();
   for (const o of objects) {
-    if (!bundles.has(o.bundle)) bundles.set(o.bundle, []);
-    bundles.get(o.bundle)!.push(o);
+    const key = o.bundle || "loose";
+    if (!bundles.has(key)) bundles.set(key, []);
+    bundles.get(key)!.push(o);
   }
+  const grouped = [...bundles.entries()].filter(([k]) => k !== "loose");
+  const loose = bundles.get("loose") ?? [];
 
   return (
     <div className="field">
       <div className="zone edge" />
       <div className="zone center" />
 
-      {[...bundles.entries()].map(([label, items], bi) => {
-        const x0 = 6 + bi * 2;
-        const y0 = 16 + bi * 30;
-        return (
-          <div key={label} className="huddle" style={{ left: `${x0}%`, top: `${y0}%` }}>
-            <span className="lbl">associative · {label}</span>
+      {grouped.map(([label, items], i) => (
+        <section key={label} className={`huddle huddle-${i}`} aria-label={`group: ${label}`}>
+          <span className="lbl">associative · {label}</span>
+          <div className="huddle-items">
             {items.map((o) => (
-              <ObjectCard key={o.id} obj={o} focused={focusedId === o.id} onFocus={onFocus} onPark={onPark} />
+              <ObjectCard key={o.id} obj={o} focused={focusedId === o.id} onFocus={onFocus} />
             ))}
           </div>
-        );
-      })}
+        </section>
+      ))}
 
-      {/* the urgent decision sits outside bundles, near the notch's natural path */}
-      {objects.filter((o) => o.bundle === "urgent").map((o) => (
-        <ObjectCard key={o.id} obj={o} focused={focusedId === o.id} onFocus={onFocus} onPark={onPark} />
+      {loose.map((o) => (
+        <ObjectCard key={o.id} obj={o} focused={focusedId === o.id} onFocus={onFocus} loose />
       ))}
     </div>
   );
@@ -48,20 +52,29 @@ function ObjectCard({
   obj,
   focused,
   onFocus,
-  onPark,
+  loose,
 }: {
   obj: SpaceObject;
   focused: boolean;
   onFocus: (id: string) => void;
-  onPark: (id: string, x: number, y: number) => void;
+  loose?: boolean;
 }) {
+  const cls = ["obj", obj.size, focused ? "focused" : "", loose ? "loose" : ""].filter(Boolean).join(" ");
   return (
     <div
-      className={`obj ${obj.size} ${focused ? "focused" : ""}`}
-      style={focused ? undefined : { left: `${obj.x}%`, top: `${obj.y}%` }}
+      className={cls}
+      style={loose && !focused ? { left: `${obj.x}%`, top: `${obj.y}%` } : undefined}
+      role="button"
+      tabIndex={0}
       onClick={(e) => {
         e.stopPropagation();
         onFocus(obj.id);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onFocus(obj.id);
+        }
       }}
     >
       <span className="ty">{obj.type === "source" ? "source ↗" : obj.type}</span>

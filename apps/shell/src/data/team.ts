@@ -25,10 +25,13 @@ export const SPACES: Space[] = [
 ];
 
 export const OBJECTS: SpaceObject[] = [
-  { id: "doc", type: "document", name: "New-joiner AI course", meta: "L&D · 6/12 slides", x: 6, y: 56, size: "lg", bundle: "this week" },
-  { id: "flow", type: "flow", name: "Quiz follow-up", meta: "runs Wed · 4/5 pass", x: 82, y: 22, size: "md", bundle: "this week" },
-  { id: "policy", type: "source", name: "AI policy v3", meta: "pointer", x: 86, y: 72, size: "sm", bundle: "this week" },
-  { id: "research", type: "research", name: "What to teach", meta: "3 sources · 2 flagged", x: 8, y: 20, size: "md", bundle: "this week" },
-  { id: "note", type: "note", name: "5 things to know", meta: "", x: 10, y: 40, size: "sm", bundle: "this week" },
-  { id: "decision", type: "decision", name: "Block the €18,400 supplier payment?", meta: "FIN froze · releases 4m 12s · FIN-7", x: 40, y: 8, size: "md", bundle: "urgent" },
+  // "needs you" — the live decision lives in its own group, never duplicated
+  { id: "decision", type: "decision", name: "Block the €18,400 supplier payment?", meta: "FIN froze · releases 4m 12s · FIN-7", x: 0, y: 0, size: "md", bundle: "needs you" },
+  // "this week" — the working set for the course
+  { id: "doc", type: "document", name: "New-joiner AI course", meta: "L&D · 6/12 slides", x: 0, y: 0, size: "lg", bundle: "this week" },
+  { id: "research", type: "research", name: "What to teach", meta: "3 sources · 2 flagged", x: 0, y: 0, size: "md", bundle: "this week" },
+  { id: "note", type: "note", name: "5 things to know", meta: "", x: 0, y: 0, size: "sm", bundle: "this week" },
+  // "running" — the automation + the policy it must satisfy
+  { id: "flow", type: "flow", name: "Quiz follow-up", meta: "runs Wed · 4/5 pass", x: 0, y: 0, size: "md", bundle: "running" },
+  { id: "policy", type: "source", name: "AI policy v3", meta: "pointer", x: 0, y: 0, size: "sm", bundle: "running" },
 ];

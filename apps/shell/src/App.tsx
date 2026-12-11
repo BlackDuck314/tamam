@@ -31,10 +31,6 @@ export default function App() {
     setShelfOpen(false);
   }, []);
 
-  const park = useCallback((id: string, x: number, y: number) => {
-    // placement = memory; a real backend would persist x/y here
-    void x; void y; void id;
-  }, []);
 
   return (
     <div className="app v5">
@@ -46,7 +42,7 @@ export default function App() {
 
       <div className="space-tag">space · <b>{space.name}</b></div>
 
-      <ObjectField objects={OBJECTS} focusedId={focusedId} onFocus={(id) => setFocusedId((cur) => (cur === id ? null : id))} onPark={park} />
+      <ObjectField objects={OBJECTS} focusedId={focusedId} onFocus={(id) => setFocusedId((cur) => (cur === id ? null : id))} />
 
       <Sheet focusedName={focused?.name ?? null} spaceName={space.name} onSend={() => {}} />
 
