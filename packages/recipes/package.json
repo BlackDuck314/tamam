@@ -1,0 +1,14 @@
+{
+  "name": "@tamam/recipes",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The recipe engine: how to create something consistently/correctly/policy-aligned. Deterministic plan-builder consumed by Tams and editors; seeds the canary library.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
