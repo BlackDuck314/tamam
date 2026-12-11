@@ -1,0 +1,9 @@
+{
+  "name": "@tamam/adapters",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Simulated external-system adapters (HRMS/helpdesk/LMS/compliance/BI) behind their real interface contracts, so the canary runs end-to-end today and real adapters drop in later.",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc -p tsconfig.json", "test": "vitest run" }
+}
