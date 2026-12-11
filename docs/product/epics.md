@@ -69,3 +69,7 @@ engine into a fresh DB (fast, but couples Tamam to ai-staff internals), (B) writ
 minimal brain (nodes/edges/trust tiers/pointers/embeddings, reusing the *patterns* not the code —
 slower, actually "ours"), (C) copy the schema (201 migrations) but write a thin own engine.
 Recommendation: **B, built thin**. Blocked until Dante picks.
+
+## EPIC-COP (extended) — JIT credential authorization
+No standing credentials for Tams. Approve → Infisical issues scoped+TLL JIT secret → Tam acts →
+auto-expire + audit. The cop's approve is the JIT trigger; the vault is the enforcement. (2026-12-11.)

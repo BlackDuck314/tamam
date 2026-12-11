@@ -55,3 +55,17 @@ Triggered by an inline threshold breach OR a delayed-review finding:
 Abu Dhabi police: you never see them unless there's a reason. Low-risk passes silently (logged);
 the moment risk crosses a threshold, the cop is loud. This matches "human attention is the scarce
 resource" — surface a decision when there is a decision, never when there isn't.
+
+## Authorization via JIT credentials (Infisical as the control plane) — 2026-12-11
+
+Tams hold NO standing credentials. A Tam that needs to act on a system-of-record (LMS, helpdesk,
+HRMS, ...) requests a JIT credential through the cop; the principal approves (the sheet's decision
+card); Infisical issues a scoped, time-bound secret (TTL, e.g. 30 min, as the estate already does
+for JIT sudo); the Tam acts; the credential auto-expires and the grant is audited.
+
+This makes the "model can only REQUEST actions" invariant enforceable by construction: the Tam
+physically cannot hold the credential to act until a human-approved JIT grant hands it one, scoped
+and short-lived. The cop's `approve` decision IS the JIT-grant trigger; the vault IS the enforcement.
+
+Consequence for the cell: the vault (scoped Infisical in Kiruna) is not just secret storage but the
+authorization control plane — approval flow + JIT issuance + revocation. Folds into EPIC-COP and EPIC-DEPLOY.
