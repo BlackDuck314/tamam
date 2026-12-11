@@ -16,7 +16,7 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 ## Column: In progress (this sprint)
 - S1-06 cop escalation modal (S3-02) (M · ~EPIC-COP · daedalus)
 - Color UX: wire urgent/sealed + Tam identity colors (S · ~EPIC-SURFACE · daedalus) — DONE, see below
-- [DECISION] EPIC-BRAIN fork: reuse estate engine (A) vs purpose-built (B) vs schema-only (C) · ~dante · BLOCKED
+- EPIC-BRAIN build (C): copy 201-migration schema, thin own engine (trust/recall/write) · ~daedalus · in progress
 
 ## Column: Done
 - S1-01 skin system + Ledger default (done · 5f6088f/6d5c08c)

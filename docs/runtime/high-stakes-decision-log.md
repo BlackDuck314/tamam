@@ -62,3 +62,6 @@ polish effort.) Deferred until the canary runs.
   (own App Server, CoS + specialist Tams, model routing → DeepSeek) + tamam-api (AppServerTam seam + cop).
 - Sequence: build + prove the cell on social02 FIRST (build/verification only), then `docker compose
   up -d` on Kiruna verbatim. Repo source of truth: deploy/compose.yaml (to be written).
+
+### 2026-12-11 (~15:00 UTC) — EPIC-BRAIN fork DECIDED: C
+Dante: 'c'. Reuse the 201-migration SCHEMA (proven shape: trust tiers, provenance, probeable_state, embeddings) into a fresh scoped DB; write a THIN OWN ENGINE over it (recall/remember/trust), not importing ai-staff's zteam/brain_first. Own logic, self-contained.
