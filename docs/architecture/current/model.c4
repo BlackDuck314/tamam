@@ -47,11 +47,16 @@ model {
   tamam = system 'Tamam server (self-contained)' {
     description 'One Docker cell on the target host. Nothing shared with the engineer or the estate brain.'
 
-    brain = container 'Tamam brain (scoped tenant)' {
-      technology 'Postgres knowledge graph + provenance'
+    brain = container 'Tamam brain (generic kernel)' {
+      technology '@tamam/brain-kernel · Postgres + pgvector'
       dbbrain = component 'Knowledge graph + provenance' {
-        description 'Product knowledge only: roles, policies, spaces, facts. Typed pointers to data owned elsewhere.'
+        description 'Domain-agnostic: any Tamam structure (team/space/fact/procedure) is typed nodes/edges with trust tiers + hash-chained spine + pointers. NOT ai-staff-specific.'
       }
+    }
+
+    vault = container 'Tamam vault (Infisical, scoped)' {
+      technology 'Infisical · machine identity'
+      description 'Secret injection (DeepSeek/Jev/DB/WS) + JIT credential issuance: the cop approve triggers a scoped+TTL secret; Tams hold no standing credentials. The authorization control plane.'
     }
 
     letta = container 'Letta App Server (own install)' {
@@ -102,6 +107,8 @@ model {
 
   tamam.letta.cos -> tamam.brain.dbbrain 'recall + propose-fact'
   tamam.letta.specialists -> tamam.brain.dbbrain 'recall + propose-fact'
+  tamam.letta.cos -> tamam.vault 'JIT credential request'
+  tamam.api.controlplane.cop -> tamam.vault 'approve -> JIT grant (scoped+TTL)'
 
   tamam.brain.dbbrain -> filesystem 'points to'
   tamam.brain.dbbrain -> records 'points to'
