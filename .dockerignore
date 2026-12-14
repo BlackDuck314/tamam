@@ -1,0 +1,7 @@
+node_modules
+.git
+.letta
+dist
+.gitlab
+deploy/.env
+**/node_modules
