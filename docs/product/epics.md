@@ -62,7 +62,7 @@ then `docker compose up -d` on Kiruna verbatim.
 - Accept: `deploy/compose.yaml` is the single source of truth; the letta leg boots, creates its own
   agents, serves over AppServerTam with capability-token auth, and streams a real turn.
 
-## EPIC-BRAIN — OPEN DECISION: reuse estate engine vs purpose-built
+## EPIC-BRAIN — resolved (C): generic global kernel
 [OPEN, consequential — Dante to decide] The estate brain is NOT self-contained: it imports
 `ai-staff/src/zteam` and runs 201 migrations into `continuous_claude`. Options: (A) reuse that
 engine into a fresh DB (fast, but couples Tamam to ai-staff internals), (B) write a purpose-built
