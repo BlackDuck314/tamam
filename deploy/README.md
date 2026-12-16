@@ -42,3 +42,14 @@ never committed. `.env.example` is the only env file tracked.
 DeepSeek is env-configured: the bundle maps `deepseek` → `DEEPSEEK_API_KEY` (letta.js). No `connect`
 flow needed — just set `DEEPSEEK_API_KEY` in the cell (compose `.env`). Proven live: a cell turn
 streamed `"cell-ready"` with the key set.
+
+## Integration boot sequence (next, full cell locally)
+1. `tamam-lette` init: on first boot, create Tam-CoS + Tam-LD in the cell's own backend and write
+   `cos=…`/`ld=…` + `ws-token` to the shared `tamam-ws-token` volume (deploy/letta-init.sh).
+2. `tamam-api` env: `TAMAM_WS_TOKEN` (from the same volume), `TAMAM_COS_AGENT`/`TAMAM_LD_AGENT`
+   (parsed from the init file), `TYPESAFE_AIS` (vault-injected; local proof = estate mirror).
+3. `docker compose up` → postgres + brain (migrations) + letta (agents + authed App Server) + api.
+4. Prove: `curl -X POST localhost:8284/send` with an injection string → 403 (cop); with a clean
+   prompt → the CoS streams a reply. Then wire apps/shell Sheet.onSend → tamam-api /send.
+Status: cop (1598978) + api device (b3048cc) + letta init built; full-cell integration boot is the
+single remaining wiring step before the shell→cell proof and Kiruna.
