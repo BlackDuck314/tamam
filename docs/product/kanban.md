@@ -14,20 +14,23 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 - avatar rig + Rive (L · ~EPIC-SURFACE · daedalus/Dante)
 
 ## Column: In progress (this sprint)
-- S1-06 cop escalation modal (S3-02) (M · ~EPIC-COP · daedalus)
-- (moved to Done)
-- Color UX: wire urgent/sealed + Tam identity colors (S · ~EPIC-SURFACE · daedalus) — DONE, see below
-- EPIC-BRAIN build (C): copy 201-migration schema, thin own engine · DONE — generic kernel + live pg proof (f12f7f7)
-  - EPIC-BRAIN kernel wiring into the cell (tamam-brain container runs the store + recall) · DONE — live via compose (b73c0df)
+- S1-06 cop escalation modal (S3-02, UI) + JIT credential grant (M · ~EPIC-COP · daedalus)
+- Full-cell integration boot (compose init + shared token volume + api env) · daedalus
+- wiring apps/shell Sheet.onSend → tamam-api /send · daedalus
 
 ## Column: Done
 - S1-01 skin system + Ledger default (done · 5f6088f/6d5c08c)
 - S1-03/04 AppServerTam live runtime (done · a8f7ba3)
 - S1-06a cop local DLP (done · b4c5e61)
+- S1-06b cop Jev inline judge + broker decision layer · DONE live (1598978)
+- Deploy: tamam-api device (browser-safe seam, cop in front) (done · b3048cc)
+- Deploy: letta first-boot init (Tams in-cell + shared token) (done · 182b120)
 - S2-01 document editor model (done · d92d474)
 - S2-05 recipe engine (done · 8b4b738)
 - S5 adapters (done · 831f93c)
 - epics.md + backlog-v1.md (done)
+- EPIC-BRAIN build (C) thin own engine (done · f12f7f7)
+- EPIC-BRAIN kernel wiring into the cell (done · b73c0df)
 - Color UX (S1) — Tam identity hues + urgent/sealed (done · 17b8b4b)
 - EPIC-DEPLOY letta leg — pinned image builds, own backend, own agents Tam-CoS/Tam-LD, auth App Server, DeepSeek, streams "cell-ready" (done · 4d513ab/bd4c040)
 
