@@ -13,8 +13,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 RUN npm install -g @letta-ai/letta-code@0.34.98 --no-audit --no-fund
 WORKDIR /root
-# The App Server binds 0.0.0.0 in the cell, so it requires auth (correctly). Capability-token
-# auth: the token file is mounted/created at run time; the tamam-api device presents the same token.
+# First boot: the init creates Tam-CoS/Tam-LD in the cell's own backend and shares the ws-token +
+# agent ids via /run/tamam (mounted from the tamam-ws-token volume), then serves.
+COPY letta-init.sh /root/letta-init.sh
+RUN chmod +x /root/letta-init.sh
 EXPOSE 8283
-ENTRYPOINT ["letta"]
-CMD ["server", "--listen", "ws://0.0.0.0:8283", "--ws-auth", "capability-token", "--ws-token-file", "/run/tamam/ws-token"]
+ENTRYPOINT ["/root/letta-init.sh"]

@@ -64,6 +64,9 @@ services:
       dockerfile: deploy/api.Dockerfile
     environment:
       TAMAM_LEtta_URL: ws://tamam-letta:8283/ws
+      TYPESAFE_AIS: ${TYPESAFE_AIS:-}
+    volumes:
+      - tamam-ws-token:/run/tamam
     ports:
       - "8284:8284"
     depends_on:
