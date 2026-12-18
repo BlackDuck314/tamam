@@ -17,6 +17,9 @@ COPY packages/cop/src/dlp.ts ./cop/dlp.ts
 COPY packages/cop/src/judge.ts ./cop/judge.ts
 COPY packages/cop/src/broker.ts ./cop/broker.ts
 COPY packages/cop/src/typesafe.ts ./cop/typesafe.ts
+# Node strip-types wants `.ts` import specifiers, but the repo uses the standard `.js` bundler
+# convention. Rewrite `.js` → `.ts` in the copied modules + the appserver seam ONLY in the image.
+RUN sed -i 's/\.\/\([a-z-]*\)\.js/.\/\1.ts/g' ./cop/*.ts ./appserver.ts ./appserver-client-types.ts 2>/dev/null || true
 
 COPY deploy/api-entry.mjs ./entry.mjs
 COPY deploy/api-package.json ./package.json

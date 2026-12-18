@@ -8,7 +8,7 @@
 //   TYPESAFE_AIS env     — the Jev key (vault-injected)
 import { readFileSync, existsSync } from "node:fs";
 import http from "node:http";
-import { createAppServerClient } from "@letta-ai/letta-code/dist/app-server-client.js";
+import { createAppServerClient } from "@letta-ai/letta-code/app-server-client";
 import { AppServerTam } from "./appserver.ts";
 import { broker } from "./cop/broker.ts";
 import { createTypeSafeClient } from "./cop/typesafe.ts";
@@ -16,7 +16,7 @@ import { createTypeSafeClient } from "./cop/typesafe.ts";
 const LEtta_URL = process.env.TAMAM_LEtta_URL || "ws://tamam-letta:8283/ws";
 const WS_TOKEN = () => existsSync("/run/tamam/ws-token") ? readFileSync("/run/tamam/ws-token", "utf8").trim() : (process.env.TAMAM_WS_TOKEN || "");
 const AGENTS = () => {
-  const m: Record<string, string> = {};
+  const m = {};
   if (existsSync("/run/tamam/agents")) {
     for (const line of readFileSync("/run/tamam/agents", "utf8").split("\n")) {
       const [k, v] = line.split("=");
@@ -50,7 +50,7 @@ const server = http.createServer(async (req, res) => {
     const decision = await broker(judge, { content: text ?? "", actionClass: "read" });
     if (decision.escalation.kind === "block") {
       res.statusCode = 403;
-      return res.end(JSON.stringify({ error: "blocked", reason: (decision.escalation as any).reason }) + "\n");
+      return res.end(JSON.stringify({ error: "blocked", reason: decision.escalation.reason }) + "\n");
     }
 
     const client = createAppServerClient({ url: LEtta_URL, authToken: WS_TOKEN() });

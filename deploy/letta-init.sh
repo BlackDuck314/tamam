@@ -20,5 +20,5 @@ if [ ! -s "$SECRETS/agents" ]; then
   echo "ld=$LD" >> "$SECRETS/agents"
 fi
 
-source "$SECRETS/agents"
+. "$SECRETS/agents"
 exec letta server --listen ws://0.0.0.0:8283 --ws-auth capability-token --ws-token-file "$SECRETS/ws-token"
