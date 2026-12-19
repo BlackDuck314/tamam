@@ -15,10 +15,10 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 
 ## Column: In progress (this sprint)
 - S1-06 cop escalation modal (S3-02, UI) + JIT credential grant (M · ~EPIC-COP · daedalus)
-- Full-cell integration boot (compose init + shared token volume + api env) · daedalus
 - wiring apps/shell Sheet.onSend → tamam-api /send · daedalus
 
 ## Column: Done
+- Deploy: FULL CELL proven end-to-end (postgres+brain+letta+api boots; cop blocks injection 403; CoS streams "cell live") (done · ce8996b)
 - S1-01 skin system + Ledger default (done · 5f6088f/6d5c08c)
 - S1-03/04 AppServerTam live runtime (done · a8f7ba3)
 - S1-06a cop local DLP (done · b4c5e61)
