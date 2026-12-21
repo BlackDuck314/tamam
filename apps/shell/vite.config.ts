@@ -3,6 +3,14 @@ import react from "@vitejs/plugin-react";
 
 export default defineConfig({
   plugins: [react()],
-  server: { port: 4318, strictPort: true },
+  server: {
+    port: 4318,
+    strictPort: true,
+    proxy: {
+      // Forward /send to the cell's tamam-api device (the browser never holds the WS token).
+      "/send": { target: "http://127.0.0.1:8284", changeOrigin: true },
+      "/tams": { target: "http://127.0.0.1:8284", changeOrigin: true },
+    },
+  },
   build: { outDir: "dist", emptyOutDir: true },
 });

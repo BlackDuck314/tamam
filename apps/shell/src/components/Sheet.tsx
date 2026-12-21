@@ -11,7 +11,7 @@ export function Sheet({
 }: {
   focusedName: string | null;
   spaceName: string;
-  onSend: (text: string) => void;
+  onSend: (text: string) => Promise<{ text: string; reason?: string }>;
 }) {
   const [pos, setPos] = useState<SheetPos>("docked");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -61,17 +61,17 @@ export function Sheet({
   const send = () => {
     const text = input.trim();
     if (!text) return;
-    onSend(text);
     setMessages((m) => [...m, { id: String(Date.now()) + "-u", role: "user", text }]);
     setInput("");
-    // reply arrives: auto-peek, then settle (the demo replays a canned Tam reply)
     setPos("peek");
     setLastInteraction(Date.now());
-    setTimeout(() => {
-      setMessages((m) => [...m, { id: String(Date.now()) + "-t", role: "tam", text: `I'll do that for «${focusedName ?? "this space"}». Drafted and within policy — nothing needs your sign-off.`, scopeNote: focusedName ?? spaceName }]);
+    // Real Tam reply from the runtime; on failure show the reason instead of a canned mock.
+    void onSend(text).then((r) => {
+      const tamText = r.text?.trim() ? r.text : r.reason ? `(runtime) ${r.reason}` : "(no reply)";
+      setMessages((m) => [...m, { id: String(Date.now()) + "-t", role: "tam", text: tamText, scopeNote: focusedName ?? spaceName }]);
       setPos("peek");
       setLastInteraction(Date.now());
-    }, 600);
+    });
   };
 
   return (

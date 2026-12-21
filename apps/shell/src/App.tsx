@@ -4,6 +4,7 @@ import { TeamNotch } from "./components/TeamNotch.js";
 import { TeamShelf } from "./components/TeamShelf.js";
 import { ObjectField } from "./components/ObjectField.js";
 import { Sheet } from "./components/Sheet.js";
+import { sendToTam } from "./runtime/client.js";
 
 export default function App() {
   const cos = TAMS.find((t) => t.id === "cos")!;
@@ -44,7 +45,7 @@ export default function App() {
 
       <ObjectField objects={OBJECTS} focusedId={focusedId} onFocus={(id) => setFocusedId((cur) => (cur === id ? null : id))} />
 
-      <Sheet focusedName={focused?.name ?? null} spaceName={space.name} onSend={() => {}} />
+      <Sheet focusedName={focused?.name ?? null} spaceName={space.name} onSend={(text) => sendToTam("cos", text)} />
 
       <div className="legend">click object → <b>focus</b> · click team pill → <b>switch team</b> · drag the sheet's grip ↔ <b>more/less chat</b> · double-click sheet → <b>full</b></div>
     </div>
