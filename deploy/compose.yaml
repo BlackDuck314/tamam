@@ -5,6 +5,8 @@
 #   tamam-brain    — knowledge-graph engine (recall / propose_fact / promotion), own ADMIN_URL
 #   tamam-letta    — Letta App Server (own data dir + agents: CoS + specialists), model → DeepSeek
 #   tamam-api      — the runtime device: AppServerTam seam (shell endpoint) + the cop (DLP/broker/auditor)
+#   tamam-shell    — nginx serving apps/shell/dist + proxying /send|/tams to tamam-api (same origin)
+#   tamam-tunnel   — Cloudflare Tunnel (app.tamamagents.ai → tamam-shell:8080)
 #
 # Establ. nothing here touches the estate ai-staff brain, the engineer's Letta, or bigset-db.
 
@@ -24,6 +26,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+    restart: unless-stopped
     networks: [tamam]
 
   tamam-brain:
@@ -37,6 +40,7 @@ services:
     depends_on:
       tamam-postgres:
         condition: service_healthy
+    restart: unless-stopped
     networks: [tamam]
 
   tamam-letta:
@@ -52,7 +56,8 @@ services:
       - tamam-letta-data:/root/.letta
       - tamam-ws-token:/run/tamam
     ports:
-      - "8283:8283"
+      - "127.0.0.1:8283:8283"
+    restart: unless-stopped
     depends_on:
       - tamam-brain
     networks: [tamam]
@@ -68,9 +73,35 @@ services:
     volumes:
       - tamam-ws-token:/run/tamam
     ports:
-      - "8284:8284"
+      - "127.0.0.1:8284:8284"
+    restart: unless-stopped
     depends_on:
       - tamam-letta
+    networks: [tamam]
+
+  tamam-shell:
+    # Serves the built shell (apps/shell/dist, built on social02 by pnpm) and proxies /send + /tams
+    # to tamam-api on the same origin (same relative URLs as the Vite dev proxy; no WS token in
+    # the browser). The shell dist is a read-only bind mount, not baked into an image.
+    image: nginx:alpine
+    volumes:
+      - ../apps/shell/dist:/usr/share/nginx/html:ro
+      - ./shell.nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    restart: unless-stopped
+    depends_on:
+      - tamam-api
+    networks: [tamam]
+
+  tamam-tunnel:
+    # Cloudflare Tunnel (remotely-managed: ingress lives in the Cloudflare account config for the
+    # tamam tunnel — app.tamamagents.ai → tamam-shell:8080). Token in deploy/.env, never in the repo.
+    image: cloudflare/cloudflared:latest
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TAMAM_TUNNEL_TOKEN:-}
+    restart: unless-stopped
+    depends_on:
+      - tamam-shell
     networks: [tamam]
 
 volumes:
