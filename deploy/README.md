@@ -31,12 +31,30 @@ on **Kiruna** verbatim. Never experiment on Kiruna.
 `DEEPSEEK_API_KEY` and `TAMAM_DB_PASSWORD` are injected via env / the cell's vault at run time,
 never committed. `.env.example` is the only env file tracked.
 
-## Status
-- [ ] letta.Dockerfile + build (pinned 0.34.98)
-- [ ] brain.Dockerfile + migration-into-empty-DB (the fiddly part)
-- [ ] api.Dockerfile (AppServerTam + cop)
-- [ ] prove cell on social02
-- [ ] deploy to Kiruna
+## Status — DEPLOYED ON KIRUNA (2026-12-24)
+- [x] letta.Dockerfile + build (pinned 0.34.98)
+- [x] brain.Dockerfile + migration-into-empty-DB (the fiddly part)
+- [x] api.Dockerfile (AppServerTam + cop)
+- [x] prove cell on social02 (18–21 Dec)
+- [x] deploy to Kiruna — `/opt/tamam`, `docker compose up -d --build`, 6 services up
+- [x] domain — `https://app.tamamagents.ai` (Cloudflare zone `tamamagents.ai`, tunnel `tamam`
+  id `738deca8-1510-4382-930c-0e07a46a3769`; ingress app + apex → `tamam-shell:8080`)
+- [ ] escalation UI + JIT credential grant (S1-06, in progress)
+- [ ] full flow: shell `Sheet.onSend` end-to-end through the public URL inside the browser
+
+### Kiruna facts (verified 2026-12-24)
+- Host `prime-dante` (100.96.253.17), stack at `/opt/tamam`, deploy env `/opt/tamam/deploy/.env`
+  (TAMAM_DB_PASSWORD, DEEPSEEK_API_KEY, TYPESAFE_AIS, TAMAM_TUNNEL_TOKEN — mode 600, never in git).
+- Verification: `/healthz` → `tams:["cos","ld"]`; injection via
+  `https://app.tamamagents.ai/send` → **HTTP 403** (`hazards above action threshold: injection, policy`);
+  clean prompt → CoS streams tokens (`app` + ` live`).
+- Ports bound to `127.0.0.1` only (8283 letta, 8284 api); the Cloudflare tunnel reaches the services
+  by compose name (`tamam-shell`, `tamam-api`).
+- `tamam-shell` = nginx serving `apps/shell/dist` + proxying `/send|/tams` to `tamam-api:8284`.
+- All services `restart: unless-stopped`.
+- After editing `.env` you must recreate the affected container (`docker compose up -d --force-recreate
+  <svc>`) — compose expands `${...}` at container-create time, so a token written to `.env` after the
+  first `up` is NOT picked up on a plain restart.
 
 ## Provider note (confirmed)
 DeepSeek is env-configured: the bundle maps `deepseek` → `DEEPSEEK_API_KEY` (letta.js). No `connect`

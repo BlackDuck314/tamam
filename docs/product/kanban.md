@@ -18,6 +18,7 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 - (moved to Done)
 
 ## Column: Done
+- Deploy: cell LIVE on Kiruna + public domain `https://app.tamamagents.ai` (Cloudflare tunnel `tamam`; tamam-shell nginx serves apps/shell/dist + proxies /send|/tams to tamam-api; verified: healthz tams=[cos,ld], injection 403, clean prompt streams) (done · 9401f52, 2026-12-24)
 - Deploy: FULL CELL proven end-to-end (postgres+brain+letta+api boots; cop blocks injection 403; CoS streams "cell live") (done · ce8996b)
 - Shell→cell wiring: Sheet.onSend → tamam-api via Vite /send proxy; REAL Tam answers in browser; cop 403s injection through the same path (done · this commit)
 - S1-01 skin system + Ledger default (done · 5f6088f/6d5c08c)
