@@ -100,6 +100,13 @@ export class AppServerTam {
         case "tool_call_request":
           handler({ type: "tool_request", name: message.name ?? message.tool_call?.name ?? "", args: message.arguments ?? message.arguments_json ?? {} });
           break;
+        case "turn_finished": {
+          // Verified live (2026-12-24): the App Server emits turn_finished (stop_reason end_turn)
+          // right after the last stream_delta — this is the turn-end signal the shell/api can
+          // close the response on (no need to wait out a fixed timeout).
+          handler({ type: "turn_end", text: "" });
+          break;
+        }
         default:
           break; // state/heartbeat/other frames are ignored by the shell
       }

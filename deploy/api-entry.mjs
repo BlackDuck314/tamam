@@ -56,13 +56,26 @@ const server = http.createServer(async (req, res) => {
     const client = createAppServerClient({ url: LEtta_URL, authToken: WS_TOKEN() });
     await client.connect?.().catch(() => {});
     const tam = new AppServerTam({ client, agentId });
-    const unsub = tam.onEvent((e) => {
+    let finished = false;
+    let guard;
+    let unsub = () => {};
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (guard) clearTimeout(guard);
+      unsub();
+      client.close?.();
+      res.end();
+    };
+    unsub = tam.onEvent((e) => {
       if (e.type === "token") res.write(JSON.stringify({ token: e.text }) + "\n");
       else if (e.type === "error") res.write(JSON.stringify({ error: e.detail }) + "\n");
+      else if (e.type === "turn_end") finish(); // turn_finished from the App Server → close now
     });
+    guard = setTimeout(finish, 60000);
     const run = await tam.start().catch((e) => { res.write(JSON.stringify({ error: String(e?.message || e) }) + "\n"); return null; });
-    if (run) await tam.send(run, text);
-    setTimeout(() => { unsub(); client.close?.(); res.end(); }, 60000);
+    if (!run) { finish(); return; }
+    await tam.send(run, text);
     return;
   }
 
