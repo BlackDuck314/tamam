@@ -27,7 +27,7 @@ tags:
       notVisible:
         id: "server-address"
     commands:
-      - assertVisible: "Sign in to Rakazo"
+      - assertVisible: "Sign in to Tamam"
       - takeScreenshot: "01-sign-in"
       - tapOn: "Use a custom server"
 - assertVisible: "Server"
@@ -86,7 +86,7 @@ tags:
     direction: DOWN
 - tapOn: "Sign out"
 - extendedWaitUntil:
-    visible: "Sign in to Rakazo"
+    visible: "Sign in to Tamam"
     timeout: 15000
 - tapOn: "Email"
 - inputText: ${RAKAZO_SCREENSHOT_EMAIL}

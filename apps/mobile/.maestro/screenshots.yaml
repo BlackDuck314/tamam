@@ -1,5 +1,5 @@
 appId: com.rakazo.app
-name: Rakazo mobile screenshots
+name: Tamam mobile screenshots
 tags:
   - screenshots
 ---
@@ -27,7 +27,7 @@ tags:
       notVisible:
         id: "server-address"
     commands:
-      - assertVisible: "Sign in to Rakazo"
+      - assertVisible: "Sign in to Tamam"
       - takeScreenshot: "01-sign-in"
       - tapOn: "Use a custom server"
 - assertVisible: "Server"

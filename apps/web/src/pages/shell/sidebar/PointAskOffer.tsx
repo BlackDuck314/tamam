@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { RakazoDesktop } from "@rakazo/contracts";
+import type { TamamDesktop } from "@rakazo/contracts";
 import {
   Button,
   Dialog,
@@ -18,7 +18,7 @@ import { useEventListener } from "../../../lib/use-event-listener";
 import { keyLabels, POINT_SETTINGS_KEY, PointShortcut } from "../../settings/PointShortcut";
 import "./point-ask-demo.css";
 
-type Bridge = NonNullable<RakazoDesktop["pointAskSettings"]>;
+type Bridge = NonNullable<TamamDesktop["pointAskSettings"]>;
 type Action = Parameters<NonNullable<Bridge["setup"]>>[0];
 
 function Demo({ compact = false }: { compact?: boolean }) {
@@ -199,12 +199,12 @@ function Offer({
               <DialogDescription>
                 {permission === "screen" ? (
                   <Trans>
-                    Let Rakazo include a picture when you select an area. You can still pick text
+                    Let Tamam include a picture when you select an area. You can still pick text
                     without this permission.
                   </Trans>
                 ) : (
                   <Trans>
-                    Allow Rakazo to identify the text and controls you point to in other apps.
+                    Allow Tamam to identify the text and controls you point to in other apps.
                   </Trans>
                 )}
               </DialogDescription>

@@ -552,7 +552,7 @@ export class MeetingCalendarService {
                 sessionId,
                 meetingUrl: link.url,
                 platform: link.platform,
-                botName: `${bot.name.slice(0, 88)} · Rakazo`,
+                botName: `${bot.name.slice(0, 88)} · Tamam`,
                 expiresAt,
               });
               const requested = await selectedCalendarRule(prisma, connection, event);

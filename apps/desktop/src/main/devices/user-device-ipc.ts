@@ -1,4 +1,4 @@
-import type { RakazoDesktopDevice } from "@rakazo/contracts";
+import type { TamamDesktopDevice } from "@rakazo/contracts";
 import { BrowserEgressHosts, Id } from "@rakazo/contracts";
 import { dialog } from "electron";
 import { desktop, deviceServerOrigin } from "../desktop-state.js";
@@ -32,7 +32,7 @@ export async function confirmBrowserEgress(
 
 export function registerUserDeviceIpc() {
   const deviceOrigin = (event: IpcCaller) => (sentFrom("app", event) ? deviceServerOrigin() : null);
-  const deviceState = async (origin: string | null): Promise<RakazoDesktopDevice | null> => {
+  const deviceState = async (origin: string | null): Promise<TamamDesktopDevice | null> => {
     const state = origin === null ? null : desktop.userDevices?.state(origin);
     return state ? { ...state, name: await deviceName() } : null;
   };

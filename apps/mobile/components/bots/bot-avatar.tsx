@@ -184,12 +184,12 @@ function AvatarFace(props: BotAvatarProps) {
     );
   }
   if (usesLogoAvatar(props)) {
-    return <RakazoBotAvatar {...props} />;
+    return <TamamBotAvatar {...props} />;
   }
   return <LegacyBotAvatar {...props} />;
 }
 
-function RakazoBotAvatar({
+function TamamBotAvatar({
   color,
   identity,
   size = 54,

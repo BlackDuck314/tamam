@@ -90,7 +90,7 @@ export class FishAudioVoiceProvider implements VoiceProvider {
     return voice;
   }
 
-  /** Return user-owned then bounded public Fish Audio voices as Rakazo choices. */
+  /** Return user-owned then bounded public Fish Audio voices as Tamam choices. */
   async listVoices(
     apiKey: string,
     context: AdapterContext,

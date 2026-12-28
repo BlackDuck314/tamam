@@ -1,8 +1,8 @@
 import ExpoModulesCore
 
-public class RakazoNetworkCacheModule: Module {
+public class TamamNetworkCacheModule: Module {
   public func definition() -> ModuleDefinition {
-    Name("RakazoNetworkCache")
+    Name("TamamNetworkCache")
 
     OnCreate {
       // Cookie deletions can be lost if the app is killed before they reach disk, so repeat

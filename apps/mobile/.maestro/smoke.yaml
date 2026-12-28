@@ -1,5 +1,5 @@
 appId: com.rakazo.app
-name: Rakazo mobile smoke
+name: Tamam mobile smoke
 ---
 - launchApp:
     clearState: true
@@ -11,7 +11,7 @@ name: Rakazo mobile smoke
     when:
       true: ${typeof RAKAZO_MOBILE_API_URL !== "undefined" && RAKAZO_MOBILE_API_URL != null && RAKAZO_MOBILE_API_URL.trim() !== ""}
     file: helpers/server.yaml
-- assertVisible: "Sign in to Rakazo"
+- assertVisible: "Sign in to Tamam"
 - tapOn: "Email"
 - inputText: ${RAKAZO_E2E_EMAIL}
 - tapOn: "Password"

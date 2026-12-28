@@ -1,5 +1,5 @@
 Pod::Spec.new do |s|
-  s.name           = 'RakazoLiveAudio'
+  s.name           = 'TamamLiveAudio'
   s.version        = '0.1.0'
   s.summary        = 'Full-duplex PCM16 audio capture and playback for live voice calls'
   s.author         = ''

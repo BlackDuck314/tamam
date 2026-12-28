@@ -12,8 +12,8 @@ import { RAKAZO_BOT_EXPORT_PATH } from "@rakazo/contracts";
 import {
   agentImportSelection,
   agentImportUncheckedByDefault,
-  readRakazoBotArchive,
-  readRakazoBotExport,
+  readTamamBotArchive,
+  readTamamBotExport,
 } from "@rakazo/core";
 import { resolveEncryptionKey } from "@rakazo/core/node/secrets-guard";
 import type { Prisma, PrismaClient } from "@rakazo/db";
@@ -972,8 +972,8 @@ describeIntegration("agent import", () => {
     expect(await db.agentImport.count({ where: owner })).toBe(2);
   });
 
-  it("imports a Rakazo bot's export alone and in a retried batch, as the client sends it", async () => {
-    const cookie = await signup(app, `import-rakazo-${stamp}@rakazo.test`, "Rakazo User");
+  it("imports a Tamam bot's export alone and in a retried batch, as the client sends it", async () => {
+    const cookie = await signup(app, `import-rakazo-${stamp}@rakazo.test`, "Tamam User");
     const instructions =
       "\n# Persona\r\n\r\nWarm and brief.  \r\n\r\nCheck the forecast first.\n\n";
     // Shaped as export.bot returns it; the client keeps neither files nor history.
@@ -1002,7 +1002,7 @@ describeIntegration("agent import", () => {
     const sent = (name: string) => [
       {
         path: RAKAZO_BOT_EXPORT_PATH,
-        content: JSON.stringify(readRakazoBotExport(JSON.stringify(exported(name)))),
+        content: JSON.stringify(readTamamBotExport(JSON.stringify(exported(name)))),
       },
     ];
     const files = sent("Juniper");
@@ -1111,7 +1111,7 @@ describeIntegration("agent import", () => {
       const exportedAt = (JSON.parse(text) as ExportManifest).exportedAt;
       expect(text).toBe(JSON.stringify({ ...single, exportedAt }, null, 2));
     }
-    const read = await readRakazoBotArchive(zipped, { bytes: zipped.length * 10 });
+    const read = await readTamamBotArchive(zipped, { bytes: zipped.length * 10 });
     expect(read.map((entry) => "exported" in entry)).toEqual([true, true]);
 
     // One workspace file larger than an export file refuses its bot rather than going missing.

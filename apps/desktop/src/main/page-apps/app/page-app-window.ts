@@ -142,8 +142,8 @@ export function pageAppMenu(
   input: {
     name: string;
     win: BrowserWindow;
-    canOpenInRakazo: boolean;
-    openInRakazo: () => void;
+    canOpenInTamam: boolean;
+    openInTamam: () => void;
     reload: () => void;
     uninstall: () => void;
   },
@@ -161,7 +161,7 @@ function macPageAppMenu(input: Parameters<typeof pageAppMenu>[0]): MenuItemConst
       submenu: [
         { role: "about", label: t("About {name}", { name }) },
         { type: "separator" },
-        { label: t("Open in Rakazo"), enabled: input.canOpenInRakazo, click: input.openInRakazo },
+        { label: t("Open in Tamam"), enabled: input.canOpenInTamam, click: input.openInTamam },
         { label: t("Uninstall…"), click: input.uninstall },
         { type: "separator" },
         { role: "hide", label: t("Hide {name}", { name }) },

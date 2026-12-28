@@ -1,10 +1,10 @@
 {
   "platforms": ["android", "apple"],
   "android": {
-    "modules": ["com.rakazo.notifications.RakazoNotificationsModule"]
+    "modules": ["com.rakazo.notifications.TamamNotificationsModule"]
   },
   "apple": {
-    "modules": ["RakazoNotificationsModule"],
-    "appDelegateSubscribers": ["RakazoCallsSubscriber"]
+    "modules": ["TamamNotificationsModule"],
+    "appDelegateSubscribers": ["TamamCallsSubscriber"]
   }
 }

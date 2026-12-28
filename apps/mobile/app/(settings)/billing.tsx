@@ -252,7 +252,7 @@ export default function BillingScreen() {
                 : plan === "credits"
                   ? status.planUsage
                     ? t`AI included`
-                    : t`Rakazo credits`
+                    : t`Tamam credits`
                   : t`None`
           }
         />
@@ -545,7 +545,7 @@ export default function BillingScreen() {
           hasOwnModel !== false &&
           (status.balanceUsd ?? 0) > 0 ? (
             <SettingsRow
-              title={t`Use Rakazo credits`}
+              title={t`Use Tamam credits`}
               disabled={pending || !status.creditPurchasesEnabled}
               onPress={() =>
                 action(async (send) => {

@@ -4,14 +4,14 @@ const path = require("node:path");
 const { IOSConfig, withAppDelegate, withXcodeProject } = require("expo/config-plugins");
 const { addPbxGroupWithOwnFiles } = require("./pbx-group");
 
-const TARGET = "RakazoWatch";
-const COMPLICATIONS = "RakazoWatchComplications";
+const TARGET = "TamamWatch";
+const COMPLICATIONS = "TamamWatchComplications";
 const WATCH = path.join(__dirname, "..", "ios-watch");
 const COMPLICATION_SOURCES = path.join(__dirname, "..", "ios-watch-complications");
 const ASSETS = path.join(__dirname, "..", "assets");
 const COMPLICATION_ASSETS = "ComplicationAssets.xcassets";
 /** The app's icon for the complication without a bot, and its one-color mark for tinted faces. */
-const COMPLICATION_IMAGES = { RakazoIcon: "icon.png", RakazoMark: "monochrome-icon.png" };
+const COMPLICATION_IMAGES = { TamamIcon: "icon.png", TamamMark: "monochrome-icon.png" };
 const RELAY = path.join(__dirname, "..", "native", "watch");
 const SHARED = "WatchExchange.swift";
 /** Read by both the watch app and its complications. */
@@ -20,7 +20,7 @@ const SHELF = "WatchShelf.swift";
 const PLAYER = "LiveSpeechPlayer.swift";
 const LIVE_AUDIO = path.join(__dirname, "..", "modules", "rakazo-live-audio", "ios");
 const WATCH_FILES = [
-  "RakazoWatch.swift",
+  "TamamWatch.swift",
   "WatchConnection.swift",
   "WatchShortcuts.swift",
   "WatchVoice.swift",
@@ -133,7 +133,7 @@ function addWatchTarget(project, root, name, config) {
       // Quoted: a name with a space ("My App") otherwise breaks the project file.
       INFOPLIST_KEY_CFBundleDisplayName: JSON.stringify(config.name),
       INFOPLIST_KEY_NSMicrophoneUsageDescription:
-        '"Rakazo records your voice to send it as a message or to talk with a bot."',
+        '"Tamam records your voice to send it as a message or to talk with a bot."',
       INFOPLIST_KEY_WKCompanionAppBundleIdentifier: config.ios.bundleIdentifier,
       MARKETING_VERSION: config.version ?? "1.0",
       PRODUCT_BUNDLE_IDENTIFIER: `"${watchBundleIdentifier}"`,
@@ -175,7 +175,7 @@ function addComplicationTarget(project, root, watchUuid, watchBundleIdentifier, 
     project.addBuildPhase([], "PBXFrameworksBuildPhase", "Frameworks", uuid);
     project.addBuildPhase([COMPLICATION_ASSETS], "PBXResourcesBuildPhase", "Resources", uuid);
   }
-  for (const filepath of ["RakazoComplications.swift", SHELF]) {
+  for (const filepath of ["TamamComplications.swift", SHELF]) {
     IOSConfig.XcodeUtils.addBuildSourceFileToGroup({
       filepath,
       groupName: COMPLICATIONS,

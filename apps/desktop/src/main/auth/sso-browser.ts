@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import type { RakazoDesktopSsoAttempt, RakazoDesktopSsoResult } from "@rakazo/contracts";
+import type { TamamDesktopSsoAttempt, TamamDesktopSsoResult } from "@rakazo/contracts";
 import { ClientError } from "@rakazo/core";
 import { getLogger } from "@rakazo/logging";
 import { bestEffort } from "@rakazo/logging/best-effort";
@@ -209,7 +209,7 @@ export function createSsoHandlers(
     webContents.once("did-navigate", stop);
     attempts.set(nonce, attempt);
     const challenge = createHash("sha256").update(verifier).digest("base64url");
-    return { nonce, challenge } satisfies RakazoDesktopSsoAttempt;
+    return { nonce, challenge } satisfies TamamDesktopSsoAttempt;
   };
 
   const open: IpcHandler<"desktop.sso.open"> = async (event, authorizationUrl, nonce) => {
@@ -341,7 +341,7 @@ export function createSsoHandlers(
       const signedIn = outcome === true;
       if (!signedIn)
         page.searchParams.set("error", link.error ?? (outcome || "INVALID_SIGN_IN_CODE"));
-      const result: RakazoDesktopSsoResult = { nonce: link.nonce, url: page.href, signedIn };
+      const result: TamamDesktopSsoResult = { nonce: link.nonce, url: page.href, signedIn };
       if (attempts.get(link.nonce) === attempt && !attempt.webContents.isDestroyed()) {
         attempt.webContents.send("desktop.sso.complete", result);
       }

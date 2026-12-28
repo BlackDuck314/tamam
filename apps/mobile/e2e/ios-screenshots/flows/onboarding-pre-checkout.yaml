@@ -4,7 +4,7 @@ name: Onboarding pre-checkout
 - runFlow: ../subflows/launch-app.yaml
 - runFlow:
     when:
-      visible: "Sign in to Rakazo"
+      visible: "Sign in to Tamam"
     commands:
       - tapOn: "Sign up"
 - extendedWaitUntil:
@@ -17,14 +17,14 @@ name: Onboarding pre-checkout
 # Sign in as the freshly created un-onboarded account (bypasses email OTP verification).
 - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Sign in to Rakazo"
+    visible: "Sign in to Tamam"
     timeout: 15000
 - tapOn: "Email"
 - inputText: ${RAKAZO_ONBOARDING_EMAIL}
-- tapOn: "Sign in to Rakazo"
+- tapOn: "Sign in to Tamam"
 - tapOn: "Password"
 - inputText: ${RAKAZO_ONBOARDING_PASSWORD}
-- tapOn: "Sign in to Rakazo"
+- tapOn: "Sign in to Tamam"
 - tapOn: "Sign in"
 - tapOn:
     text: "Not Now"
@@ -63,7 +63,7 @@ name: Onboarding pre-checkout
 
 # One-question-per-screen survey
 - extendedWaitUntil:
-    visible: "How will you use Rakazo\\?"
+    visible: "How will you use Tamam\\?"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 2000
@@ -87,7 +87,7 @@ name: Onboarding pre-checkout
 - tapOn: "Continue"
 
 - extendedWaitUntil:
-    visible: "What do you most want Rakazo to help with\\?"
+    visible: "What do you most want Tamam to help with\\?"
     timeout: 10000
 - waitForAnimationToEnd:
     timeout: 2000

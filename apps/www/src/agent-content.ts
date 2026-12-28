@@ -5,7 +5,7 @@ export const AGENT_DISCOVERY_LINKS =
 
 export const NOT_FOUND_MARKDOWN = `# Page not found
 
-The requested Rakazo page does not exist.
+The requested Tamam page does not exist.
 
 - [Agent instructions](https://rakazo.com/llms.txt)
 - [Site map](https://rakazo.com/sitemap-index.xml)

@@ -1,9 +1,9 @@
 {
   "platforms": ["android", "apple"],
   "android": {
-    "modules": ["com.rakazo.liveaudio.RakazoLiveAudioModule"]
+    "modules": ["com.rakazo.liveaudio.TamamLiveAudioModule"]
   },
   "apple": {
-    "modules": ["RakazoLiveAudioModule"]
+    "modules": ["TamamLiveAudioModule"]
   }
 }

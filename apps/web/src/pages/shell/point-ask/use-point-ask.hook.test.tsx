@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import type { Bot, Me, RakazoDesktopPointAskState } from "@rakazo/contracts";
+import type { Bot, Me, TamamDesktopPointAskState } from "@rakazo/contracts";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
@@ -15,13 +15,13 @@ vi.mock("./point-ask-chunk", async (original) => {
 
 it("gives the desktop its owner and bots before the panel chunk loads, then catches up with a missed pick", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  let current: RakazoDesktopPointAskState | null = null;
-  const listeners = new Set<(state: RakazoDesktopPointAskState) => void>();
+  let current: TamamDesktopPointAskState | null = null;
+  const listeners = new Set<(state: TamamDesktopPointAskState) => void>();
   const setBots = vi.fn(async () => {});
   vi.stubGlobal("rakazoDesktop", {
     pointAsk: {
       state: async () => current,
-      onState: (listener: (state: RakazoDesktopPointAskState) => void) => {
+      onState: (listener: (state: TamamDesktopPointAskState) => void) => {
         listeners.add(listener);
         return () => listeners.delete(listener);
       },
@@ -45,7 +45,7 @@ it("gives the desktop its owner and bots before the panel chunk loads, then catc
   }
   const host = document.body.appendChild(document.createElement("div"));
   const root = createRoot(host);
-  const push = (state: RakazoDesktopPointAskState) =>
+  const push = (state: TamamDesktopPointAskState) =>
     act(async () => {
       for (const listener of listeners) listener(state);
     });

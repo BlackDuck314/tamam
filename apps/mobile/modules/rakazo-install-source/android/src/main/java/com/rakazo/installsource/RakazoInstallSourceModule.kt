@@ -13,9 +13,9 @@ private val apkInstallers = setOf(
   "com.android.shell",
 )
 
-class RakazoInstallSourceModule : Module() {
+class TamamInstallSourceModule : Module() {
   override fun definition() = ModuleDefinition {
-    Name("RakazoInstallSource")
+    Name("TamamInstallSource")
 
     AsyncFunction("getInstallSource") {
       appContext.reactContext?.let(::installSource)

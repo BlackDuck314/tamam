@@ -138,7 +138,7 @@ describe("mobile app config", () => {
               ios: {
                 appExtensions: [
                   {
-                    targetName: "RakazoWidgets",
+                    targetName: "TamamWidgets",
                     bundleIdentifier: "com.rakazo.app.widgets",
                   },
                   {
@@ -194,7 +194,7 @@ describe("mobile app config", () => {
               ios: {
                 appExtensions: [
                   {
-                    targetName: "RakazoWidgets",
+                    targetName: "TamamWidgets",
                     bundleIdentifier: "com.example.rakazo.widgets",
                   },
                   {
@@ -488,7 +488,7 @@ describe("mobile app config", () => {
               experimental: {
                 ios: {
                   appExtensions: [
-                    { targetName: "RakazoWatch", bundleIdentifier: "com.rakazo.app.watchkitapp" },
+                    { targetName: "TamamWatch", bundleIdentifier: "com.rakazo.app.watchkitapp" },
                   ],
                 },
               },

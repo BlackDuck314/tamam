@@ -1,3 +1,9 @@
+Tamam is a fork of Rakazo (https://github.com/elie222/rakazo), Copyright 2026 elie222 and Rakazo contributors, licensed under the Apache License, Version 2.0.
+
+Modified by the Ferrini Estate (Dante Ferrini) to create Tamam: rebranded (product name "Tamam", terminology "Bot" -> "Tam"), and extended with the brain / cop / vault plug-ins and the Knowledge Navigator. The upstream LICENSE and NOTICE are retained in full below.
+
+---
+
 Rakazo includes third-party code under the notices below.
 
 Importing a Grok Bot (packages/core/src/agent-import/grok-bot.ts) adapts the

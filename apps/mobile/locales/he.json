@@ -1,11 +1,11 @@
 {
   "ios": {
-    "NSCameraUsageDescription": "Rakazo משתמשת במצלמה כדי שתוכלו לצרף תמונות להודעה לבוט.",
-    "NSPhotoLibraryUsageDescription": "Rakazo משתמשת בספריית התמונות שלכם כדי שתוכלו לצרף תמונות להודעה לבוט.",
-    "NSPhotoLibraryAddUsageDescription": "Rakazo שומרת בספריית התמונות שלכם תמונות וסרטונים שהורדתם מהתוצרים.",
-    "NSLocalNetworkUsageDescription": "Rakazo מתחברת לשרת Rakazo באירוח עצמי ברשת המקומית שלכם.",
-    "NSMicrophoneUsageDescription": "Rakazo משתמשת במיקרופון לשיחות קוליות עם הבוטים שלכם.",
-    "NSSpeechRecognitionUsageDescription": "Rakazo הופכת את הדיבור שלכם להודעות במהלך שיחות קוליות.",
-    "NSFaceIDUsageDescription": "אפשרו ל-Rakazo להשתמש ב-Face ID."
+    "NSCameraUsageDescription": "Tamam משתמשת במצלמה כדי שתוכלו לצרף תמונות להודעה לבוט.",
+    "NSPhotoLibraryUsageDescription": "Tamam משתמשת בספריית התמונות שלכם כדי שתוכלו לצרף תמונות להודעה לבוט.",
+    "NSPhotoLibraryAddUsageDescription": "Tamam שומרת בספריית התמונות שלכם תמונות וסרטונים שהורדתם מהתוצרים.",
+    "NSLocalNetworkUsageDescription": "Tamam מתחברת לשרת Tamam באירוח עצמי ברשת המקומית שלכם.",
+    "NSMicrophoneUsageDescription": "Tamam משתמשת במיקרופון לשיחות קוליות עם הבוטים שלכם.",
+    "NSSpeechRecognitionUsageDescription": "Tamam הופכת את הדיבור שלכם להודעות במהלך שיחות קוליות.",
+    "NSFaceIDUsageDescription": "אפשרו ל-Tamam להשתמש ב-Face ID."
   }
 }

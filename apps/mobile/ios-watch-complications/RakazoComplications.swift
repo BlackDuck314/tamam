@@ -103,16 +103,16 @@ struct ChatComplicationView: View {
   var body: some View {
     content
       .widgetURL(chat.flatMap(WatchShelf.voiceURL(for:)))
-      .accessibilityLabel(chat?.name ?? "Rakazo")
+      .accessibilityLabel(chat?.name ?? "Tamam")
   }
 
   @ViewBuilder private var content: some View {
     switch family {
     case .accessoryInline:
       Label {
-        Text(chat?.name ?? "Rakazo")
+        Text(chat?.name ?? "Tamam")
       } icon: {
-        if chat == nil, let mark = UIImage(named: "RakazoMark") {
+        if chat == nil, let mark = UIImage(named: "TamamMark") {
           Image(uiImage: mark.drawn(at: 20)).renderingMode(.template)
         } else {
           Image(systemName: "mic.fill")
@@ -122,7 +122,7 @@ struct ChatComplicationView: View {
       HStack(spacing: 8) {
         ChatComplicationAvatar(chat: chat, image: image).frame(width: 36, height: 36)
         VStack(alignment: .leading, spacing: 2) {
-          Text(chat?.name ?? "Rakazo").font(.headline).lineLimit(1).widgetAccentable()
+          Text(chat?.name ?? "Tamam").font(.headline).lineLimit(1).widgetAccentable()
           if chat != nil {
             Image(systemName: "mic.fill").font(.footnote).foregroundStyle(.secondary)
           }
@@ -131,7 +131,7 @@ struct ChatComplicationView: View {
       }
     case .accessoryCorner:
       ChatComplicationAvatar(chat: chat, image: image)
-        .widgetLabel { Text(chat?.name ?? "Rakazo") }
+        .widgetLabel { Text(chat?.name ?? "Tamam") }
     default:
       ChatComplicationAvatar(chat: chat, image: image)
     }
@@ -170,9 +170,9 @@ private struct ChatComplicationAvatar: View {
           .minimumScaleFactor(0.5)
           .widgetAccentable()
       }
-    } else if renderingMode == .fullColor, let icon = UIImage(named: "RakazoIcon") {
+    } else if renderingMode == .fullColor, let icon = UIImage(named: "TamamIcon") {
       Image(uiImage: fitted(icon)).resizable().scaledToFit().clipShape(Circle())
-    } else if let mark = UIImage(named: "RakazoMark") {
+    } else if let mark = UIImage(named: "TamamMark") {
       ZStack {
         AccessoryWidgetBackground()
         Image(uiImage: fitted(mark)).resizable().scaledToFit().widgetAccentable()

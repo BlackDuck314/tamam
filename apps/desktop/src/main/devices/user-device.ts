@@ -6,7 +6,7 @@ import path from "node:path";
 import type { UserDeviceClientOptions } from "@rakazo/adapters/user-device-client";
 import type {
   BrowserEgressConsentProof,
-  RakazoDesktopDevice,
+  TamamDesktopDevice,
   UserDevicePairRequest,
   UserDevicePairResponse,
 } from "@rakazo/contracts";
@@ -776,7 +776,7 @@ export function createUserDeviceAccess(deps: {
     },
     /** Pairs the current server when it is not paired yet, e.g. once the person signs in. */
     pair,
-    state(origin: string): Omit<RakazoDesktopDevice, "name"> | null {
+    state(origin: string): Omit<TamamDesktopDevice, "name"> | null {
       if (origin !== current) return null;
       return { deviceId: paired.get(origin)?.deviceId ?? null, allowed: isAllowed(origin) };
     },

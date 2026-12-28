@@ -6,7 +6,7 @@ import { ToggleGroup, ToggleGroupItem, toast } from "@rakazo/ui-web";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { SettingsRow } from "../../components/settings/SettingsRows";
-import type { RakazoDesktop } from "../../lib/platform/desktop";
+import type { TamamDesktop } from "../../lib/platform/desktop";
 import { desktopBridge } from "../../lib/platform/desktop";
 import { useSave } from "../../lib/query/query";
 
@@ -19,7 +19,7 @@ export function AppIconPicker() {
   return bridge ? <DesktopAppIconPicker bridge={bridge} /> : null;
 }
 
-function DesktopAppIconPicker({ bridge }: { bridge: NonNullable<RakazoDesktop["appIcon"]> }) {
+function DesktopAppIconPicker({ bridge }: { bridge: NonNullable<TamamDesktop["appIcon"]> }) {
   const { t } = useLingui();
   const labelId = useId();
   const { data: saved } = useQuery({ queryKey: APP_ICON_KEY, queryFn: () => bridge.get() });

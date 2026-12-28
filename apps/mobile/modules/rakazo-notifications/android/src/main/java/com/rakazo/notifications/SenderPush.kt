@@ -32,7 +32,7 @@ internal object SenderPush {
   fun notificationId(threadId: String) = "push:$threadId".hashCode()
 
   /**
-   * Decides a message push without Android calls, so the policy stays unit-testable. A Rakazo
+   * Decides a message push without Android calls, so the policy stays unit-testable. A Tamam
    * push with no stored session belongs to an account that signed out or left for another
    * server; it is dropped here, because handing it back to Expo would still show it.
    */
@@ -58,7 +58,7 @@ internal object SenderPush {
       disposition(
         data,
         { NotificationStorage(context).token.isNotBlank() },
-        { RakazoNotificationService.isOpenThread(data.optString("botId"), data.optString("threadId")) },
+        { TamamNotificationService.isOpenThread(data.optString("botId"), data.optString("threadId")) },
         { foreground },
       )
     ) {
@@ -68,7 +68,7 @@ internal object SenderPush {
         runCatching {
             post(context, data, data.optString("notificationTitle"), data.optString("botId"), data.optString("threadId"), foreground)
           }
-          .onFailure { Log.w("RakazoSenderPush", "Could not post push", it) }
+          .onFailure { Log.w("TamamSenderPush", "Could not post push", it) }
           .isSuccess
     }
   }
@@ -92,7 +92,7 @@ internal object SenderPush {
         data.optBoolean("attention", true) -> Channels.ATTENTION
       else -> Channels.MESSAGES
     }
-    createRakazoChannels(context)
+    createTamamChannels(context)
     @Suppress("DEPRECATION")
     val builder = (if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, channel) else Notification.Builder(context))
       .setSmallIcon(R.drawable.ic_rakazo_notification)
@@ -113,11 +113,11 @@ internal object SenderPush {
         // Muting keeps a question, takeover or failure; the app reads this to tell them apart.
         data.optString("kind").takeIf(String::isNotBlank)?.let { putString("kind", it) }
         if (data.has("attention")) putBoolean("attention", data.optBoolean("attention"))
-        data.optString("runId").takeIf(String::isNotBlank)?.let { putString(RakazoNotificationService.EXTRA_RUN_ID, it) }
+        data.optString("runId").takeIf(String::isNotBlank)?.let { putString(TamamNotificationService.EXTRA_RUN_ID, it) }
         data.optString("groupId").takeIf(String::isNotBlank)?.let { putString("rakazo.groupId", it) }
       })
     runCatching { addSender(context, builder, data, title, body) }
-      .onFailure { Log.w("RakazoSenderPush", "Posting without the sender", it) }
+      .onFailure { Log.w("TamamSenderPush", "Posting without the sender", it) }
     context.getSystemService(NotificationManager::class.java).notify(notificationId(threadId), builder.build())
   }
 

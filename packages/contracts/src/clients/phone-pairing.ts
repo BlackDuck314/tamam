@@ -22,7 +22,7 @@ export interface DesktopPhoneAccessState {
   localPort: number;
 }
 
-export interface RakazoDesktopPhoneAccess {
+export interface TamamDesktopPhoneAccess {
   /** Null when the app is not connected to its own `This computer` server. */
   state: () => Promise<DesktopPhoneAccessState | null>;
   /** Saves the explicit access mode and restarts the local stack so bind/origin changes apply. */

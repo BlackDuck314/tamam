@@ -7,11 +7,11 @@ appId: com.rakazo.app
     commands:
       - tapOn: "Sign in"
 - extendedWaitUntil:
-    visible: "Sign in to Rakazo"
+    visible: "Sign in to Tamam"
     timeout: 15000
 - tapOn: "Email"
 - inputText: ${RAKAZO_ACTIVE_EMAIL}
-- tapOn: "Sign in to Rakazo"
+- tapOn: "Sign in to Tamam"
 - tapOn: "Password"
 - inputText: ${RAKAZO_SCREENSHOT_PASSWORD}
 - pressKey: Enter

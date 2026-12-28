@@ -18,7 +18,7 @@ import { startPageState } from "./kit/page-state.js";
 import { installSelectionComment } from "./kit/selection-comment.js";
 import { PAGE_STYLES } from "./kit/styles.js";
 
-/** What the host's boot script passes to `RakazoPage.mount`; `code` comes from `pageViewerCode`. */
+/** What the host's boot script passes to `TamamPage.mount`; `code` comes from `pageViewerCode`. */
 type PageBoot = {
   code: string;
   theme: "light" | "dark";
@@ -36,7 +36,7 @@ type PageFactory = (exports: { default?: unknown }, ...globals: unknown[]) => vo
 
 declare global {
   interface Window {
-    RakazoPage?: { mount: (boot: PageBoot) => void };
+    TamamPage?: { mount: (boot: PageBoot) => void };
     __rakazoPageFactory?: PageFactory;
   }
 }
@@ -237,4 +237,4 @@ const style = document.createElement("style");
 style.textContent = PAGE_STYLES;
 document.head.append(style);
 
-window.RakazoPage = { mount };
+window.TamamPage = { mount };

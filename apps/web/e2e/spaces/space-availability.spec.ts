@@ -46,12 +46,12 @@ test("a new space chooses what it can use, and a skill can be limited to some sp
   const firstBots = page
     .locator("aside")
     .first()
-    .getByRole("button", { name: /^Rakazo/ });
+    .getByRole("button", { name: /^Tamam/ });
   await expect(firstBots).toHaveCount(1);
-  const personalRakazo = firstBots.first();
-  await personalRakazo.click();
-  await expect(personalRakazo).toHaveAttribute("aria-current", "page");
-  await expect(page.getByPlaceholder("Message Rakazo")).toBeVisible();
+  const personalTamam = firstBots.first();
+  await personalTamam.click();
+  await expect(personalTamam).toHaveAttribute("aria-current", "page");
+  await expect(page.getByPlaceholder("Message Tamam")).toBeVisible();
   await page.getByTestId("user-menu-trigger").click();
   await page.getByRole("button", { name: "Skills", exact: true }).click();
   const skills = page.getByRole("dialog", { name: "Skills", exact: true });

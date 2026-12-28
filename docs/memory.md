@@ -52,9 +52,9 @@ their notes. In **Settings → Memory**, choose **Connect memory provider**:
 - **Supermemory**: its cloud service, or your own instance. Bots can forget a memory by id, but
   only one they can recall: their own, or the Space's shared memory with the Shared scope.
 - **Serenity**: choose **Recall and write**, or **Recall only** to keep it read-only.
-- **Honcho**: saves and recalls facts using Rakazo’s own peers. Optionally, enter a workspace
+- **Honcho**: saves and recalls facts using Tamam’s own peers. Optionally, enter a workspace
   and **User peer** to also recall what Honcho already knows about you. That existing peer stays
-  read-only; Rakazo writes new facts to its own peers in the same workspace.
+  read-only; Tamam writes new facts to its own peers in the same workspace.
 - **Hindsight**: its cloud service, or your own server. Each bot keeps its own memory; with the
   Shared scope, bots also share one memory for the Space, including learned direct-chat turns.
   **Learn from conversations** sends bounded excerpts of messages and replies from direct chats,
@@ -65,15 +65,15 @@ their notes. In **Settings → Memory**, choose **Connect memory provider**:
 
   In **Settings → Memory → Edit → Advanced**, enable **Use Sessions** to keep messages in Hindsight
   and extract memories in batches. [Sessions](https://hindsight.ai/oss/developer/sessions) needs
-  document text storage for extraction. If the endpoint returns 404 or 405, Rakazo falls back to
+  document text storage for extraction. If the endpoint returns 404 or 405, Tamam falls back to
   per-turn saves.
 
   **Live thoughts** is optional with **Use Sessions**. In the bot owner’s direct chat,
-  Rakazo sends the request to the bot’s own bank as the turn starts, followed by the names
+  Tamam sends the request to the bot’s own bank as the turn starts, followed by the names
   and outcomes of up to 32 completed tools. The session keeps them even if the run stops.
   Live updates skip resumed runs and scripts. They exclude arguments, images, credential
   tools, meeting transcripts and script inspections. **Include tool excerpts** separately
-  allows up to 1,200 characters of text per result. Rakazo masks known secrets and
+  allows up to 1,200 characters of text per result. Tamam masks known secrets and
   credential fields before clipping, but excerpts can still contain private information.
 
   The Pi runtime adds available suggestions as untrusted memory after a tool batch.
@@ -97,25 +97,25 @@ their notes. In **Settings → Memory**, choose **Connect memory provider**:
   With **Isolated** scope, Hindsight reflection answers questions using only the bot's bank. With
   **Shared** scope, bots can also recall facts from the Space bank. Reflection queries both banks
   in parallel and combines the available answers, so it can make two synthesis requests.
-  Summaries of long chats stay in Rakazo: Hindsight learns from the conversation itself, not from
+  Summaries of long chats stay in Tamam: Hindsight learns from the conversation itself, not from
   summaries of it.
 - **Caura**: enter the server base URL (without `/api/v1`) and a tenant API key that can
   act for multiple agents. Use a dedicated tenant. Each bot has a private Caura identity.
   Shared bots also read from and write new facts to one identity for the Space. Caura
-  attributes shared writes to that identity. Chat history and summaries stay in Rakazo.
+  attributes shared writes to that identity. Chat history and summaries stay in Tamam.
   Remove saved facts in Caura. Disconnecting leaves them there.
-- **Mnemoverse**: its cloud service only; enter an API key. Rakazo saves explicit facts in a
+- **Mnemoverse**: its cloud service only; enter an API key. Tamam saves explicit facts in a
   domain per bot. With the Shared scope a fact is saved to one domain for the Space instead, which
   bots recall together with their own; Isolated bots never see it. Bots can forget a memory by id,
   but only one in a domain they can recall from, not the rest of your Mnemoverse account. A fact over 10,000 characters is not saved.
-  Summaries of long chats stay in Rakazo.
+  Summaries of long chats stay in Tamam.
 
 For Caura and Honcho, **Send new durable notes for search** is off by default.
 When enabled, a bot with permission to save external memories also sends newly saved
 single-line notes to a separate search index for that bot, including notes it writes
 to shared memory. Private member chats, temporary notes and earlier notes are skipped.
 Search uses matches only to rank notes the bot can still read. A failed upload does
-not undo the local save or retry later. Editing or deleting a note in Rakazo leaves
+not undo the local save or retry later. Editing or deleting a note in Tamam leaves
 the old copy with the provider. Remove those copies directly with the provider.
 
 To change a connected provider's settings, choose **Edit**. You only need to enter the key again

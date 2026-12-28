@@ -1,6 +1,6 @@
 # Architecture overview
 
-A map of how Rakazo fits together, for someone opening the repository for the first time.
+A map of how Tamam fits together, for someone opening the repository for the first time.
 It names the moving parts, shows how they connect, and points to the files and guides that
 go deeper. Library versions are in each `package.json`.
 
@@ -139,4 +139,4 @@ To follow any other procedure, search for its name in `packages/contracts/src`, 
 
 ## Experimental clients
 
-[BloodBot](https://github.com/rakazobot/bloodbot) and [ExactBot](https://github.com/rakazobot/exactbot) maintain their own builds, tests and benchmarks. Each pins a Rakazo commit and regenerates shared inputs in a disposable checkout. Run `pnpm run setup` in the client repository. Use `RAKAZO_SOURCE` to fetch from a local Rakazo clone.
+[BloodBot](https://github.com/rakazobot/bloodbot) and [ExactBot](https://github.com/rakazobot/exactbot) maintain their own builds, tests and benchmarks. Each pins a Tamam commit and regenerates shared inputs in a disposable checkout. Run `pnpm run setup` in the client repository. Use `RAKAZO_SOURCE` to fetch from a local Tamam clone.

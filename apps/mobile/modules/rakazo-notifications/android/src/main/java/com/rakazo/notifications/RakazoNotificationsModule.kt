@@ -9,10 +9,10 @@ import expo.modules.kotlin.Promise
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-class RakazoNotificationsModule : Module() {
+class TamamNotificationsModule : Module() {
   private var incomingReceiver: android.content.BroadcastReceiver? = null
   override fun definition() = ModuleDefinition {
-    Name("RakazoNotifications")
+    Name("TamamNotifications")
     Constants("supportsSenderAvatars" to true)
     Events("onIncomingCallChanged")
     OnStartObserving {
@@ -61,9 +61,9 @@ class RakazoNotificationsModule : Module() {
       storage.locale = locale
       storage.settings = NotificationSettings.fromMap(value)
       if (storage.settings.liveConnection && endpoint.isNotBlank() && token.isNotBlank()) {
-        RakazoNotificationService.start(context)
+        TamamNotificationService.start(context)
       } else {
-        RakazoNotificationService.stop(context)
+        TamamNotificationService.stop(context)
       }
     }
 
@@ -78,26 +78,26 @@ class RakazoNotificationsModule : Module() {
     AsyncFunction("stop") { clearSession: Boolean ->
       val context = context()
       if (clearSession) {
-        RakazoNotificationService.clearSession(context)
+        TamamNotificationService.clearSession(context)
         val storage = NotificationStorage(context)
         storage.token = ""
         storage.headers = ""
         storage.spaceId = ""
       } else {
-        RakazoNotificationService.stop(context)
+        TamamNotificationService.stop(context)
       }
     }
 
     AsyncFunction("setOpenThread") { botId: String?, threadId: String? ->
-      RakazoNotificationService.setOpenThread(context(), botId, threadId)
+      TamamNotificationService.setOpenThread(context(), botId, threadId)
     }
 
     AsyncFunction("startCall") { title: String, promise: Promise ->
-      RakazoCallService.start(context(), title) { started -> promise.resolve(started) }
+      TamamCallService.start(context(), title) { started -> promise.resolve(started) }
     }
 
     AsyncFunction("stopCall") {
-      RakazoCallService.stop(context())
+      TamamCallService.stop(context())
     }
 
     AsyncFunction("openSettings") {
@@ -150,7 +150,7 @@ class RakazoNotificationsModule : Module() {
   ) {
     val context = context()
     if (endpoint.isNotBlank() && !isAllowedNotificationEndpoint(endpoint)) {
-      RakazoNotificationService.stop(context)
+      TamamNotificationService.stop(context)
     } else {
       val storage = NotificationStorage(context)
       storage.endpoint = endpoint
@@ -159,7 +159,7 @@ class RakazoNotificationsModule : Module() {
       storage.spaceId = spaceId
       storage.locale = locale
       if (storage.settings.liveConnection && endpoint.isNotBlank() && token.isNotBlank()) {
-        RakazoNotificationService.start(context, mutedBotId = mutedBotId)
+        TamamNotificationService.start(context, mutedBotId = mutedBotId)
       }
     }
   }

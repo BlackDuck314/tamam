@@ -1,5 +1,5 @@
 import { Trans, useLingui } from "@lingui/react/macro";
-import type { RakazoDesktop, UserDeviceList } from "@rakazo/contracts";
+import type { TamamDesktop, UserDeviceList } from "@rakazo/contracts";
 import { secureHttpOrigin } from "@rakazo/contracts/network-host";
 import { Button, toast } from "@rakazo/ui-web";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -16,7 +16,7 @@ type ThisComputer = { allowed: boolean; setAllowed: (allowed: boolean) => Promis
 
 /** Only the explicit host chooser can enable direct execution. Settings can still revoke it. */
 async function thisComputerAccess(
-  desktop: RakazoDesktop | undefined,
+  desktop: TamamDesktop | undefined,
 ): Promise<ThisComputer | null> {
   const device = desktop?.device;
   const paired = await device?.state().catch(() => null);
@@ -32,7 +32,7 @@ async function thisComputerAccess(
  * A private-LAN HTTP page never becomes the paired computer. `select` drops that origin, so a
  * switch here would call `setAllowed` and do nothing.
  */
-function plainHttpDesktop(desktop: RakazoDesktop | undefined): boolean {
+function plainHttpDesktop(desktop: TamamDesktop | undefined): boolean {
   if (!desktop?.device || typeof window === "undefined") return false;
   return secureHttpOrigin(window.location.origin) === null;
 }

@@ -32,23 +32,23 @@ export function pointAskFrameInset(platform: string): number {
   return platform === "darwin" ? 0 : 40;
 }
 
-export interface RakazoDesktopPointSource {
+export interface TamamDesktopPointSource {
   key: string;
   source: Omit<PointSourceInput, "imageArtifactId">;
   icon?: string;
   crop?: string;
 }
 
-export interface RakazoDesktopPointBot {
+export interface TamamDesktopPointBot {
   id: string;
   name: string;
   color: string;
 }
 
-export interface RakazoDesktopPointAskState {
+export interface TamamDesktopPointAskState {
   session: number;
   phase: "picking" | "composing" | "panel";
-  sources: RakazoDesktopPointSource[];
+  sources: TamamDesktopPointSource[];
   botId: string | null;
   typed?: string;
   startLive?: boolean;
@@ -58,7 +58,7 @@ export interface RakazoDesktopPointAskState {
   liveAlternate?: string;
 }
 
-export interface RakazoDesktopPointAskPrefs {
+export interface TamamDesktopPointAskPrefs {
   liveShortcut?: boolean;
   localSpeech?: boolean;
   shortcut: boolean;
@@ -66,7 +66,7 @@ export interface RakazoDesktopPointAskPrefs {
   tray: boolean;
 }
 
-export interface RakazoDesktopPointAskSettings extends RakazoDesktopPointAskPrefs {
+export interface TamamDesktopPointAskSettings extends TamamDesktopPointAskPrefs {
   setup?: "dismissed" | "intro" | "permissions" | "done";
   permissions?: { accessibility: boolean; screen: boolean };
   liveRemembered?: boolean;
@@ -103,10 +103,10 @@ export const LiveConsentSchema = z.object({
 });
 export type LiveConsent = z.infer<typeof LiveConsentSchema>;
 
-export interface RakazoDesktopPointAsk {
-  state: () => Promise<RakazoDesktopPointAskState | null>;
-  onState: (listener: (state: RakazoDesktopPointAskState) => void) => () => void;
-  setBots: (bots: RakazoDesktopPointBot[], current: string | null, owner: string) => Promise<void>;
+export interface TamamDesktopPointAsk {
+  state: () => Promise<TamamDesktopPointAskState | null>;
+  onState: (listener: (state: TamamDesktopPointAskState) => void) => () => void;
+  setBots: (bots: TamamDesktopPointBot[], current: string | null, owner: string) => Promise<void>;
   transcribe?: (language: string, pcm: Uint8Array) => Promise<string | null>;
   shareWindow?: (
     session: number,

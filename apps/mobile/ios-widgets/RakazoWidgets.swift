@@ -4,7 +4,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct RakazoWidgets: WidgetBundle {
+struct TamamWidgets: WidgetBundle {
   var body: some Widget {
     HomeBots()
     PageWidget()

@@ -1,10 +1,10 @@
 # Mobile builds and store releases
 
-Rakazo's public repository does not contain production App Store Connect,
+Tamam's public repository does not contain production App Store Connect,
 Google Play, Apple team, or private EAS submission identifiers. Those values
 belong in the release operator's private configuration.
 
-Self-hosters normally do not need to publish their own mobile app: the Rakazo
+Self-hosters normally do not need to publish their own mobile app: the Tamam
 client can select a compatible server from the sign-in screen. If you distribute
 your own branded build, use your own Expo and store accounts.
 
@@ -110,7 +110,7 @@ scores once processed. Managed publishing can delay release after approval.
 
 ## Android APK
 
-Android users should install [Rakazo from Google Play](https://play.google.com/store/apps/details?id=com.rakazo.app).
+Android users should install [Tamam from Google Play](https://play.google.com/store/apps/details?id=com.rakazo.app).
 For manual installation, an APK remains available.
 `release-mobile` publishes it, or run the `release-android-apk` workflow from
 `main` on its own. It builds the `android-apk` EAS profile, signed with the
@@ -167,7 +167,7 @@ Builds verify update signatures once `apps/mobile/certs/certificate.pem` is
 committed; without it, updates stay unsigned. To turn signing on, from
 `apps/mobile`:
 
-1. Run `npx expo-updates codesigning:generate --key-output-directory ~/rakazo-update-keys --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "Rakazo updates"`.
+1. Run `npx expo-updates codesigning:generate --key-output-directory ~/rakazo-update-keys --certificate-output-directory certs --certificate-validity-duration-years 10 --certificate-common-name "Tamam updates"`.
    Keep the key directory outside the repository.
 2. Store `private-key.pem` as the `EXPO_UPDATES_SIGNING_KEY` Actions secret and
    in a password manager or other safe offline place. Losing it means shipping

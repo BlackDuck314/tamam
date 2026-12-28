@@ -2,18 +2,18 @@ import ExpoModulesCore
 import PDFKit
 
 /** The system PDF viewer, so a PDF reads in the app with zoom and search like Files. */
-public final class RakazoPdfViewModule: Module {
+public final class TamamPdfViewModule: Module {
   public func definition() -> ModuleDefinition {
-    Name("RakazoPdfView")
+    Name("TamamPdfView")
 
-    View(RakazoPdfView.self) {
+    View(TamamPdfView.self) {
       Events("onLoadError")
-      Prop("uri") { (view: RakazoPdfView, uri: String) in view.load(uri) }
+      Prop("uri") { (view: TamamPdfView, uri: String) in view.load(uri) }
     }
   }
 }
 
-final class RakazoPdfView: ExpoView {
+final class TamamPdfView: ExpoView {
   let onLoadError = EventDispatcher()
   private let pdfView = PDFView()
   private var uri: String?

@@ -44,7 +44,7 @@ private const val GAP_LIMIT_MS = 350L
  * Another call or an assistant pauses the sound until it gives it back. `onFailed` reports that it
  * will not come back, so a call never goes on in silence.
  */
-class RakazoLiveAudioModule : Module() {
+class TamamLiveAudioModule : Module() {
   private val lock = Any()
   private val playbackLock = Any()
   private val running = AtomicBoolean(false)
@@ -70,7 +70,7 @@ class RakazoLiveAudioModule : Module() {
   private val paused = AtomicBoolean(false)
 
   override fun definition() = ModuleDefinition {
-    Name("RakazoLiveAudio")
+    Name("TamamLiveAudio")
     Events("onAudio", "onPlaybackDrained", "onFailed", "onMeetingBlock", "onMeetingLevel", "onMeetingError")
 
     AsyncFunction("startMeeting") { uri: String, sampleRate: Int ->
@@ -212,7 +212,7 @@ class RakazoLiveAudioModule : Module() {
         recorder.startRecording()
         track.play()
 
-        captureThread = thread(start = true, name = "RakazoLiveCapture") {
+        captureThread = thread(start = true, name = "TamamLiveCapture") {
           val buf = ByteArray(chunkBytes)
           while (running.get() && sessionCounter.get() == mySession) {
             val muteGenBefore = muteGeneration.get()
@@ -239,7 +239,7 @@ class RakazoLiveAudioModule : Module() {
           }
         }
 
-        playbackThread = thread(start = true, name = "RakazoLivePlayback") {
+        playbackThread = thread(start = true, name = "TamamLivePlayback") {
           playSpeech(track, mySession, sampleRate)
         }
       } catch (t: Throwable) {

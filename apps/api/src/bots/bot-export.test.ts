@@ -1,7 +1,7 @@
 import type { HomeExportOptions } from "@rakazo/adapter-kit";
 import type { Actor } from "@rakazo/contracts";
 import { AGENT_IMPORT_MAX_FILES, GROK_BOT_EXPORT_MAX_LENGTH } from "@rakazo/contracts";
-import { readRakazoBotExport } from "@rakazo/core";
+import { readTamamBotExport } from "@rakazo/core";
 import { illustratedAvatar } from "@rakazo/core/illustrated-avatar";
 import type { PrismaClient } from "@rakazo/db";
 import { unzipSync } from "fflate";
@@ -219,7 +219,7 @@ describe("exporting several bots", () => {
     const first = await download(link);
     expect(first.headers.get("content-type")).toBe("application/zip");
     const files = unzipSync(new Uint8Array(await first.arrayBuffer()));
-    const { bot } = readRakazoBotExport(new TextDecoder().decode(Object.values(files)[0]));
+    const { bot } = readTamamBotExport(new TextDecoder().decode(Object.values(files)[0]));
     expect(illustratedAvatar(bot.avatarSet, bot.color ?? "", "imported")).toEqual(
       illustratedAvatar(juniper.avatarSet, juniper.color, juniper.id),
     );

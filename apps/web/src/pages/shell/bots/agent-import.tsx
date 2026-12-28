@@ -33,7 +33,7 @@ import { hasRemainingImports } from "./remaining-imports";
 import { useAgentImportSource } from "./use-agent-import-source";
 
 /**
- * What the import comes from: a named assistant, a bot's Export from another Rakazo server or
+ * What the import comes from: a named assistant, a bot's Export from another Tamam server or
  * account, or any other assistant that can answer a prompt.
  */
 type Origin = AgentImportAssistant["id"] | "rakazo" | "another";
@@ -250,7 +250,7 @@ export function AgentImportForm({
     previewExport,
     pickGrokFiles,
     rakazoBots,
-    pickRakazoFiles,
+    pickTamamFiles,
     exportBatch,
     setExportBatch,
     exportKeys,
@@ -260,7 +260,7 @@ export function AgentImportForm({
     ready,
   } = source;
   const [archiveInput, setArchiveInput] = useState<HTMLInputElement | null>(null);
-  const [rakazoInput, setRakazoInput] = useState<HTMLInputElement | null>(null);
+  const [rakazoInput, setTamamInput] = useState<HTMLInputElement | null>(null);
   useEventListener(folderInput, "cancel", stopReading);
   useEventListener(archiveInput, "cancel", stopReading);
   const grokRows = useMemo(
@@ -284,7 +284,7 @@ export function AgentImportForm({
   const [reply, setReply] = useState("");
   const [grokReply, setGrokReply] = useState("");
   const [creating, setCreatingState] = useState(false);
-  // The Rakazo export row a review was opened from.
+  // The Tamam export row a review was opened from.
   const [reviewed, setReviewed] = useState<string | null>(null);
   function setCreating(next: boolean) {
     if (next) setError(null);
@@ -362,7 +362,7 @@ export function AgentImportForm({
             />
           ))}
           <OriginCard
-            name={t`Rakazo`}
+            name={t`Tamam`}
             color={ORIGIN_COLORS[AGENT_IMPORT_ASSISTANTS.length]!}
             onClick={() => setOrigin("rakazo")}
           />
@@ -418,14 +418,14 @@ export function AgentImportForm({
       return (
         <section data-testid="agent-import-rakazo">
           <input
-            ref={setRakazoInput}
+            ref={setTamamInput}
             type="file"
             multiple
             accept=".json,.zip,application/json,application/zip"
             data-testid="agent-import-rakazo-file"
             className="hidden"
             onChange={(event) => {
-              void pickRakazoFiles(event.target.files);
+              void pickTamamFiles(event.target.files);
               event.target.value = "";
             }}
           />
@@ -537,7 +537,7 @@ export function AgentImportForm({
           {origin === "another" ? (
             <Trans>Another assistant</Trans>
           ) : origin === "rakazo" ? (
-            <Trans>Rakazo</Trans>
+            <Trans>Tamam</Trans>
           ) : (
             (assistantName ?? <Trans>Import an agent</Trans>)
           )}

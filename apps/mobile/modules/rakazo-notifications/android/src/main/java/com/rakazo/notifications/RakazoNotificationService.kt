@@ -46,7 +46,7 @@ import kotlin.random.Random
 private class ApiException(val status: Int) : IOException()
 private const val MAX_RPC_RESPONSE_BYTES = 16 * 1024 * 1024
 
-class RakazoNotificationService : Service() {
+class TamamNotificationService : Service() {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
   private lateinit var manager: NotificationManager
   private var pollJob: Job? = null
@@ -65,12 +65,12 @@ class RakazoNotificationService : Service() {
       manager.cancelAll()
       state.edit().putBoolean(THREAD_NOTIFICATION_IDS, true).apply()
     }
-    createRakazoChannels(this)
+    createTamamChannels(this)
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     // Channel names follow the current locale; recreating an existing channel updates its copy.
-    createRakazoChannels(this)
+    createTamamChannels(this)
     val generation = synchronized(sessionLock) {
       if (intent?.getBooleanExtra(EXTRA_RESET_TOKEN, false) == true) tokenCache.reset()
       intent?.getStringExtra(EXTRA_MUTED_BOT_ID)?.let { botId ->
@@ -388,7 +388,7 @@ class RakazoNotificationService : Service() {
   }
 
   companion object {
-    private const val TAG = "RakazoNotifications"
+    private const val TAG = "TamamNotifications"
     private const val LIVE_NOTIFICATION_ID = 1101
     private const val ACTION_THREAD_CHANGED = "com.rakazo.notifications.THREAD_CHANGED"
     private const val PROMOTED_ONGOING_EXTRA = "android.requestPromotedOngoing"
@@ -408,7 +408,7 @@ class RakazoNotificationService : Service() {
     private var openThreadId: String? = null
 
     fun start(context: Context, resetToken: Boolean = true, action: String? = null, mutedBotId: String? = null) {
-      val intent = Intent(context, RakazoNotificationService::class.java)
+      val intent = Intent(context, TamamNotificationService::class.java)
         .putExtra(EXTRA_RESET_TOKEN, resetToken)
       if (action != null) intent.action = action
       if (mutedBotId != null) intent.putExtra(EXTRA_MUTED_BOT_ID, mutedBotId)
@@ -417,7 +417,7 @@ class RakazoNotificationService : Service() {
     }
 
     fun stop(context: Context) {
-      context.stopService(Intent(context, RakazoNotificationService::class.java))
+      context.stopService(Intent(context, TamamNotificationService::class.java))
     }
 
     fun isOpenThread(botId: String, threadId: String): Boolean = synchronized(sessionLock) {
@@ -1077,7 +1077,7 @@ internal fun localizedContext(base: Context, tag: String): Context {
   return base.createConfigurationContext(configuration)
 }
 
-internal fun createRakazoChannels(base: Context) {
+internal fun createTamamChannels(base: Context) {
   if (Build.VERSION.SDK_INT < 26) return
   val context = localizedContext(base, NotificationStorage(base).locale)
   listOf(

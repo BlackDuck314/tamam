@@ -106,7 +106,7 @@ export type CallEnded = { callId?: string; farewell?: string };
 async function loadNativeLiveAudio(): Promise<NativeLiveAudioModule | null> {
   if (typeof WebSocket === "undefined") return null;
   const { requireOptionalNativeModule } = await import("expo-modules-core");
-  return requireOptionalNativeModule<NativeLiveAudioModule>("RakazoLiveAudio");
+  return requireOptionalNativeModule<NativeLiveAudioModule>("TamamLiveAudio");
 }
 
 /** A call that cannot reach the microphone or the server this many turns in a row hangs up. */

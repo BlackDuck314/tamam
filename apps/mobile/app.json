@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Rakazo",
+    "name": "Tamam",
     "slug": "rakazo",
     "owner": "inbox-zero",
     "scheme": "rakazo",
@@ -26,29 +26,29 @@
         "expo-audio",
         {
           "enableBackgroundPlayback": false,
-          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
+          "microphonePermission": "Tamam uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       [
         "expo-speech-recognition",
         {
-          "speechRecognitionPermission": "Rakazo turns your speech into messages during voice calls.",
-          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
+          "speechRecognitionPermission": "Tamam turns your speech into messages during voice calls.",
+          "microphonePermission": "Tamam uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "expo-localization",
       [
         "expo-media-library",
         {
-          "savePhotosPermission": "Rakazo saves photos and videos you download from Artifacts to your photo library.",
+          "savePhotosPermission": "Tamam saves photos and videos you download from Artifacts to your photo library.",
           "granularPermissions": []
         }
       ],
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow Rakazo to read and add events in calendars you choose for your bots.",
-          "remindersPermission": "Allow Rakazo to create and complete reminders in lists you choose for your bots."
+          "calendarPermission": "Allow Tamam to read and add events in calendars you choose for your bots.",
+          "remindersPermission": "Allow Tamam to create and complete reminders in lists you choose for your bots."
         }
       ],
       "@react-native-vector-icons/ionicons",
@@ -62,9 +62,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Rakazo uses your photo library so you can attach images to a bot message.",
-          "cameraPermission": "Rakazo uses the camera so you can attach photos to a bot message.",
-          "microphonePermission": "Rakazo uses the microphone for voice calls and to record meetings, including while the screen is locked."
+          "photosPermission": "Tamam uses your photo library so you can attach images to a bot message.",
+          "cameraPermission": "Tamam uses the camera so you can attach photos to a bot message.",
+          "microphonePermission": "Tamam uses the microphone for voice calls and to record meetings, including while the screen is locked."
         }
       ],
       "./plugins/with-share-extension",
@@ -140,14 +140,14 @@
       "bundleIdentifier": "com.rakazo.app",
       "buildNumber": "1",
       "supportsTablet": true,
-      "icon": "../../packages/ui-tokens/assets/Rakazo.icon",
+      "icon": "../../packages/ui-tokens/assets/Tamam.icon",
       "config": {
         "usesNonExemptEncryption": false
       },
       "infoPlist": {
-        "NSCameraUsageDescription": "Rakazo uses the camera so you can attach photos to a bot message.",
-        "NSPhotoLibraryUsageDescription": "Rakazo uses your photo library so you can attach images to a bot message.",
-        "NSLocalNetworkUsageDescription": "Rakazo connects to a self-hosted Rakazo server on your local network.",
+        "NSCameraUsageDescription": "Tamam uses the camera so you can attach photos to a bot message.",
+        "NSPhotoLibraryUsageDescription": "Tamam uses your photo library so you can attach images to a bot message.",
+        "NSLocalNetworkUsageDescription": "Tamam connects to a self-hosted Tamam server on your local network.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },
@@ -184,21 +184,21 @@
             "ios": {
               "appExtensions": [
                 {
-                  "targetName": "RakazoWatch",
+                  "targetName": "TamamWatch",
                   "bundleIdentifier": "com.rakazo.app.watchkitapp",
                   "entitlements": {
                     "com.apple.security.application-groups": ["group.com.rakazo.app"]
                   }
                 },
                 {
-                  "targetName": "RakazoWatchComplications",
+                  "targetName": "TamamWatchComplications",
                   "bundleIdentifier": "com.rakazo.app.watchkitapp.complications",
                   "entitlements": {
                     "com.apple.security.application-groups": ["group.com.rakazo.app"]
                   }
                 },
                 {
-                  "targetName": "RakazoWidgets",
+                  "targetName": "TamamWidgets",
                   "bundleIdentifier": "com.rakazo.app.widgets",
                   "entitlements": {
                     "com.apple.security.application-groups": ["group.com.rakazo.app"]

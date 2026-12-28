@@ -3,14 +3,14 @@ import { desktop } from "../desktop-state.js";
 import { t, withDetail } from "../i18n.js";
 import { PROBE_TIMEOUT_MS, ServerUnavailable, serverProbeSession } from "../windows/app-window.js";
 import {
-  isRakazoHealth,
+  isTamamHealth,
   normalizeServerUrl,
   probeFailureMessage,
   readProbeJson,
   serverHeadersFor,
 } from "./setup-config.js";
 
-/** Verifies that an address answers Rakazo's health endpoint before setup saves or switches to it. */
+/** Verifies that an address answers Tamam's health endpoint before setup saves or switches to it. */
 export async function probeServer(
   rawUrl: string,
   signal?: AbortSignal,
@@ -34,7 +34,7 @@ export async function probeServer(
         ok: false,
         status: response.status,
         url,
-        error: t("That address redirects elsewhere. Enter the final Rakazo server address."),
+        error: t("That address redirects elsewhere. Enter the final Tamam server address."),
       };
     }
     if (!response.ok) {
@@ -46,12 +46,12 @@ export async function probeServer(
       };
     }
     const health = await readProbeJson(response);
-    if (!isRakazoHealth(health)) {
+    if (!isTamamHealth(health)) {
       return {
         ok: false,
         status: response.status,
         url,
-        error: t("That address did not respond like a Rakazo server."),
+        error: t("That address did not respond like a Tamam server."),
       };
     }
     return { ok: true, status: response.status, url };

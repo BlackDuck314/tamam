@@ -125,13 +125,13 @@ export function mobileMeetingDevice(
       );
       if (Platform.OS === "ios") {
         const { requireNativeModule } = await import("expo-modules-core");
-        await requireNativeModule<MeetingAudio>("RakazoLiveAudio").prepareMeetingStorage();
+        await requireNativeModule<MeetingAudio>("TamamLiveAudio").prepareMeetingStorage();
       }
       return files(root);
     },
     async capture(signal, recording, interrupted) {
       const { requireOptionalNativeModule } = await import("expo-modules-core");
-      const audio = requireOptionalNativeModule<MeetingAudio>("RakazoLiveAudio");
+      const audio = requireOptionalNativeModule<MeetingAudio>("TamamLiveAudio");
       if (!audio?.startMeeting || !(await microphonePermission(signal)).granted)
         throw new Error("Microphone unavailable");
       if (signal.aborted) return;

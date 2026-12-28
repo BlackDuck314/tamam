@@ -1,9 +1,9 @@
 {
   "platforms": ["android", "apple"],
   "android": {
-    "modules": ["com.rakazo.filedrop.RakazoFileDropModule"]
+    "modules": ["com.rakazo.filedrop.TamamFileDropModule"]
   },
   "apple": {
-    "modules": ["RakazoFileDropModule"]
+    "modules": ["TamamFileDropModule"]
   }
 }

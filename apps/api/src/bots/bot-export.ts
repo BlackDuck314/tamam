@@ -7,7 +7,7 @@ import {
   GROK_BOT_EXPORT_MAX_LENGTH,
   Id,
   RAKAZO_EXPORT_MAX_BYTES,
-  RakazoBotImportSchema,
+  TamamBotImportSchema,
   resolveBotAvatarSet,
 } from "@rakazo/contracts";
 import {
@@ -16,7 +16,7 @@ import {
   GrokBotExportError,
   RAKAZO_BOTS_EXPORT_MAX,
   rakazoBotExportPaths,
-  readRakazoBotExport,
+  readTamamBotExport,
 } from "@rakazo/core";
 import { restoredAvatarColor } from "@rakazo/core/illustrated-avatar";
 import type { PrismaClient } from "@rakazo/db";
@@ -139,7 +139,7 @@ async function buildBotExport(
     routines,
   };
   // The import sends only these fields. Files and history can only add leftOut markers.
-  const projection = RakazoBotImportSchema.safeParse({ ...setup, leftOut: [] });
+  const projection = TamamBotImportSchema.safeParse({ ...setup, leftOut: [] });
   if (!projection.success || JSON.stringify(projection.data).length > GROK_BOT_EXPORT_MAX_LENGTH) {
     throw new BotExportTooLargeError();
   }
@@ -242,7 +242,7 @@ function exportJson(manifest: ExportManifest): Uint8Array {
 function importable(json: Uint8Array): boolean {
   if (json.length > RAKAZO_EXPORT_MAX_BYTES) return false;
   try {
-    const sent = JSON.stringify(readRakazoBotExport(new TextDecoder().decode(json)));
+    const sent = JSON.stringify(readTamamBotExport(new TextDecoder().decode(json)));
     return sent.length <= GROK_BOT_EXPORT_MAX_LENGTH;
   } catch (error) {
     if (error instanceof GrokBotExportError) return false;

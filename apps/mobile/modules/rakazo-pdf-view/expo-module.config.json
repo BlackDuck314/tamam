@@ -1,9 +1,9 @@
 {
   "platforms": ["apple", "android"],
   "apple": {
-    "modules": ["RakazoPdfViewModule"]
+    "modules": ["TamamPdfViewModule"]
   },
   "android": {
-    "modules": ["com.rakazo.pdfview.RakazoPdfViewModule"]
+    "modules": ["com.rakazo.pdfview.TamamPdfViewModule"]
   }
 }

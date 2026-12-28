@@ -18,9 +18,9 @@ import java.time.format.DateTimeFormatter
 
 private const val LOOKBACK_DAYS = 3L
 
-class RakazoAppUsageModule : Module() {
+class TamamAppUsageModule : Module() {
   override fun definition() = ModuleDefinition {
-    Name("RakazoAppUsage")
+    Name("TamamAppUsage")
 
     Function("hasUsageAccess") { hasUsageAccess() }
 

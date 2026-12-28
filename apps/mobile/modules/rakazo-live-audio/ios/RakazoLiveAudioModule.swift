@@ -7,7 +7,7 @@ import UIKit
 /// The system stops the audio engine when another call, Siri or an alarm takes the sound, and when
 /// headphones or a car connect. The module starts it again, and reports `onFailed` when it cannot,
 /// so a call never goes on in silence.
-public class RakazoLiveAudioModule: Module {
+public class TamamLiveAudioModule: Module {
   /// Waits before each new try to start the engine: a route takes a moment to settle.
   private static let restartDelays: [TimeInterval] = [0.2, 0.5, 1, 2]
   /// The microphone delivers about 20 times a second, so this long without it means it is dead.
@@ -35,7 +35,7 @@ public class RakazoLiveAudioModule: Module {
   private var backgroundTask = UIBackgroundTaskIdentifier.invalid
 
   public func definition() -> ModuleDefinition {
-    Name("RakazoLiveAudio")
+    Name("TamamLiveAudio")
     Constant("supportsTurnTiming") { true }
     Constant("supportsPauses") { true }
     Constant("reportsGaps") { true }
@@ -238,7 +238,7 @@ public class RakazoLiveAudioModule: Module {
 
   private func observe() {
     let center = NotificationCenter.default
-    func on(_ name: Notification.Name, _ handle: @escaping (RakazoLiveAudioModule, Notification) -> Void) {
+    func on(_ name: Notification.Name, _ handle: @escaping (TamamLiveAudioModule, Notification) -> Void) {
       observers.append(
         center.addObserver(forName: name, object: nil, queue: nil) { [weak self] note in
           // The engine must not be touched inside its own notification.

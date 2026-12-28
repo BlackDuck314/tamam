@@ -1,5 +1,5 @@
 import { readFile, stat } from "node:fs/promises";
-import type { RakazoDesktopPointAskSettings, RakazoDesktopPointAskState } from "@rakazo/contracts";
+import type { TamamDesktopPointAskSettings, TamamDesktopPointAskState } from "@rakazo/contracts";
 import { isPointAccelerator, LiveConsentSchema } from "@rakazo/contracts";
 import { secureHttpOrigin } from "@rakazo/contracts/network-host";
 import { bestEffort } from "@rakazo/logging";
@@ -115,7 +115,7 @@ function registerPointAsk(deps: {
     return device?.allowed ? device.deviceId : undefined;
   }
 
-  function withLiveDevice(state: RakazoDesktopPointAskState | null) {
+  function withLiveDevice(state: TamamDesktopPointAskState | null) {
     if (state?.phase !== "composing" || (!state.startLive && state.sources.length !== 1))
       return state;
     const deviceId = liveDeviceId(pointAskTarget()?.url);
@@ -265,7 +265,7 @@ function registerPointAsk(deps: {
     },
   });
 
-  function settings(): RakazoDesktopPointAskSettings {
+  function settings(): TamamDesktopPointAskSettings {
     const { shortcut, accelerator, tray, liveShortcut } = prefs;
     return {
       shortcut,

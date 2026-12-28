@@ -13,7 +13,7 @@ import { currentSessionGeneration, sessionOnlyInMemory } from "../api/session";
 import { selectSpaceAcrossOrganizations } from "../spaces/organizations";
 
 const widgets = requireOptionalNativeModule<{ setHomeBots?(json: string | null): void }>(
-  "RakazoNotifications",
+  "TamamNotifications",
 );
 
 const inboxSpaces = new Set<string>();

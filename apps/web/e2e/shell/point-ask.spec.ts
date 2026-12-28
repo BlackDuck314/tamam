@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { RakazoDesktopPointAskSettings } from "@rakazo/contracts";
+import type { TamamDesktopPointAskSettings } from "@rakazo/contracts";
 import { captureScreenshot, completeOnboarding, signup } from "../helpers/helpers";
 
 type TestWindow = Window & { resumePointSetup?: () => void };
@@ -14,7 +14,7 @@ test("Point and Ask resumes shortcut setup without promoting it in the sidebar",
   );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
-    let saved: RakazoDesktopPointAskSettings = {
+    let saved: TamamDesktopPointAskSettings = {
       shortcut: false,
       registered: false,
       tray: true,

@@ -2,26 +2,26 @@ import { t } from "@lingui/core/macro";
 import type {
   Bot,
   PointSourceInput,
-  RakazoDesktopPointAsk,
-  RakazoDesktopPointAskState,
+  TamamDesktopPointAsk,
+  TamamDesktopPointAskState,
 } from "@rakazo/contracts";
 import { bestEffort } from "@rakazo/logging/best-effort";
 import type { uploadArtifactFile } from "../../../lib/pages/artifact-open";
 import { decodeArtifactBase64 } from "../../../lib/pages/artifact-open";
 
 type PointFeed = {
-  bridge: Pick<RakazoDesktopPointAsk, "sent" | "state" | "onState">;
-  latest: { current: RakazoDesktopPointAskState };
-  initial: RakazoDesktopPointAskState;
+  bridge: Pick<TamamDesktopPointAsk, "sent" | "state" | "onState">;
+  latest: { current: TamamDesktopPointAskState };
+  initial: TamamDesktopPointAskState;
 };
 
 export function pointStateFeed(
   { bridge, latest, initial }: PointFeed,
-  setState: (state: RakazoDesktopPointAskState) => void,
+  setState: (state: TamamDesktopPointAskState) => void,
 ) {
   let live = true;
   let request = 0;
-  function receive(next: RakazoDesktopPointAskState) {
+  function receive(next: TamamDesktopPointAskState) {
     if (!live || next.session < latest.current.session) return;
     request++;
     latest.current = next;
@@ -55,7 +55,7 @@ type PointSendOwner = PointFeed & {
   setIcons: (next: (known: ReadonlyMap<string, string>) => ReadonlyMap<string, string>) => void;
 };
 
-export function pointSendStart(picked: RakazoDesktopPointAskState, owner: PointSendOwner) {
+export function pointSendStart(picked: TamamDesktopPointAskState, owner: PointSendOwner) {
   if (picked.phase !== "composing" && !picked.sources.length)
     return picked.phase === "panel" && null;
   const isCurrent = () => {
@@ -116,7 +116,7 @@ export function pointSendStart(picked: RakazoDesktopPointAskState, owner: PointS
 }
 
 function pointSendRefusal(
-  picked: RakazoDesktopPointAskState,
+  picked: TamamDesktopPointAskState,
   send: { ownChat: boolean; current: boolean; attachmentRoom: number },
 ) {
   if (picked.sources.length && !send.ownChat)
@@ -129,7 +129,7 @@ function pointSendRefusal(
 }
 
 export async function pointSendInput(
-  picked: RakazoDesktopPointAskState,
+  picked: TamamDesktopPointAskState,
   botId: string,
   expectedThreadId: string,
   spaceId: string | null,

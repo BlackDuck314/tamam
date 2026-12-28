@@ -5,7 +5,7 @@ import type {
   AgentImportPlan,
   Bot,
   Group,
-  RakazoBotImport,
+  TamamBotImport,
 } from "@rakazo/contracts";
 import {
   AGENT_IMPORT_MAX_BATCH,
@@ -34,9 +34,9 @@ import {
   openAgentImportArchive,
   parseGrokBotBundle,
   readGrokBotArchive,
-  readRakazoBotArchive,
-  readRakazoBotExport,
-  spendRakazoReadBudget,
+  readTamamBotArchive,
+  readTamamBotExport,
+  spendTamamReadBudget,
   textHash,
 } from "@rakazo/core";
 import {
@@ -97,7 +97,7 @@ async function grokExportBundle(file: File): Promise<GrokBotExportBundle> {
 }
 
 /** An export as its import sends it; one too large to send is refused. */
-function exportedBot(id: string, file: string, exported: RakazoBotImport): ExportedBot {
+function exportedBot(id: string, file: string, exported: TamamBotImport): ExportedBot {
   const content = JSON.stringify(exported);
   if (content.length > GROK_BOT_EXPORT_MAX_LENGTH) throw new GrokBotExportError("too_large");
   return { id, name: exported.bot.name.trim() || file, content };
@@ -132,7 +132,7 @@ export function useAgentImportSource() {
   // Bots and explicit groups in one Grok Bot reply/archive, while the user picks which to import.
   const [grokBots, setGrokBots] = useState<GrokBot[]>([]);
   const [grokGroups, setGrokGroups] = useState<GrokBotGroup[]>([]);
-  const [rakazoBots, setRakazoBots] = useState<ExportedBot[]>([]);
+  const [rakazoBots, setTamamBots] = useState<ExportedBot[]>([]);
   // Kept by each listed Bot's id, so a Bot read again after a review keeps its import key and
   // shows as imported.
   const [exportBatch, setExportBatch] = useState<ExportBatch>(EMPTY_EXPORT_BATCH);
@@ -144,7 +144,7 @@ export function useAgentImportSource() {
   function clearBots() {
     setGrokBots([]);
     setGrokGroups([]);
-    setRakazoBots([]);
+    setTamamBots([]);
     setExportBatch((current) => ({
       ...current,
       unpickedGroups: new Set(),
@@ -410,7 +410,7 @@ export function useAgentImportSource() {
    * One chosen file as a bot, or each export in a .zip of them; when one cannot come over, a row
    * saying why. What each holds comes out of `budget`, shared by every file chosen with it.
    */
-  async function readRakazoFile(
+  async function readTamamFile(
     file: File,
     alone: boolean,
     budget: { bytes: number },
@@ -425,7 +425,7 @@ export function useAgentImportSource() {
           throw new AgentImportArchiveError("too_large");
         }
         const data = new Uint8Array(await file.arrayBuffer());
-        const entries = await readRakazoBotArchive(data, budget);
+        const entries = await readTamamBotArchive(data, budget);
         return entries.map((entry) => {
           const entryId = `${file.name}\n${entry.path}`;
           try {
@@ -437,11 +437,11 @@ export function useAgentImportSource() {
         });
       }
       if (file.size > RAKAZO_EXPORT_MAX_BYTES) throw new GrokBotExportError("too_large");
-      spendRakazoReadBudget(budget, file.size);
+      spendTamamReadBudget(budget, file.size);
       const text = await file.text();
       // Known by its name and whole text, so choosing it again keeps its import key.
       id = `${file.name}\n${textHash(text)}`;
-      return [exportedBot(id, file.name, readRakazoBotExport(text))];
+      return [exportedBot(id, file.name, readTamamBotExport(text))];
     } catch (err) {
       // One file that cannot come over is listed with why; the others still import.
       const tooLarge =
@@ -456,7 +456,7 @@ export function useAgentImportSource() {
    * Read on this device; only what the import uses is sent, never files or history. Each file is
    * its own bot, known by the file, so choosing it again keeps its import key.
    */
-  async function pickRakazoFiles(list: FileList | null) {
+  async function pickTamamFiles(list: FileList | null) {
     const chosen = [...(list ?? [])];
     // Choosing nothing keeps the bots listed and what was imported.
     if (chosen.length === 0) return;
@@ -488,7 +488,7 @@ export function useAgentImportSource() {
       const occurrences = new Map<string, number>();
       const budget = { bytes: archiveBytes };
       for (const file of chosen) {
-        const found = await readRakazoFile(file, chosen.length === 1, budget);
+        const found = await readTamamFile(file, chosen.length === 1, budget);
         if (read !== latestRead.current) return;
         for (const bot of found) {
           const occurrence = occurrences.get(bot.id) ?? 0;
@@ -500,7 +500,7 @@ export function useAgentImportSource() {
       if (only && bots.length === 1 && only.refusal === undefined)
         await previewExport(only, RAKAZO_BOT_EXPORT_PATH, read);
       else {
-        setRakazoBots(bots);
+        setTamamBots(bots);
         setBusy(false);
       }
     } catch (err) {
@@ -631,7 +631,7 @@ export function useAgentImportSource() {
     previewExport,
     pickGrokFiles,
     rakazoBots,
-    pickRakazoFiles,
+    pickTamamFiles,
     exportBatch,
     setExportBatch,
     exportKeys,

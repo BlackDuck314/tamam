@@ -25,7 +25,7 @@ import {
 const setHomeBots = vi.hoisted(() => vi.fn());
 vi.mock("expo-modules-core", () => ({
   requireOptionalNativeModule: (name: string) =>
-    name === "RakazoNotifications" ? { setHomeBots } : null,
+    name === "TamamNotifications" ? { setHomeBots } : null,
 }));
 
 vi.mock("../notifications/live-notifications", () => ({

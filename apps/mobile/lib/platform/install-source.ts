@@ -5,6 +5,6 @@ export async function androidInstallSource(): Promise<"play" | "apk" | null> {
   const { requireOptionalNativeModule } = await import("expo-modules-core");
   const native = requireOptionalNativeModule<{
     getInstallSource(): Promise<"play" | "apk" | null>;
-  }>("RakazoInstallSource");
+  }>("TamamInstallSource");
   return (await bestEffort("read Android install source", native?.getInstallSource())) ?? null;
 }

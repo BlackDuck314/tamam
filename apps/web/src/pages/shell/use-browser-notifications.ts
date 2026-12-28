@@ -17,7 +17,7 @@ import {
   deliverBrowserNotification as deliverNativeBrowserNotification,
   shouldNotifyBrowser,
 } from "../../lib/platform/browser-notifications";
-import type { RakazoDesktop } from "../../lib/platform/desktop";
+import type { TamamDesktop } from "../../lib/platform/desktop";
 import { desktopBridge } from "../../lib/platform/desktop";
 import { macAppsSignalled } from "../../lib/platform/desktop-mac-apps";
 import { queryClient } from "../../lib/query/query";
@@ -36,7 +36,7 @@ import {
 /** How many held alerts survive a long session without a permission answer. */
 const PENDING_ALERT_LIMIT = 10;
 // The main process hands out a launch click once. A remount must join the pending read.
-type DesktopPush = NonNullable<RakazoDesktop["push"]>;
+type DesktopPush = NonNullable<TamamDesktop["push"]>;
 const opening = new WeakMap<DesktopPush, ReturnType<DesktopPush["takeOpened"]>>();
 
 function takeOpened(push: DesktopPush) {

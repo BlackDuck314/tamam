@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { i18n } from "@lingui/core";
 import { I18nProvider } from "@lingui/react";
-import type { DesktopPhoneAccessState, RakazoDesktop } from "@rakazo/contracts";
+import type { DesktopPhoneAccessState, TamamDesktop } from "@rakazo/contracts";
 import { flush } from "@rakazo/core/test-async";
 import { QueryClient } from "@tanstack/react-query";
 import type { ComponentProps, ReactNode } from "react";
@@ -85,8 +85,8 @@ vi.mock("../../lib/auth/phone-pairing", () => ({
   revokeAllPairedPhones,
 }));
 
-function setDesktop(phoneAccess: RakazoDesktop["phoneAccess"]) {
-  (window as { rakazoDesktop?: Partial<RakazoDesktop> }).rakazoDesktop = phoneAccess
+function setDesktop(phoneAccess: TamamDesktop["phoneAccess"]) {
+  (window as { rakazoDesktop?: Partial<TamamDesktop> }).rakazoDesktop = phoneAccess
     ? { phoneAccess }
     : undefined;
 }

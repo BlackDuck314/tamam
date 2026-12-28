@@ -1,26 +1,26 @@
 import ExpoModulesCore
 import UIKit
 
-public final class RakazoComposerKeyboardModule: Module {
+public final class TamamComposerKeyboardModule: Module {
   public func definition() -> ModuleDefinition {
-    Name("RakazoComposerKeyboard")
+    Name("TamamComposerKeyboard")
 
-    View(RakazoComposerKeyboardView.self) {
+    View(TamamComposerKeyboardView.self) {
       Events("onHardwareKey")
-      Prop("enterEnabled") { (view: RakazoComposerKeyboardView, enabled: Bool) in
+      Prop("enterEnabled") { (view: TamamComposerKeyboardView, enabled: Bool) in
         view.enterEnabled = enabled
       }
-      Prop("commandEnterEnabled") { (view: RakazoComposerKeyboardView, enabled: Bool) in
+      Prop("commandEnterEnabled") { (view: TamamComposerKeyboardView, enabled: Bool) in
         view.commandEnterEnabled = enabled
       }
-      Prop("pickerOpen") { (view: RakazoComposerKeyboardView, open: Bool) in
+      Prop("pickerOpen") { (view: TamamComposerKeyboardView, open: Bool) in
         view.pickerOpen = open
       }
     }
   }
 }
 
-final class RakazoComposerKeyboardView: ExpoView {
+final class TamamComposerKeyboardView: ExpoView {
   let onHardwareKey = EventDispatcher()
   var enterEnabled = false
   var commandEnterEnabled = false

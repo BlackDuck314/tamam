@@ -1,6 +1,6 @@
-# Rakazo CLI
+# Tamam CLI
 
-Chat with your [Rakazo](https://rakazo.com) bots and delegate tasks from a terminal or script.
+Chat with your [Tamam](https://rakazo.com) bots and delegate tasks from a terminal or script.
 
 ## Install
 
@@ -10,10 +10,10 @@ Requires Node.js 24.24.0 or newer in the 24.x line, or Node.js 26.15.1 or newer.
 npm install --global @rakazo/cli
 ```
 
-## Connect to Rakazo
+## Connect to Tamam
 
-In Rakazo, open **Settings → API keys** and create a key. Enter the key
-when prompted. If you self-host, replace `https://app.rakazo.com` with your Rakazo base URL.
+In Tamam, open **Settings → API keys** and create a key. Enter the key
+when prompted. If you self-host, replace `https://app.rakazo.com` with your Tamam base URL.
 
 ```sh
 rakazo login --url https://app.rakazo.com
@@ -39,5 +39,5 @@ chat, or task commands for machine-readable output. For scripts, set
 `RAKAZO_URL` and `RAKAZO_API_KEY` to override the saved login.
 
 Run `rakazo --help` for command options. See the
-[Rakazo API documentation](https://github.com/elie222/rakazo/blob/main/docs/bot-api.md)
+[Tamam API documentation](https://github.com/elie222/rakazo/blob/main/docs/bot-api.md)
 for more on authentication, tasks, and callbacks.

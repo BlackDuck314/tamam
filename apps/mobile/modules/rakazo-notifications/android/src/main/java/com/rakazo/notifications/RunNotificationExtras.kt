@@ -4,7 +4,7 @@ import android.os.Bundle
 
 /** What the app reads when a status notification is tapped or muted. */
 internal fun notificationExtras(run: RunRecord) = Bundle().apply {
-  if (run.status == "completed") putString(RakazoNotificationService.EXTRA_RUN_ID, run.runId)
+  if (run.status == "completed") putString(TamamNotificationService.EXTRA_RUN_ID, run.runId)
   putString("rakazo.spaceId", run.spaceId)
   putString("rakazo.botId", run.botId)
   putString("rakazo.threadId", run.threadId)

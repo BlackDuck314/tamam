@@ -19,7 +19,7 @@ ${props.detail}
 
 ${props.caution}
 
-[Build ${props.name} from source](${github}) · [Try Rakazo](${app})
+[Build ${props.name} from source](${github}) · [Try Tamam](${app})
 
 ## Mac benchmarks
 

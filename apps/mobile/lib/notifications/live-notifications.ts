@@ -57,7 +57,7 @@ type NativeNotifications = {
 
 const nativeNotifications =
   Platform.OS === "android"
-    ? requireNativeModule<NativeNotifications>("RakazoNotifications")
+    ? requireNativeModule<NativeNotifications>("TamamNotifications")
     : null;
 
 export type NotificationThreadTarget = { botId?: string; threadId?: string; groupId?: string };

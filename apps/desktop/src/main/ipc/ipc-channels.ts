@@ -1,4 +1,4 @@
-import type { RakazoDesktop, RakazoSetup } from "@rakazo/contracts";
+import type { TamamDesktop, TamamSetup } from "@rakazo/contracts";
 import type { PageAppShell } from "../page-apps/app/page-app-shell.js";
 import type { PointOverlayBridge } from "../point-ask/point-overlays.js";
 import type { OfflineRecoveryBridge } from "../windows/offline-recovery.js";
@@ -110,7 +110,7 @@ const setupPageSync = <Method extends BridgeMethod>(): IpcChannel<Method> & { sy
 
 const SETUP_NOT_ACTIVE = { ok: false, error: "Setup is not active." };
 
-type Desktop = { [Key in keyof RakazoDesktop]-?: NonNullable<RakazoDesktop[Key]> };
+type Desktop = { [Key in keyof TamamDesktop]-?: NonNullable<TamamDesktop[Key]> };
 type PointAsk = Desktop["pointAsk"];
 
 /**
@@ -202,14 +202,14 @@ export const ipcChannels = {
   "desktop.offline.state": offlinePage<OfflineRecoveryBridge["state"]>(null),
   "desktop.offline.retry": offlinePage<OfflineRecoveryBridge["retry"]>(undefined),
   "desktop.offline.changeServer": offlinePage<OfflineRecoveryBridge["changeServer"]>(undefined),
-  "desktop.setup.locale": setupPageSync<() => RakazoSetup["locale"]>(),
-  "desktop.setup.openLink": setupPage<RakazoSetup["openLink"]>(undefined),
-  "desktop.setup.quit": setupPage<RakazoSetup["quit"]>(undefined),
-  "desktop.setup.save": setupPage<RakazoSetup["save"]>(SETUP_NOT_ACTIVE),
-  "desktop.setup.stack.start": setupPage<RakazoSetup["stack"]["start"]>(REJECTS),
-  "desktop.setup.stack.state": setupPage<RakazoSetup["stack"]["state"]>(REJECTS),
-  "desktop.setup.state": setupPage<RakazoSetup["state"]>(REJECTS),
-  "desktop.setup.test": setupPage<RakazoSetup["test"]>(SETUP_NOT_ACTIVE),
+  "desktop.setup.locale": setupPageSync<() => TamamSetup["locale"]>(),
+  "desktop.setup.openLink": setupPage<TamamSetup["openLink"]>(undefined),
+  "desktop.setup.quit": setupPage<TamamSetup["quit"]>(undefined),
+  "desktop.setup.save": setupPage<TamamSetup["save"]>(SETUP_NOT_ACTIVE),
+  "desktop.setup.stack.start": setupPage<TamamSetup["stack"]["start"]>(REJECTS),
+  "desktop.setup.stack.state": setupPage<TamamSetup["stack"]["state"]>(REJECTS),
+  "desktop.setup.state": setupPage<TamamSetup["state"]>(REJECTS),
+  "desktop.setup.test": setupPage<TamamSetup["test"]>(SETUP_NOT_ACTIVE),
 };
 
 export type IpcChannelName = keyof typeof ipcChannels;

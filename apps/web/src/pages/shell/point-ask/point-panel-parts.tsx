@@ -1,7 +1,7 @@
 import type {
   Bot,
   MessageBlock,
-  RakazoDesktopPointAskState,
+  TamamDesktopPointAskState,
   ThreadMessage,
 } from "@rakazo/contracts";
 import { isLiveMessage } from "@rakazo/core";
@@ -49,7 +49,7 @@ export const pointPanelParts = {
 };
 
 export function pointComposerProps(
-  state: RakazoDesktopPointAskState,
+  state: TamamDesktopPointAskState,
   selected: Pick<Bot, "id"> | undefined,
   active: Pick<Bot, "id" | "avatarSet" | "color"> | undefined,
   inGroup: boolean,
