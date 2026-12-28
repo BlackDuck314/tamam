@@ -94,3 +94,38 @@ cited the same way, instead of three different UIs.
   as pointers only. Confirm acceptable vs. pulling big files into context.
 - **D4 — skin before or after the drawer:** I'd do the drawer first (functionality), Ledger last
   (you already set that sequence). Confirm.
+
+## Rebrand + fork (2026-12-28)
+
+**Do we fork? Yes.** A proper rebrand — the product name, the "Bot"→"Tam" naming convention,
+icons, and docs across Rakazo's 17-language i18n catalogs — is a source-level change, not a skin.
+Rakazo is **Apache-2.0**, which permits forking with attribution. So we fork and build our own images.
+
+### Attribution (required, and we do it properly)
+- **Retain** the Apache-2.0 `LICENSE` and the `NOTICE` (third-party notices: OpenMausBot
+  Apache-2.0, Nous Research MIT — the Grok import code).
+- **Add** a NOTICE entry / README banner: "Tamam is a fork of Rakazo
+  (https://github.com/elie222/rakazo), © 2026 elie222 and Rakazo contributors, Apache-2.0. Modified
+  by the Ferrini Estate to create Tamam: rebranded; added the brain/cop/vault MCP plug-ins and the
+  Knowledge Navigator."
+- Keep copyright headers in modified files and note significant changes (Apache-2.0 §4).
+
+### The fork
+- Fork `elie222/rakazo` → `tamam` on our GitHub (BlackDuck314; we have `GIT_PAT`).
+- **Rebrand surface:** name "Rakazo"→"Tamam" (title, onboarding, settings, emails, desktop/mobile
+  app names); terminology "Bot"→"Tam"; the wordmark/logo→a Tamam mark; Ledger tokens.
+- **Build our own images** from `infra/compose` (the `app`, `computer`, `updater` Dockerfiles) and
+  publish to our GHCR; repoint Kiruna's install from `ghcr.io/elie222/rakazo/*` to ours.
+
+### Minimize divergence (fork maintenance is the real cost)
+Rakazo pushes daily. We stay close to upstream: brain/cop/vault stay **external (MCP)**, not in the
+fork; the Knowledge Navigator is a **self-contained addition** under `apps/web` (one drawer
+component + a bundle data source) so it re-applies cleanly on upstream merges; rebrand is
+string/token/asset changes, not logic. Upstream merges are a periodic chore we own.
+
+### Naming decisions to confirm
+- **D5 — "Bot" → "Tam"** everywhere in the UI (recommended — it *is* the identity) vs keep "Bot"
+  internally and surface "Tam" only in key spots. Full "Tam" is a bounded string-pass (i18n catalogs
+  are centralized), but full 17-language localization of "Tam" is a later pass; do English now.
+- **D6 — product name** "Tamam" (domain stays `app.tamamagents.ai`).
+- **D7 — fork repo + org** — `BlackDuck314/tamam` (we hold the token) vs a VDR org repo.
