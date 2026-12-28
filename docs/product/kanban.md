@@ -15,10 +15,10 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [ ] Rotate dead `GIT_PAT` (BD314_GITPAT works)
 
 ## Sprint 2 — Brain MCP (foundation for everything)
-- [ ] Port `packages/brain` from `legacy-bespoke` → `moat/brain/` in the fork (kernel + Postgres store)
+- [x] Port brain kernel → `moat/` (kernel + Postgres store)
 - [ ] Add taint-lineage edges (derived-from, label propagation) to the kernel
-- [ ] Wrap as a private MCP server (`objects.list/search/get`, `recall`, `bundle.*`, `promote`)
-- [ ] Register in Rakazo (`MCP_ALLOW_PRIVATE_ENDPOINT=true`); prove a bot recalls a brain fact with provenance
+- [x] Wrap as Streamable HTTP MCP server (`brain_recall/remember/objects/get/promote`) — typechecks, proven vs pgvector
+- [~] Register in Rakazo + prove a bot recalls (blocked on own-image build, in progress on Kiruna)
 
 ## Sprint 3 — Knowledge Navigator drawer
 - [ ] Right drawer UI (browse `Mine / Organization`, search, filter by kind/tag/bundle)
