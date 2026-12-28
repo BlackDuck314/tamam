@@ -69,5 +69,22 @@
     "turbo": "2.11.16",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
+  },
+  "patchedDependencies": {
+    "@daytona/sdk": "patches/@daytona__sdk@0.231.0.patch",
+    "@electron/asar": "patches/@electron__asar@3.4.1.patch",
+    "@expo/ui": "patches/@expo__ui@58.1.1.patch",
+    "dockerode": "patches/dockerode@5.0.1.patch",
+    "domutils": "patches/domutils@4.1.2.patch",
+    "eas-cli": "patches/eas-cli@27.5.0.patch",
+    "expo-audio": "patches/expo-audio@58.0.12.patch",
+    "expo-sharing": "patches/expo-sharing@58.0.24.patch",
+    "expo-speech": "patches/expo-speech@58.0.4.patch",
+    "fflate": "patches/fflate@0.8.3.patch",
+    "node-gyp": "patches/node-gyp@12.4.0.patch",
+    "react-native-enriched-markdown": "patches/react-native-enriched-markdown@1.2.0.patch",
+    "react-native": "patches/react-native@0.88.2.patch",
+    "rimraf": "patches/rimraf@2.6.3.patch",
+    "zod": "patches/zod@4.6.7.patch"
   }
 }
