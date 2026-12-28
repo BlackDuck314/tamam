@@ -1,3 +1,7 @@
+@import "tailwindcss";
+@import "tw-shimmer";
+
+@layer base {
 :root {
   /* Skin tokens (set by applySkin) with safe built-in fallbacks so an unskinned render still works. */
   --t-paper: #FBFAF7; --t-ink: #1C1A16; --t-bg: #EEECE6;
@@ -105,3 +109,80 @@ body { font: 13px/1.45 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; 
 .obj.decision .nm { font-weight: 700; }
 .f.needs-you .badge.needs-you, .notch .face[style*="hsl"] { box-shadow: 0 0 0 1.5px var(--t-urgent); }
 .notch .f.needs-you { outline: 1.5px solid var(--t-urgent); outline-offset: 1px; }
+}
+
+@custom-variant data-open (&:where([data-state="open"], [data-open]:not([data-open="false"])));
+
+@custom-variant data-closed (&:where([data-state="closed"], [data-closed]:not([data-closed="false"])));
+
+@theme inline {
+  @keyframes collapsible-down {
+  from {
+    height: 0;
+    }
+  to {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  }
+  @keyframes collapsible-up {
+  from {
+    height: var(--radix-collapsible-content-height, var(--collapsible-panel-height, auto));
+    }
+  to {
+    height: 0;
+    }
+  }
+}
+/* ---- shadcn / assistant-ui theme bridge → Tamam skin tokens (Ledger) ---- */
+:root {
+  --radius: 0.75rem;
+  --background: var(--t-paper);
+  --foreground: var(--t-ink);
+  --card: var(--t-paper);
+  --card-foreground: var(--t-ink);
+  --popover: var(--t-paper);
+  --popover-foreground: var(--t-ink);
+  --primary: var(--t-ink);
+  --primary-foreground: var(--t-paper);
+  --secondary: var(--t-soft);
+  --secondary-foreground: var(--t-ink);
+  --muted: var(--t-soft);
+  --muted-foreground: var(--t-dim);
+  --accent: var(--t-soft);
+  --accent-foreground: var(--t-ink);
+  --destructive: var(--t-urgent);
+  --destructive-foreground: #fff;
+  --border: var(--t-line);
+  --input: var(--t-line);
+  --ring: var(--t-sealed);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* ---- assistant-ui thread host inside the sheet ---- */
+.thread-host { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.thread-host .aui-thread-root { background: var(--t-paper); color: var(--t-ink); }

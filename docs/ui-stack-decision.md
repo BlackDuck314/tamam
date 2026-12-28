@@ -53,3 +53,18 @@ assistant-ui (thread/tool state) · thesysdev/openui (generative components) · 
 1. React 19 required by OpenUI `react-ui` peer deps — pin the React version across the app now.
 2. Confirm the react-bits LICENSE file exists before copying any of its code verbatim.
 3. Verify affectUI's "Pro" items claim in its README and exclude any gated components at import.
+
+
+## Status 2026-12-28 — assistant-ui thread adopted (in use)
+
+The shell's chat surface now uses **assistant-ui 0.16** (`@assistant-ui/react`) with the
+shadcn-styled `Thread` (`components/assistant-ui/elements/thread.aui.tsx`, ui components under
+`components/ui/`), wired through a `ChatModelAdapter` over the cell's `/send` (NDJSON tokens; a
+403 shows the cop's reason in-thread). Tailwind v4 + shadcn tokens are bridged to the Ledger skin
+(`--background`/`--foreground`/`--border`/... = `--t-paper`/`--t-ink`/`--t-line`/...).
+
+Two things learned while wiring it:
+- Tailwind v4 utilities live in `@layer utilities`; the legacy handmade CSS must live in
+  `@layer base` or its `* { margin: 0; padding: 0 }` overrides every Tailwind spacing utility.
+- `useLocalRuntime(adapter)` is the custom-backend seam; the adapter yields accumulated text per
+  token and the thread renders token-by-token (the old `res.text()` client waited for close).

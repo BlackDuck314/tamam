@@ -56,3 +56,70 @@ export async function sendToTam(tamId: string, text: string): Promise<TamReply> 
   }
   return { ok: true, text: tokens.join("") };
 }
+
+/** One streamed event from the runtime seam (incremental, unlike sendToTam). */
+export type TamStreamEvent =
+  | { type: "token"; text: string }
+  | { type: "blocked"; reason: string }
+  | { type: "error"; reason: string };
+
+/**
+ * Stream a turn from the cell: POST /send and read the NDJSON token lines as they arrive.
+ * A cop block (403) is yielded as a `blocked` event with the cop's reason.
+ */
+export async function* streamTam(
+  tamId: string,
+  text: string,
+  signal?: AbortSignal,
+): AsyncGenerator<TamStreamEvent> {
+  let res: Response;
+  try {
+    res = await fetch("/send", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ tamId, text }),
+      ...(signal ? { signal } : {}),
+    });
+  } catch {
+    yield { type: "error", reason: "runtime unreachable" };
+    return;
+  }
+
+  if (res.status === 403) {
+    let reason = "blocked by the cop";
+    try {
+      const j = await res.json();
+      if (j?.reason) reason = String(j.reason);
+    } catch {
+      /* keep the generic reason */
+    }
+    yield { type: "blocked", reason };
+    return;
+  }
+  if (!res.ok || !res.body) {
+    yield { type: "error", reason: `HTTP ${res.status}` };
+    return;
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buf = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += decoder.decode(value, { stream: true });
+    let nl: number;
+    while ((nl = buf.indexOf("\n")) !== -1) {
+      const line = buf.slice(0, nl).trim();
+      buf = buf.slice(nl + 1);
+      if (!line) continue;
+      try {
+        const o = JSON.parse(line) as { token?: string; error?: string };
+        if (typeof o.token === "string") yield { type: "token", text: o.token };
+        else if (o.error) yield { type: "error", reason: String(o.error) };
+      } catch {
+        /* ignore malformed line */
+      }
+    }
+  }
+}
