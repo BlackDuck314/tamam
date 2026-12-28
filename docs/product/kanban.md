@@ -9,8 +9,8 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [x] Legacy bespoke code saved on `legacy-bespoke` (frozen)
 
 ## Sprint 1 — Rebrand completion (in progress)
-- [ ] "Bot" → "Tam" in en / es / ar i18n catalogs + hardcoded UI strings (user-facing only)
-- [ ] Logo/wordmark → Tamam mark (Ledger)
+- [x] "Bot" → "Tam" in en / es / ar i18n catalogs + Lingui macros (fdca21f; identifiers/interpolation untouched)
+- [~] Logo/wordmark → Tamam mark (Ledger) — placeholder wordmark added; full mark in Sprint 7
 - [ ] Build our own images (`ghcr.io/blackduck314/tamam/*`) + repoint Kiruna from `ghcr.io/elie222/rakazo/*`
 - [ ] Rotate dead `GIT_PAT` (BD314_GITPAT works)
 
