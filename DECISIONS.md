@@ -193,3 +193,17 @@ team at any space without rebuilding either; both switchable/creatable/modifiabl
 never a team member. Object model: Object (file/note/link/chat/flow/deck/source-pointer) vs Bundle
 (=space, a contextual reference-group, not an owning folder); an object may belong to many bundles —
 same pointer model as the brain.
+
+## 2026-12-28 (Dubai): UI structure pivot — conventional assistant-ui workspace (GrokBot-like)
+
+After adopting assistant-ui for the chat (commit 656a190) the bespoke spatial field (notch /
+object cards / sliding sheet, ~380 lines of hand CSS) was still the thing we were fighting. Dante:
+"don't want to fight the UI … maybe a clone of grokbot … definitely assistant-ui." Decision: **pivot
+the shell to a conventional workspace** — left rail (team / space / Tam roster + a "needs you" card)
++ header (CoS presence + team/space/brain scope chips) + the assistant-ui Thread as the whole main
+surface. All shadcn/assistant-ui components, one skin (Ledger). The spatial-field concept (Jenson
+working-memory, notch↔workspace zoom) is NOT abandoned as an idea — it is parked: the notch survives
+as the header's CoS presence + `needs-you` badge, and the object field can return later as a
+briefing source, but we stop hand-rolling the canvas and let assistant-ui own thread/tool/stream
+state. Net: ~380 lines of bespoke CSS deleted (TeamNotch/TeamShelf/ObjectField/Sheet removed), the
+shell is now four small files (App/Rail/Header + styles.css) over owned components.

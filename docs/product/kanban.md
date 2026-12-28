@@ -18,6 +18,7 @@ same labels (`~EPIC-*, ~size:S|M|L, ~owner:daedalus|heph|dante, ~sprint:S1..S5`)
 - (moved to Done)
 
 ## Column: Done
+- UI: pivot to conventional assistant-ui workspace — rail (team/space/Tams + needs-you) + header + Thread, Ledger skin, spatial field removed (verified in Chromium: geometry + reply + 0 errors) (done · this commit)
 - UI: assistant-ui 0.16 Thread adopted in the shell — streaming thread + composer via a ChatModelAdapter over /send (NDJSON, turn-by-turn), shadcn ui components, Ledger token bridge; deployed live at app.tamamagents.ai (verified in Chromium: reply + action bar, no console errors) (done · this commit)
 - fix(api): /send closes on the App Server turn_finished event (~1.4s replies instead of 60s) (done · 37e8586)
 - Deploy: cell LIVE on Kiruna + public domain `https://app.tamamagents.ai` (Cloudflare tunnel `tamam`; tamam-shell nginx serves apps/shell/dist + proxies /send|/tams to tamam-api; verified: healthz tams=[cos,ld], injection 403, clean prompt streams) (done · 9401f52, 2026-12-24)
