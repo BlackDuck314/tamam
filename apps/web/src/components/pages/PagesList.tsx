@@ -136,7 +136,7 @@ function OwnerPages({
           </Trans>
         ) : (
           <Trans>
-            Pages this bot builds for you appear here. Ask for a dashboard, tracker or plan to make
+            Pages this tam builds for you appear here. Ask for a dashboard, tracker or plan to make
             one.
           </Trans>
         )}

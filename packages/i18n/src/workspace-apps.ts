@@ -19,11 +19,11 @@ export function labCopy() {
   const copy: Record<WorkspaceAppId, { title: string; description: string }> = {
     dashboard: {
       title: workspaceAppLabel("dashboard"),
-      description: t`Review and answer pending approval cards across your bots in one place`,
+      description: t`Review and answer pending approval cards across your tams in one place`,
     },
     mail: {
       title: workspaceAppLabel("mail"),
-      description: t`Read, reply to, and approve your bots' email conversations`,
+      description: t`Read, reply to, and approve your tams' email conversations`,
     },
     calendar: {
       title: workspaceAppLabel("calendar"),
@@ -31,7 +31,7 @@ export function labCopy() {
     },
     collections: {
       title: workspaceAppLabel("collections"),
-      description: t`Track contacts, deals, projects, and custom lists your bots keep up to date`,
+      description: t`Track contacts, deals, projects, and custom lists your tams keep up to date`,
     },
   };
 
@@ -45,7 +45,7 @@ export function dashboardTriggerLabel(trigger: string | null): string {
     case "webhook":
       return t`Webhook`;
     case "bot_message":
-      return t`Bot message`;
+      return t`Tam message`;
     case "follow_up":
       return t`Follow-up`;
     case "tickets":

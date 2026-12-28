@@ -93,7 +93,7 @@ export function ComputersUnavailableHint({
 
       {phase === "recovered" ? (
         <Notice tone="success">
-          <Trans>Computers are available. Reload or open a bot to continue.</Trans>
+          <Trans>Computers are available. Reload or open a tam to continue.</Trans>
         </Notice>
       ) : null}
 

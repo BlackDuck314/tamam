@@ -176,7 +176,7 @@ export function MentionPicker({
   };
   const kindBadges: Partial<Record<ComposerMention["kind"], string>> = {
     person: t`Person`,
-    bot: t`Bot`,
+    bot: t`Tam`,
     connector: t`Connector`,
     group: t`Group`,
     routine: t`Routine`,

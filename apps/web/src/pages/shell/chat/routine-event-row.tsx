@@ -130,7 +130,7 @@ function WebhookKey({
       if (attempt.current !== current || isIdentityConfirmationRequired(caught)) return;
       setError(
         errorCode(caught) === "FORBIDDEN"
-          ? t`Only the bot's creator can see its webhook key.`
+          ? t`Only the tam's creator can see its webhook key.`
           : errorText(caught, t`Could not show the webhook key`),
       );
     } finally {

@@ -41,7 +41,7 @@ export function IntegrationSetupPage() {
       <div className="mx-auto max-w-[560px]">
         {bots.length > 1 ? (
           <OptionSelect
-            aria-label={t`Bot`}
+            aria-label={t`Tam`}
             value={botId || null}
             options={bots.map((bot) => ({ value: bot.id, label: bot.name }))}
             onValueChange={setBotId}
@@ -56,7 +56,7 @@ export function IntegrationSetupPage() {
         ) : (
           <p>
             {error ? (
-              t`Could not load bots. Reload to try again.`
+              t`Could not load tams. Reload to try again.`
             ) : (
               <Spinner aria-label={t`Loading…`} />
             )}

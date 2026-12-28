@@ -28,7 +28,7 @@ export default function McpConsentPage({ email }: { email: string }) {
         <>
           <p className="text-center text-muted-foreground">
             <Trans>
-              Allow {client} to list your bots, send them messages, and read your tasks?
+              Allow {client} to list your tams, send them messages, and read your tasks?
             </Trans>
           </p>
           <p className="mt-2 break-all text-center text-body-sm text-muted-foreground">{email}</p>

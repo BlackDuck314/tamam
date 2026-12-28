@@ -62,7 +62,7 @@ export function usePaletteActions({
       : [
           {
             id: "new-bot",
-            label: t`New bot`,
+            label: t`New tam`,
             icon: Plus,
             onSelect: onNewBot,
           },
@@ -93,7 +93,7 @@ export function usePaletteActions({
     },
     {
       id: "bot-templates",
-      label: t`Bot templates`,
+      label: t`Tam templates`,
       icon: LayoutTemplate,
       onSelect: () => setOverlay({ kind: "templates" }),
     },

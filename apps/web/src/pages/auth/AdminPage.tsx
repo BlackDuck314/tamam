@@ -73,7 +73,7 @@ export function AdminPage() {
                   />
                 </Link>
                 <Link to="/admin/templates" className={linkClass}>
-                  <Trans>Shared bots</Trans>
+                  <Trans>Shared tams</Trans>
                   <ChevronRight
                     aria-hidden="true"
                     className="text-muted-foreground rtl:rotate-180"

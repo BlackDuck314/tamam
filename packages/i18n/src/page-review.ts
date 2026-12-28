@@ -22,9 +22,9 @@ export function pageCommentStatusLabel(comment: PageComment, currentVersion: num
     return t`Published in revision ${ph({ version: review.resultVersion })}`;
   if (review?.status === "cancelled") return t`Request cancelled`;
   if (comment.version !== currentVersion) return t`Earlier revision`;
-  if (review?.status === "pending") return t`Bot draft requested`;
+  if (review?.status === "pending") return t`Tam draft requested`;
   if (review?.status === "ready") return t`Draft ready`;
-  if (review?.status === "failed") return t`Bot couldn't draft a revision`;
+  if (review?.status === "failed") return t`Tam couldn't draft a revision`;
   return comment.resolvedAt ? t`Resolved` : null;
 }
 

@@ -66,7 +66,7 @@ export function SpaceBotsModel({
 
   function confirm() {
     Alert.alert(
-      t`${plural(count, { one: "Switch # bot to the space default?", other: "Switch # bots to the space default?" })}`,
+      t`${plural(count, { one: "Switch # tam to the space default?", other: "Switch # tams to the space default?" })}`,
       t`Their own model is cleared. You can pick one again in each bot.`,
       [
         { text: t`Cancel`, style: "cancel" },
@@ -83,7 +83,7 @@ export function SpaceBotsModel({
         label={t`Bot models`}
         footer={
           count
-            ? t`${plural(count, { one: `# bot has its own model: ${names}`, other: `# bots have their own model: ${names}` })}`
+            ? t`${plural(count, { one: `# tam has its own model: ${names}`, other: `# tams have their own model: ${names}` })}`
             : undefined
         }
       >
@@ -100,7 +100,7 @@ export function SpaceBotsModel({
       </SettingsGroup>
       {moved ? (
         <Text style={styles.status}>
-          {t`${plural(moved, { one: "# bot now uses the space default.", other: "# bots now use the space default." })}`}
+          {t`${plural(moved, { one: "# tam now uses the space default.", other: "# tams now use the space default." })}`}
         </Text>
       ) : null}
       {stillFailed.length ? (

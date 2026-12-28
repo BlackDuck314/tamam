@@ -109,7 +109,7 @@ export function OutgoingDraftCard({
                   disabled={answer.pending || !valid}
                   onClick={() => answer.run(outgoingDraftAnswer(values, { always: true }))}
                 >
-                  <Trans>Allow recipients for this bot</Trans>
+                  <Trans>Allow recipients for this tam</Trans>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

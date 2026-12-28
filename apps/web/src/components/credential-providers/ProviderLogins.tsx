@@ -300,9 +300,9 @@ function ProviderLoginPage({
             <Row key={field.label} label={field.label} testId="vault-provider-field">
               <span className="text-muted-foreground">
                 {field.hidden ? (
-                  <Trans>Hidden from the bot</Trans>
+                  <Trans>Hidden from the tam</Trans>
                 ) : (
-                  <Trans>Visible to the bot</Trans>
+                  <Trans>Visible to the tam</Trans>
                 )}
               </span>
             </Row>
@@ -318,7 +318,7 @@ function ProviderLoginPage({
       {confirmingRemove ? (
         <div className="flex flex-col gap-2">
           <p className="text-body-sm text-foreground">
-            <Trans>Remove {secretName}? Bots will no longer be able to use it.</Trans>
+            <Trans>Remove {secretName}? Tams will no longer be able to use it.</Trans>
           </p>
           <FormActions>
             <Button

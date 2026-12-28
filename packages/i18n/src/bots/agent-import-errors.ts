@@ -36,13 +36,13 @@ export function agentImportErrorText(error: unknown): string | undefined {
     case "key_check_failed":
       return t`An imported API key could not be used. Untick it and try again.`;
     case "name_required":
-      return t`This bot has no name. Review it to give it one.`;
+      return t`This tam has no name. Review it to give it one.`;
     case "workspace_file_blocked":
       return t`A selected workspace file cannot be imported. Untick it and try again.`;
     case "group_too_few_members":
-      return t`Needs at least 2 imported bots.`;
+      return t`Needs at least 2 imported tams.`;
     case "group_too_many_members":
-      return t`Groups can have at most 10 bots.`;
+      return t`Groups can have at most 10 tams.`;
     default:
       return undefined;
   }
@@ -52,9 +52,9 @@ export function agentImportErrorText(error: unknown): string | undefined {
 export function grokBotErrorText(code: GrokBotExportErrorCode): string {
   switch (code) {
     case "not_export":
-      return t`That isn't a Grok Bot export. Paste the Bot's whole reply.`;
+      return t`That isn't a Grok Tam export. Paste the Tam's whole reply.`;
     case "cut_off":
-      return t`The reply looks cut off. Ask the Bot for the rest, then paste both.`;
+      return t`The reply looks cut off. Ask the Tam for the rest, then paste both.`;
     case "too_large":
       return t`This export is too large to import.`;
     case "newer_version":
@@ -63,12 +63,12 @@ export function grokBotErrorText(code: GrokBotExportErrorCode): string {
 }
 
 export function rakazoExportErrorText(code: GrokBotExportErrorCode): string {
-  return code === "not_export" ? t`That isn't a bot export from Tamam.` : grokBotErrorText(code);
+  return code === "not_export" ? t`That isn't a tam export from Tamam.` : grokBotErrorText(code);
 }
 
 /** A refused Tamam bot import, in words that fit its one block of instructions. */
 export function rakazoImportErrorText(error: unknown): string | undefined {
   return agentImportErrorReason(error) === "instructions_too_long"
-    ? t`Its instructions are longer than a bot can have.`
+    ? t`Its instructions are longer than a tam can have.`
     : agentImportErrorText(error);
 }

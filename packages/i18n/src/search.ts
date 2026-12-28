@@ -5,7 +5,7 @@ import type { SearchHit } from "@rakazo/contracts";
 export function searchKindLabel(hit: SearchHit): string {
   switch (hit.kind) {
     case "conversation":
-      return hit.groupId ? t`Group` : t`Bot`;
+      return hit.groupId ? t`Group` : t`Tam`;
     case "message":
       return t`Message`;
     case "file":

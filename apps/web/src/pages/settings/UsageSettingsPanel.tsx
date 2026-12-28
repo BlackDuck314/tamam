@@ -164,18 +164,18 @@ export function UsageSettingsPanel({ panelRef }: { panelRef?: RefObject<HTMLDivE
         ) : null}
         <Field className="min-w-[180px] flex-1">
           <FieldLabel>
-            <Trans>Bot</Trans>
+            <Trans>Tam</Trans>
           </FieldLabel>
           <OptionSelect
             value={botId}
             onValueChange={(id) => setSelectedBot(bots.find((bot) => bot.id === id) ?? null)}
-            aria-label={t`Bot`}
+            aria-label={t`Tam`}
             className="w-fit"
             options={[
-              { value: "all", label: t`All bots` },
+              { value: "all", label: t`All tams` },
               ...bots.map((bot) => ({
                 value: bot.id,
-                label: usageBotLabel(bot, t`Deleted bot`, (name) => t`${name} (deleted)`),
+                label: usageBotLabel(bot, t`Deleted tam`, (name) => t`${name} (deleted)`),
               })),
             ]}
           />

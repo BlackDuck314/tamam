@@ -25,7 +25,7 @@ export function backupLimitNotice(limit: NonNullable<ComputerStatus["backupLimit
   const start =
     archives && excess > 0 && archives[unit] >= excess
       ? t`Start with old archives. Back them up elsewhere before removing them.`
-      : t`Ask your bot to find files to move. Save a copy elsewhere first.`;
+      : t`Ask your tam to find files to move. Save a copy elsewhere first.`;
   if (unit === "files") {
     return {
       summary:

@@ -30,7 +30,7 @@ export function KeyboardShortcutsDialog({
     { label: t`New`, keys: [[mod, "N"]] },
     host.desktop && { label: t`New group chat`, keys: [[mod, shift, "N"]] },
     host.desktop && { label: t`Find in chat`, keys: [[mod, "F"]] },
-    host.desktop && { label: t`Search bots`, keys: [[mod, shift, "F"]] },
+    host.desktop && { label: t`Search tams`, keys: [[mod, shift, "F"]] },
     { label: t`Toggle sidebar`, keys: [[mod, "B"]] },
     { label: t`Focus message`, keys: [[mod, "I"]] },
     { label: t`Quote selection`, keys: [quoteShortcutKeys(host)] },
@@ -39,9 +39,9 @@ export function KeyboardShortcutsDialog({
     modelPicker && { label: t`Next thinking level`, keys: [[mod, shift, "E"]] },
     { label: t`Chat details`, keys: [[mod, shift, ","]] },
     host.desktop && { label: t`Connect apps`, keys: [[mod, shift, "A"]] },
-    host.desktop && { label: t`Go to bot`, keys: [[mod, "1–9"]] },
+    host.desktop && { label: t`Go to tam`, keys: [[mod, "1–9"]] },
     {
-      label: t`Next or previous bot`,
+      label: t`Next or previous tam`,
       keys: host.desktop
         ? [
             [ctrl, "Tab"],

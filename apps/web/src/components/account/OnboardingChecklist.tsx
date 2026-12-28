@@ -136,7 +136,7 @@ export function OnboardingChecklist({
     first_message: t`Write a message`,
     connect_app: t`Connect an app`,
     create_routine: t`Create a routine`,
-    second_bot: t`Create a second bot`,
+    second_bot: t`Create a second tam`,
   };
 
   function handleStepClick(stepId: OnboardingChecklistStepId) {

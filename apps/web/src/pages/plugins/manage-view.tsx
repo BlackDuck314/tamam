@@ -173,7 +173,7 @@ function ServerAgents({ server }: { server: McpServer }) {
   if (loadFailed)
     return (
       <span role="alert">
-        <Trans>Could not load bot access</Trans>
+        <Trans>Could not load tam access</Trans>
       </span>
     );
   return (

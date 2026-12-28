@@ -184,7 +184,7 @@ function LegacyPaywallPage({
 
   const trialDays = status.trialDays;
   const included = [
-    t`Bots with their own computer and browser`,
+    t`Tams with their own computer and browser`,
     t`Routines that run while you're away`,
     t`Any model, with your own key`,
     t`Web, desktop and mobile apps`,

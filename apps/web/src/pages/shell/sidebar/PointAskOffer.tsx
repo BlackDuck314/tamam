@@ -156,7 +156,7 @@ function Offer({
             <Trans>Point and Ask</Trans>
           </p>
           <p className="mt-0.5 mb-2 text-label text-muted-foreground">
-            <Trans>Ask your bot about anything on your screen.</Trans>
+            <Trans>Ask your tam about anything on your screen.</Trans>
           </p>
           <Demo compact />
           <Button

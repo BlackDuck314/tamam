@@ -31,7 +31,7 @@ export function useSettingsSearch(
         add(t`Appearance`, t`Theme`, t`Dark mode`);
         add(t`Sidebar density`, t`Compact`, t`Comfortable`);
         if (desktop?.appIcon) add(t`App icon`);
-        add(t`Bot style`, t`Avatar`);
+        add(t`Tam style`, t`Avatar`);
         add(t`Language`);
         add(t`Timezone`);
         add(t`Chat`);
@@ -52,7 +52,7 @@ export function useSettingsSearch(
         add(t`Members`, t`Invite`);
         break;
       case "computer":
-        if (local) add(t`Let bots use this computer`, t`Computer access`);
+        if (local) add(t`Let tams use this computer`, t`Computer access`);
         add(t`Your devices`);
         break;
       case "voice":

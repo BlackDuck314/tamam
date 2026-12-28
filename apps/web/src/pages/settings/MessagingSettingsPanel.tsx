@@ -135,7 +135,7 @@ function ConnectionRequestText({
     </Trans>
   ) : (
     <Trans>
-      {owner}'s {peer} wants to connect to your bot
+      {owner}'s {peer} wants to connect to your tam
     </Trans>
   );
 }
@@ -379,7 +379,7 @@ export function MessagingSettingsPanel({
         <DropdownMenuContent align="end" className="w-auto min-w-44">
           <DropdownMenuGroup>
             <DropdownMenuLabel>
-              <Trans>Bot</Trans>
+              <Trans>Tam</Trans>
             </DropdownMenuLabel>
             {botItems(row, provider)}
           </DropdownMenuGroup>
@@ -398,7 +398,7 @@ export function MessagingSettingsPanel({
         <DropdownMenuContent align="end" className="w-auto min-w-44">
           <DropdownMenuGroup>
             <DropdownMenuLabel>
-              <Trans>Bot</Trans>
+              <Trans>Tam</Trans>
             </DropdownMenuLabel>
             {workspaceBots.map((bot) => (
               <DropdownMenuItem key={bot.id} onClick={() => installSlack(bot.id)}>
@@ -447,7 +447,7 @@ export function MessagingSettingsPanel({
     return (
       <DropdownMenuSub>
         <DropdownMenuSubTrigger>
-          <Trans>Change bot</Trans>
+          <Trans>Change tam</Trans>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent>
           {choices.map((bot) => (
@@ -586,7 +586,7 @@ export function MessagingSettingsPanel({
         )}
         {linkRequest.shared ? (
           <p className="mt-1 text-body-sm text-muted-foreground">
-            <Trans>Everyone in this bot's space can read the chats it gets from {app}.</Trans>
+            <Trans>Everyone in this tam's space can read the chats it gets from {app}.</Trans>
           </p>
         ) : null}
       </>
@@ -611,7 +611,7 @@ export function MessagingSettingsPanel({
         movable && accountBots.length > 1 ? (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger disabled={issuingLink}>
-              <Trans>Change bot</Trans>
+              <Trans>Change tam</Trans>
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               {botItems(`identity:${identity.id}`, identity.provider, identity.botId)}
@@ -642,7 +642,7 @@ export function MessagingSettingsPanel({
     : undefined;
   const accessSummary = (access: ExternalConversation["teamChatAccess"]) =>
     access === "knowledge"
-      ? t`Bot knowledge`
+      ? t`Tam knowledge`
       : access === "knowledge_and_apps"
         ? t`Knowledge & apps`
         : null;
@@ -686,7 +686,7 @@ export function MessagingSettingsPanel({
                   )
                 }
               >
-                <InviteText channel={channel} agent={agent ?? t`Your bot`} />
+                <InviteText channel={channel} agent={agent ?? t`Your tam`} />
               </RequestRow>
             ))}
             {connectionRequests.map(({ connection, agent }) => (

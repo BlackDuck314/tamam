@@ -16,7 +16,7 @@ import {
 
 export function alwaysAllowActionLabel(label: string, site?: string): string {
   // The card's title names the site, and the short label keeps the buttons on one line.
-  if (label === "Allow recipients for this bot") return t`Allow recipients for this bot`;
+  if (label === "Allow recipients for this bot") return t`Allow recipients for this tam`;
   if (site) return t`Always allow`;
   if (label === ALWAYS_ALLOW_BATCH_LABEL) return t`Always allow these tools`;
   if (label === ALWAYS_ALLOW_COMMANDS_LABEL) return t`Always allow these commands`;

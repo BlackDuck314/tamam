@@ -140,7 +140,7 @@ export function ComputerRestartButton({
       description={
         <Trans>
           This permanently deletes everything on this computer, including website sign-ins, for
-          every bot that uses it. Chats stay.
+          every tam that uses it. Chats stay.
         </Trans>
       }
       error={erase.error ? errorText(erase.error, t`Could not erase computer`) : null}

@@ -260,7 +260,7 @@ export function PageReviewComments({
                               })
                             }
                           >
-                            <Trans>Ask bot to revise</Trans>
+                            <Trans>Ask tam to revise</Trans>
                           </DropdownMenuItem>
                         ) : null}
                         {canResolve ? (

@@ -243,7 +243,7 @@ export function PointAskLayout({
                     variant="secondary"
                     size="lg"
                     className="app-no-drag max-w-56 gap-2 rounded-full ps-1.5 pe-3.5"
-                    aria-label={t`Bot to ask`}
+                    aria-label={t`Tam to ask`}
                   />
                 }
               >

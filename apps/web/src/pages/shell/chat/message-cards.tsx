@@ -712,7 +712,7 @@ export function McpApprovalCard({
 
   async function authorize(signedIn = false) {
     if (!botId || busy) {
-      if (!botId) setError(errorDetails(t`This server cannot be assigned without a bot.`));
+      if (!botId) setError(errorDetails(t`This server cannot be assigned without a tam.`));
       return;
     }
     setBusy(true);

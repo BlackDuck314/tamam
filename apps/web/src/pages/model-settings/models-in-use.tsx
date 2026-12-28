@@ -63,7 +63,7 @@ export function ModelsInUse(props: Props) {
       onOpenChange={setOpen}
       summary={
         <span className="text-body text-muted-foreground">
-          <Trans>Bot models</Trans>
+          <Trans>Tam models</Trans>
         </span>
       }
       contentClassName="pt-3"
@@ -263,7 +263,7 @@ function SpaceModels({
   if (error)
     return (
       <Notice tone="error" className="mb-4">
-        {errorText(error, t`Could not load bots`)}
+        {errorText(error, t`Could not load tams`)}
       </Notice>
     );
   if (
@@ -324,8 +324,8 @@ function SpaceModels({
                     name={routine.name}
                     lockedLabel={lockedLabel}
                     modelLabel={routineLabel}
-                    source={routineOwn ? undefined : t`Follows bot`}
-                    followLabel={t`Follow bot`}
+                    source={routineOwn ? undefined : t`Follows tam`}
+                    followLabel={t`Follow tam`}
                     options={
                       routineOwn && !routineKeys.has(backupChoiceKey(routineOwn))
                         ? withSavedPin(routineOptions, routineOwn, routineLabel)

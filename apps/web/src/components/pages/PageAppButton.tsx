@@ -120,7 +120,7 @@ function DesktopPageAppButton({ page, className }: { page: InstallablePage; clas
     );
   }
   const abilityLabels: Record<PageAbility, string> = {
-    ask: t`Ask the bot questions`,
+    ask: t`Ask the tam questions`,
     notify: t`Show notifications`,
   };
   const installLabel = t`Install as desktop app`;

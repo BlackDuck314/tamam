@@ -44,7 +44,7 @@ export function SpacePolicySettings({ spaceId }: { spaceId: string }) {
   return (
     <SettingsGroup title={t`Policies`} data-testid="space-policy">
       <SettingsSwitchRow
-        label={t`Same model for every bot`}
+        label={t`Same model for every tam`}
         data-testid="space-policy-model"
         checked={Boolean(policy.model)}
         disabled={disabled || (!policy.model && !firstModel)}
@@ -70,7 +70,7 @@ export function SpacePolicySettings({ spaceId }: { spaceId: string }) {
         ) : null}
       </SettingsSwitchRow>
       <SettingsSwitchRow
-        label={t`Members can create bots`}
+        label={t`Members can create tams`}
         data-testid="space-policy-bots"
         checked={policy.membersCreateBots}
         disabled={disabled}

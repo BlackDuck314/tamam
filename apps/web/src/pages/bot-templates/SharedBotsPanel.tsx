@@ -57,8 +57,8 @@ export function SharedBotsPanel() {
         errorText(
           error,
           input.decision === "reject"
-            ? t`Could not reject this bot`
-            : t`Could not approve this bot`,
+            ? t`Could not reject this tam`
+            : t`Could not approve this tam`,
         ),
       ),
   });
@@ -96,14 +96,14 @@ export function SharedBotsPanel() {
           <Spinner className="size-5 text-muted-foreground" aria-label={t`Loading…`} />
         </div>
       ) : shares.isError && list.length === 0 ? (
-        <ErrorNotice error={errorDetails(shares.error, t`Couldn't load shared bots`)}>
+        <ErrorNotice error={errorDetails(shares.error, t`Couldn't load shared tams`)}>
           <Button variant="outline" size="sm" onClick={() => void shares.refetch()}>
             <Trans>Retry</Trans>
           </Button>
         </ErrorNotice>
       ) : list.length === 0 ? (
         <p className="text-body text-muted-foreground">
-          <Trans>No shared bots</Trans>
+          <Trans>No shared tams</Trans>
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border">

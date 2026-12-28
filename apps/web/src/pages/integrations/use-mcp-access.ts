@@ -42,7 +42,7 @@ export function useMcpAccess() {
     },
   });
   const accessError = agentsSave.error
-    ? errorDetails(agentsSave.error, t`Could not update bot access`)
+    ? errorDetails(agentsSave.error, t`Could not update tam access`)
     : null;
   function setServerAgents(server: McpServer, access: AgentAccess) {
     if (!assignmentsReady) return;

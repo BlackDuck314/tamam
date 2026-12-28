@@ -177,7 +177,7 @@ export function PersonalLinqDialog({
           {bots.length > 1 ? (
             <Field>
               <FieldLabel htmlFor={`${idPrefix}-bot`}>
-                <Trans>Bot</Trans>
+                <Trans>Tam</Trans>
               </FieldLabel>
               <OptionSelect
                 id={`${idPrefix}-bot`}

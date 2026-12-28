@@ -79,7 +79,7 @@ export function CreateBotDialog({
   // Creating the bot closes this dialog, so a success keeps it held.
   const save = useSave({ save: onCreate, closesScreen: true });
   const submitting = save.pending;
-  const error = save.error ? errorText(save.error, t`Could not create bot`) : null;
+  const error = save.error ? errorText(save.error, t`Could not create tam`) : null;
   const trimmed = name.trim();
   const { botsLocked } = useMemberLimits(spaceId);
 
@@ -115,7 +115,7 @@ export function CreateBotDialog({
         >
           <DialogHeader>
             <DialogTitle className="text-center">
-              <Trans>New bot</Trans>
+              <Trans>New tam</Trans>
             </DialogTitle>
           </DialogHeader>
           <div className="flex justify-center py-2">
@@ -146,7 +146,7 @@ export function CreateBotDialog({
           <Input
             ref={nameRef}
             aria-label={t`Name`}
-            placeholder={t`Name your bot`}
+            placeholder={t`Name your tam`}
             disabled={submitting}
             value={name}
             maxLength={BOT_NAME_MAX_LENGTH}

@@ -79,7 +79,7 @@ export function DashboardPage() {
   const botOptions = useMemo(() => {
     const bots = dashboardQuery.data?.bots ?? [];
     return [
-      { value: "all", label: t`All bots` },
+      { value: "all", label: t`All tams` },
       ...bots.map((bot) => ({ value: bot.id, label: bot.name })),
     ];
   }, [dashboardQuery.data?.bots, t]);
@@ -154,7 +154,7 @@ export function DashboardPage() {
               {botOptions.length > 2 || botIdFilter !== "all" ? (
                 <div className="min-w-0 flex-1">
                   <OptionSelect
-                    aria-label={t`Filter by bot`}
+                    aria-label={t`Filter by tam`}
                     size="sm"
                     value={botIdFilter}
                     onValueChange={(value) => {
@@ -212,7 +212,7 @@ export function DashboardPage() {
                     </EmptyTitle>
                     <EmptyDescription>
                       {status === "pending"
-                        ? t`Pending approval cards from your bots will appear here.`
+                        ? t`Pending approval cards from your tams will appear here.`
                         : t`Cards you approve or answer will appear here.`}
                     </EmptyDescription>
                   </EmptyHeader>
@@ -295,7 +295,7 @@ export function DashboardPage() {
                   </EmptyTitle>
                   <EmptyDescription>
                     {status === "pending"
-                      ? t`When a bot asks for your approval, its conversation context and card appear here.`
+                      ? t`When a tam asks for your approval, its conversation context and card appear here.`
                       : t`Pick a resolved card on the left to review its context.`}
                   </EmptyDescription>
                 </EmptyHeader>

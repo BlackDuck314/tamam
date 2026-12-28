@@ -207,7 +207,7 @@ function ComputerPreview({
           screenFrames(screenFrameKey, embeddedScreenUrl, heldScreen).map((frame) => (
             <iframe
               key={frame.key}
-              title={frame.held ? undefined : t`Bot screen preview`}
+              title={frame.held ? undefined : t`Tam screen preview`}
               aria-hidden={frame.held || undefined}
               tabIndex={-1}
               ref={frame.held ? undefined : screenFrameRef}

@@ -170,7 +170,7 @@ export function MeetingCalendar({
               </div>
               {list.data.autoJoin === "another_bot" ? (
                 <p className="text-muted-foreground">
-                  <Trans>Another bot joins this calendar automatically.</Trans>
+                  <Trans>Another tam joins this calendar automatically.</Trans>
                 </p>
               ) : list.data.autoJoin ? (
                 <SwitchField
@@ -262,7 +262,7 @@ export function MeetingCalendar({
               <p className="text-body text-muted-foreground">
                 <Trans>
                   Connecting shares calendar access with the meeting service. You choose which
-                  meetings your bot joins.
+                  meetings your tam joins.
                 </Trans>
               </p>
               <Button
@@ -282,7 +282,7 @@ export function MeetingCalendar({
         onCancel={() => setConfirmDisconnect(false)}
         title={<Trans>Disconnect calendar?</Trans>}
         description={
-          <Trans>Your bot will be removed from upcoming meetings on this calendar.</Trans>
+          <Trans>Your tam will be removed from upcoming meetings on this calendar.</Trans>
         }
         confirmDisabled={save.pending}
         confirmLabel={<Trans>Disconnect calendar</Trans>}
@@ -321,7 +321,7 @@ function CalendarAccountForm({
       <p className="text-body text-muted-foreground">
         <Trans>
           Connect {calendarLabel} with an app password made for Tamam. Tamam reads your upcoming
-          meetings, and you choose which ones your bot joins.
+          meetings, and you choose which ones your tam joins.
         </Trans>
       </p>
       <FieldGroup className="mt-3">

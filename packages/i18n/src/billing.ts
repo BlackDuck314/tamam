@@ -199,7 +199,7 @@ function billingKindLabel(kind: BillingKind): string {
     case "computer":
       return t`Computers`;
     case "meeting":
-      return t`Meeting bots`;
+      return t`Meeting tams`;
     case "telephony":
       return t`Phone calls`;
     case "web_search":

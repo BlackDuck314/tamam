@@ -6,7 +6,7 @@ import { SharedBotsPanel } from "./SharedBotsPanel";
 export function AdminBotTemplatesPage() {
   const { t } = useLingui();
   return (
-    <AdminReviewPage title={t`Shared bots`} back="/admin">
+    <AdminReviewPage title={t`Shared tams`} back="/admin">
       <SharedBotsPanel />
     </AdminReviewPage>
   );

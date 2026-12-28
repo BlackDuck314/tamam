@@ -375,7 +375,7 @@ export const MessageView = memo(function MessageView({
             },
             meId,
             (botId) => (botId ? peerBot(botId)?.name : undefined) ?? memberName?.(botId),
-            { you: t`You`, bot: t`Bot` },
+            { you: t`You`, bot: t`Tam` },
           )}
           onViewReplies={onViewReplies}
         />
@@ -485,8 +485,8 @@ export const MessageView = memo(function MessageView({
           }
           if (isToolActivityBlock(block)) return null;
           if (block.kind === "handoff") {
-            const from = memberName?.(block.fromBotId) ?? t`bot`;
-            const to = memberName?.(block.toBotId) ?? t`bot`;
+            const from = memberName?.(block.fromBotId) ?? t`tam`;
+            const to = memberName?.(block.toBotId) ?? t`tam`;
             return <HandoffRow key={i} from={from} to={to} text={block.text} />;
           }
           if (block.kind === "bot_message_sent" || block.kind === "bot_message_received") {

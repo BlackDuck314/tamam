@@ -260,7 +260,7 @@ export function BotAccessSection({
             {invite && person ? (
               <ConfirmDialog
                 title={t`Add ${person.email} to ${sharing.spaceName}?`}
-                description={t`They can use this bot in a private chat and access all shared content in this Space. Only owners can edit this bot.`}
+                description={t`They can use this tam in a private chat and access all shared content in this Space. Only owners can edit this tam.`}
                 variant="default"
                 confirmLabel={t`Add to Space`}
                 onCancel={() => setInvite(null)}

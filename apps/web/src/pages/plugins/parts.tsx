@@ -148,7 +148,7 @@ export function CatalogTile({
         data-testid="chat-app-hint"
         className="-mt-1.5 flex flex-wrap gap-x-1.5 ps-14.5 pe-2.5 pb-2 text-body-sm text-muted-foreground"
       >
-        <Trans>Tools for your bot.</Trans>
+        <Trans>Tools for your tam.</Trans>
         <ChatAppLink name={label} onOpen={onOpenChatApp} />
       </p>
     </div>

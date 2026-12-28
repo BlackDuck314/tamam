@@ -207,7 +207,7 @@ export function GeneralSettingsPanels({
   const deviceTimezone = localTimezone();
   const botStyle = useSave({
     save: async (next: BotAvatarSet) => onBotAvatarSetChange?.(next),
-    failed: t`Couldn't update bot style`,
+    failed: t`Couldn't update tam style`,
   });
   const timezoneSave = useSave({
     save: async (next: string, client) => {
@@ -326,10 +326,10 @@ export function GeneralSettingsPanels({
         <SettingsRow label={<Trans>Appearance</Trans>} control={<AppearancePicker />} />
         {onBotAvatarSetChange ? (
           <SettingsRow
-            label={<Trans>Bot style</Trans>}
+            label={<Trans>Tam style</Trans>}
             control={
               <AvatarPackPicker
-                label={t`Bot style`}
+                label={t`Tam style`}
                 value={botStyle.pending ? botStyle.input : botAvatarSet}
                 disabled={botStyle.pending}
                 onChange={(next) => botStyle.run(next)}
@@ -474,7 +474,7 @@ export function GeneralSettingsPanels({
             label={<Trans>Short replies in new chats</Trans>}
             description={
               <Trans>
-                New bots reply in short texts. You can change this in each bot’s settings.
+                New tams reply in short texts. You can change this in each tam’s settings.
               </Trans>
             }
             data-testid="short-replies-toggle"
@@ -505,7 +505,7 @@ export function GeneralSettingsPanels({
         {me?.chatPreferences?.openLinksWithoutPrompt !== undefined ? (
           <SettingsSwitchRow
             label={<Trans>Open links without asking</Trans>}
-            description={<Trans>A link from a bot can lead somewhere other than it shows.</Trans>}
+            description={<Trans>A link from a tam can lead somewhere other than it shows.</Trans>}
             data-testid="open-links-without-prompt-toggle"
             checked={me.chatPreferences.openLinksWithoutPrompt}
             disabled={chatSaveDisabled}

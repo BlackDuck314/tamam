@@ -140,7 +140,7 @@ export function ChatComposerArea({
   const authorOf = (message: ThreadMessage) =>
     messageAuthorName(message, meId, (botId) => memberName(botId) ?? active?.name, {
       you: t`You`,
-      bot: t`Bot`,
+      bot: t`Tam`,
     });
   const replyTargetName = replyTarget ? authorOf(replyTarget) : undefined;
   const openModels = () => {

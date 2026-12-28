@@ -183,8 +183,8 @@ export function BotTemplatesDialog({
       onClose={onClose}
       size="lg"
       testId="bot-templates-dialog"
-      title={<Trans>Bot templates</Trans>}
-      closeLabel={t`Close bot templates`}
+      title={<Trans>Tam templates</Trans>}
+      closeLabel={t`Close tam templates`}
       bodyClassName="pt-5 pb-8"
     >
       {content()}
@@ -232,7 +232,7 @@ function TemplateDetail({
         creating && isBotTemplateChanged(open.error)
           ? t`This template was just updated. Check it again.`
           : open.error,
-        creating ? t`Could not create the bot` : t`Could not open the bot`,
+        creating ? t`Could not create the tam` : t`Could not open the tam`,
       )
     : null;
   return (
@@ -277,7 +277,7 @@ function TemplateDetail({
               disabled={pending}
               onClick={() => open.run({ create: true })}
             >
-              {pending ? <Trans>Creating…</Trans> : <Trans>Create bot</Trans>}
+              {pending ? <Trans>Creating…</Trans> : <Trans>Create tam</Trans>}
             </Button>
           )}
         </div>

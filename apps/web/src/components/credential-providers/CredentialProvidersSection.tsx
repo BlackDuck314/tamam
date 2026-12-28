@@ -184,7 +184,7 @@ function Providers({ status }: { status: CredentialProvidersStatus }) {
           title={t`Disconnect ${name}?`}
           description={
             disconnecting.tokenAuth
-              ? t`Bots will no longer be able to use logins from this vault. Remember to revoke the token in your password manager.`
+              ? t`Tams will no longer be able to use logins from this vault. Remember to revoke the token in your password manager.`
               : t`Its logins stop filling. Also run your provider's unpair command.`
           }
           busy={busy}
@@ -251,7 +251,7 @@ function ConnectForm({
       {tokenAuth ? (
         <p className="text-body-sm text-muted-foreground">
           <Trans>
-            Paste a read-only token scoped to a single vault. Bots can sign in with any login in
+            Paste a read-only token scoped to a single vault. Tams can sign in with any login in
             that vault.
           </Trans>
         </p>
@@ -408,7 +408,7 @@ function SharedCollection({
         <p className="break-words">
           {sharing.selected.name}
           <span className="block text-muted-foreground">
-            {sharing.bots === "any" ? t`All bots` : names || t`Chosen bots`}
+            {sharing.bots === "any" ? t`All tams` : names || t`Chosen tams`}
           </span>
         </p>
       ) : !sharing.choices.length ? (
@@ -438,7 +438,7 @@ function SharedCollection({
                   ? t`Loading…`
                   : roster.error
                     ? errorText(roster.error)
-                    : t`No bots available`}
+                    : t`No tams available`}
               </span>
             )}
             <Button

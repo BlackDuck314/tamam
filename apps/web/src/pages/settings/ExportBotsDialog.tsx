@@ -98,14 +98,14 @@ export function ExportBotsDialog({ spaceId, onClose }: { spaceId: string; onClos
   return (
     <ConfirmDialog
       variant="default"
-      title={<Trans>Export bots</Trans>}
+      title={<Trans>Export tams</Trans>}
       busy={exporting.pending}
       confirmDisabled={ticked.length === 0 || tooMany}
       error={exporting.error ? errorText(exporting.error) : null}
       confirmLabel={
         <>
           {exporting.pending ? <Spinner aria-hidden /> : null}
-          <Plural value={ticked.length} one="Export # bot" other="Export # bots" />
+          <Plural value={ticked.length} one="Export # tam" other="Export # tams" />
         </>
       }
       onCancel={onClose}
@@ -113,7 +113,7 @@ export function ExportBotsDialog({ spaceId, onClose }: { spaceId: string; onClos
     >
       {tooMany ? (
         <p className="text-body-sm text-muted-foreground">
-          {t`Choose at most ${max} bots at a time.`}
+          {t`Choose at most ${max} tams at a time.`}
         </p>
       ) : null}
       <div data-testid="export-bots" className="max-h-80 space-y-3 overflow-y-auto">
@@ -128,7 +128,7 @@ export function ExportBotsDialog({ spaceId, onClose }: { spaceId: string; onClos
         <section>
           {groups.length > 0 ? (
             <SectionHeading>
-              <Trans>Bots</Trans>
+              <Trans>Tams</Trans>
             </SectionHeading>
           ) : null}
           <ul>{bots.map((bot) => row(bot.id, bot.name, [bot.id]))}</ul>

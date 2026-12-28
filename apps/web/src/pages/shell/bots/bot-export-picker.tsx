@@ -84,8 +84,8 @@ export function BotExportPicker({
   );
   const botNameByRowId = useMemo(() => new Map(bots.map((bot) => [bot.id, bot.name])), [bots]);
   function groupPartialNote(group: ResolvedGrokBotGroup): string | null {
-    if (group.status === "too_few_members") return t`Needs at least 2 imported bots.`;
-    if (group.status === "too_many_members") return t`Groups can have at most 10 bots.`;
+    if (group.status === "too_few_members") return t`Needs at least 2 imported tams.`;
+    if (group.status === "too_many_members") return t`Groups can have at most 10 tams.`;
     const omitted = [...group.notImportedNames, ...group.missingMembers, ...group.ambiguousMembers];
     if (omitted.length === 0) return null;
     const names = omitted.join(", ");
@@ -143,9 +143,9 @@ export function BotExportPicker({
         ),
       );
       for (const [key, failure] of groupOutcome.failedGroups) {
-        if (failure.kind === "too_few") groupReasons.set(key, t`Needs at least 2 imported bots.`);
+        if (failure.kind === "too_few") groupReasons.set(key, t`Needs at least 2 imported tams.`);
         else if (failure.kind === "too_many")
-          groupReasons.set(key, t`Groups can have at most 10 bots.`);
+          groupReasons.set(key, t`Groups can have at most 10 tams.`);
         else if (failure.result) groupReasons.set(key, refusalText(failure.result));
       }
       setBatch((current) => ({ ...current, created, reasons, createdGroups, groupReasons }));
@@ -336,9 +336,9 @@ export function BotExportPicker({
               {importing ? (
                 <Trans>Importing…</Trans>
               ) : rakazo ? (
-                <Plural value={picked.length} one="Import # bot" other="Import # bots" />
+                <Plural value={picked.length} one="Import # tam" other="Import # tams" />
               ) : picked.length > 0 ? (
-                <Plural value={picked.length} one="Import # Bot" other="Import # Bots" />
+                <Plural value={picked.length} one="Import # Tam" other="Import # Tams" />
               ) : (
                 <Plural
                   value={pickedGroups.length}

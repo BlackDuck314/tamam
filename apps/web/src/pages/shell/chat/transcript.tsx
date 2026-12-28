@@ -243,7 +243,7 @@ export const Transcript = memo(function Transcript({
     messages,
     (message) =>
       (message.botId ? (peerBot(message.botId)?.name ?? memberName?.(message.botId)) : undefined) ??
-      t`Bot`,
+      t`Tam`,
   );
   const messageById = useMemo(
     () => new Map(messages.map((message) => [message.id, message])),

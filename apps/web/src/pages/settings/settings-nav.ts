@@ -53,19 +53,19 @@ export function useSettingsNavItems(available: {
       label: t`Models`,
       icon: Cpu,
       keywords: [t`Providers`, t`Connections`, t`API key`],
-      description: t`Which LLMs your bots use.`,
+      description: t`Which LLMs your tams use.`,
     },
     {
       id: "confirmations",
       label: t`Approvals`,
       icon: ShieldCheck,
-      description: t`When bots check with you before acting.`,
+      description: t`When tams check with you before acting.`,
     },
     {
       id: "vault",
       label: t`Vault`,
       icon: KeyRound,
-      description: t`Logins and keys your bots can use.`,
+      description: t`Logins and keys your tams can use.`,
     },
     ...(available.wallet
       ? [
@@ -73,7 +73,7 @@ export function useSettingsNavItems(available: {
             id: "wallet" as const,
             label: t`Wallet`,
             icon: Wallet,
-            description: t`Where your bots pay from.`,
+            description: t`Where your tams pay from.`,
           },
         ]
       : []),
@@ -92,13 +92,13 @@ export function useSettingsNavItems(available: {
       id: "spaces",
       label: t`Spaces`,
       icon: Layers,
-      description: t`Spaces keep work apart. Bots, chats, memory and computers never cross between them.`,
+      description: t`Spaces keep work apart. Tams, chats, memory and computers never cross between them.`,
     },
     {
       id: "memory",
       label: t`Memory`,
       icon: Brain,
-      description: t`What your bots remember between chats.`,
+      description: t`What your tams remember between chats.`,
     },
     {
       id: "voice",
@@ -125,7 +125,7 @@ export function useSettingsNavItems(available: {
             id: "messaging" as const,
             label: t`Messaging`,
             icon: MessageCircle,
-            description: t`Chat with your bots from other apps.`,
+            description: t`Chat with your tams from other apps.`,
           },
         ]
       : []),

@@ -263,7 +263,7 @@ export function SidebarFooter({
                 onClick={onTemplates}
               >
                 <LayoutTemplate className="text-muted-foreground" strokeWidth={1.75} />
-                <Trans>Bot templates</Trans>
+                <Trans>Tam templates</Trans>
               </Button>
             ) : null}
             <Button
@@ -402,7 +402,7 @@ export function SidebarFooter({
                   onClick={onQuitAndStopBots}
                 >
                   <Power className="text-muted-foreground" strokeWidth={1.75} />
-                  <Trans>Quit and stop bots</Trans>
+                  <Trans>Quit and stop tams</Trans>
                 </Button>
               </>
             ) : null}

@@ -24,7 +24,7 @@ function recipient(composer: CheckoutComposer, append?: string) {
     members: composer.members.map(({ botId: id, name }) => ({ id, name })),
     explicitMentions: mentions.flatMap((mention) => (mention.kind === "bot" ? [mention.id] : [])),
   });
-  if (bots.length !== 1) throw new Error(t`Mention one bot in the draft before checking out.`);
+  if (bots.length !== 1) throw new Error(t`Mention one tam in the draft before checking out.`);
   return bots[0];
 }
 
@@ -51,7 +51,7 @@ export async function handOffCart(
   if (!text) throw new Error(t`Remove an item before checking out.`);
   const composer = current();
   if (recipient(composer) !== botId || recipient(composer, text) !== botId)
-    throw new Error(t`Mention one bot in the draft before checking out.`);
+    throw new Error(t`Mention one tam in the draft before checking out.`);
   composer.append(text);
   return entries.map(({ entryId }) => entryId);
 }

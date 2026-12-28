@@ -110,7 +110,7 @@ export function ComputerAccessRow({
     </p>
   ) : thisComputer ? (
     <SettingsSwitchRow
-      label={label ?? <Trans>Let bots use this computer</Trans>}
+      label={label ?? <Trans>Let tams use this computer</Trans>}
       data-testid="this-computer-toggle"
       checked={thisComputer.allowed}
       disabled={change.pending}
@@ -162,7 +162,7 @@ export function ComputerDeviceSettings() {
       !thisComputer &&
       !plainHttp ? (
         <p className="px-4 py-3 text-body-sm text-muted-foreground">
-          <Trans>Sign in to the desktop app on a computer to let your bots use it.</Trans>
+          <Trans>Sign in to the desktop app on a computer to let your tams use it.</Trans>
         </p>
       ) : null}
       {devices.map((device) => (
@@ -174,7 +174,7 @@ export function ComputerDeviceSettings() {
               <span className="shrink-0 text-body-sm text-muted-foreground">
                 {device.connected ? (
                   device.bound ? (
-                    <Trans>Bound to bots</Trans>
+                    <Trans>Bound to tams</Trans>
                   ) : (
                     <Trans>Connected</Trans>
                   )

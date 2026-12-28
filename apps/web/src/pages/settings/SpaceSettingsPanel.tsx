@@ -129,12 +129,12 @@ export function SpaceSettingsPanel({
       {hasBotsToExport ? (
         <SettingsGroup>
           <SettingsRow
-            label={<Trans>Bots</Trans>}
+            label={<Trans>Tams</Trans>}
             control={
               <Button
                 variant="secondary"
                 size="sm"
-                aria-label={t`Export bots`}
+                aria-label={t`Export tams`}
                 onClick={() => setExportingBots(true)}
               >
                 <Trans>Export</Trans>

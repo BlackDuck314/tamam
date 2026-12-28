@@ -330,7 +330,7 @@ export function AgentImportForm({
         setBusy(false);
       } else onCreated(bot);
     } catch (err) {
-      failure(err, t`Could not create bot`);
+      failure(err, t`Could not create tam`);
       setCreating(false);
       setBusy(false);
     }
@@ -435,7 +435,7 @@ export function AgentImportForm({
               disabled={busy || creating}
               onClick={() => rakazoInput?.click()}
             >
-              <Trans>Choose bot exports</Trans>
+              <Trans>Choose tam exports</Trans>
             </Button>
             {busy ? <Reading /> : null}
           </div>
@@ -453,7 +453,7 @@ export function AgentImportForm({
               }}
               onCreatingChange={setCreating}
               onImported={onCreated}
-              onError={(err) => failure(err, t`Could not create bots`)}
+              onError={(err) => failure(err, t`Could not create tams`)}
             />
           ) : null}
         </section>
@@ -511,7 +511,7 @@ export function AgentImportForm({
             }}
             onCreatingChange={setCreating}
             onImported={onCreated}
-            onError={(err) => failure(err, t`Could not create bots`)}
+            onError={(err) => failure(err, t`Could not create tams`)}
           />
         ) : null}
       </PromptReplySteps>

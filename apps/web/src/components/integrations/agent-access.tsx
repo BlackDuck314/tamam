@@ -38,9 +38,9 @@ export function AgentAccessControl({
   if (bots.length === 0 || (!withOneBot && bots.length === 1 && chosen.length === 1)) return null;
   const picked = bots.filter((bot) => chosen.includes(bot.id));
   const summary = access.allBots ? (
-    <Trans>All bots</Trans>
+    <Trans>All tams</Trans>
   ) : picked.length === 0 ? (
-    <Trans>No bots</Trans>
+    <Trans>No tams</Trans>
   ) : (
     <>
       <span className="flex gap-0.5">
@@ -70,7 +70,7 @@ export function AgentAccessControl({
 
   return (
     <AccessPicker
-      label={<Trans>Bots</Trans>}
+      label={<Trans>Tams</Trans>}
       summary={summary}
       disabled={disabled}
       testId="agent-access"
@@ -80,7 +80,7 @@ export function AgentAccessControl({
         checked={access.allBots}
         onCheckedChange={(allBots) => onChange({ ...access, allBots })}
       >
-        <Trans>All bots</Trans>
+        <Trans>All tams</Trans>
       </DropdownMenuCheckboxItem>
       <DropdownMenuSeparator />
       {bots.map((bot) => (

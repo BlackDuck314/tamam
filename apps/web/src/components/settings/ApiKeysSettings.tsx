@@ -55,7 +55,7 @@ function ApiKeysList() {
   return (
     <SettingsGroup title={<Trans>API keys</Trans>} data-testid="api-keys">
       <SettingsRow
-        label={<Trans>Use your bots from scripts and other agents</Trans>}
+        label={<Trans>Use your tams from scripts and other agents</Trans>}
         control={
           naming === null ? (
             <Button

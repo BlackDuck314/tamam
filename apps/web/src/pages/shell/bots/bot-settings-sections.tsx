@@ -276,16 +276,16 @@ export function DescriptionGroup({
 }) {
   const { t } = useLingui();
   return (
-    <PanelSection label={t`How other bots see it`}>
+    <PanelSection label={t`How other tams see it`}>
       <Textarea
         id={`${ids}-description`}
-        aria-label={t`How other bots see it`}
+        aria-label={t`How other tams see it`}
         value={description}
         maxLength={BOT_DESCRIPTION_MAX_LENGTH}
         disabled={disabled}
         onChange={(e) => onDescriptionChange(e.target.value)}
         onBlur={onCommit}
-        placeholder={t`What this bot is for`}
+        placeholder={t`What this tam is for`}
         rows={2}
         className="min-h-16 max-h-96 resize-none field-sizing-content"
       />
@@ -404,7 +404,7 @@ export function PermissionsGroup({
         {canBePrimary ? (
           <SwitchRow
             id={`${ids}-primary`}
-            label={<Trans>Primary bot</Trans>}
+            label={<Trans>Primary tam</Trans>}
             checked={isPrimary ?? false}
             disabled={disabled}
             onChange={onPrimaryChange}
@@ -431,7 +431,7 @@ export function PermissionsGroup({
         {showCrossSpaceCommunication ? (
           <SwitchRow
             id={`${ids}-cross-space`}
-            label={<Trans>Allow cross-space bot communication</Trans>}
+            label={<Trans>Allow cross-space tam communication</Trans>}
             checked={crossSpaceCommunication}
             disabled={disabled}
             onChange={onCrossSpaceCommunicationChange}
@@ -439,7 +439,7 @@ export function PermissionsGroup({
         ) : null}
         <SwitchRow
           id={`${ids}-fleet-management`}
-          label={<Trans>Manage other bots</Trans>}
+          label={<Trans>Manage other tams</Trans>}
           checked={fleetManagement}
           disabled={disabled}
           onChange={onFleetManagementChange}

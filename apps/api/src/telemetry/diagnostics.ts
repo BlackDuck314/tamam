@@ -117,7 +117,7 @@ export function renderDiagnostics(input: DiagnosticsInput): string {
   lines.push("", "### Job queue", "", ...jobQueueLines(input.jobQueue));
 
   const archived = input.bots.filter((bot) => bot.archived).length;
-  lines.push("", `### Bots`, "", `- Bots: ${input.bots.length} (${archived} archived)`);
+  lines.push("", `### Tams`, "", `- Bots: ${input.bots.length} (${archived} archived)`);
   const bots = new Map(input.bots.map((bot) => [bot.id, bot]));
   const byBot = new Map<string, DiagnosticsAssignment[]>();
   for (const assignment of input.assignments)
@@ -126,7 +126,7 @@ export function renderDiagnostics(input: DiagnosticsInput): string {
     const bot = bots.get(botId);
     lines.push(
       "",
-      `#### Bot ${opaque(botId)}${bot?.archived ? " (archived)" : ""}`,
+      `#### Tam ${opaque(botId)}${bot?.archived ? " (archived)" : ""}`,
       "",
       "| Server | Transport | Enabled | Health | Tools | Checked | Assignment | Message |",
       "| --- | --- | --- | --- | --- | --- | --- | --- |",

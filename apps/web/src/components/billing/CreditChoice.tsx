@@ -237,7 +237,7 @@ export function CreditChoice({
   const pickerFeatures: PlanFeature[] = [
     selectedAiLabel ?? t`AI included`,
     t`Bring your ChatGPT, Claude, or API key (unlimited)`,
-    offer ? computerFeature(offer) : t`Bots and browser automation`,
+    offer ? computerFeature(offer) : t`Tams and browser automation`,
     t`Scheduled routines`,
     t`Web, desktop and mobile`,
   ];

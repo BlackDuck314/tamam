@@ -52,7 +52,7 @@ export function ShareBotTemplateDialog({ botId, onClose }: { botId: string; onCl
           </DialogDescription>
         </DialogHeader>
         {sharing.error ? (
-          <ErrorNotice error={errorDetails(sharing.error, t`Could not load this bot`)}>
+          <ErrorNotice error={errorDetails(sharing.error, t`Could not load this tam`)}>
             {refused ? null : (
               <Button variant="outline" size="sm" onClick={() => void sharing.refetch()}>
                 <Trans>Retry</Trans>
@@ -118,7 +118,7 @@ function ShareForm({
         </Notice>
       ) : listed ? (
         <Notice tone="success">
-          <Trans>Listed in Bot templates.</Trans>
+          <Trans>Listed in Tam templates.</Trans>
         </Notice>
       ) : null}
       <Field>
@@ -131,11 +131,11 @@ function ShareForm({
           value={summary}
           maxLength={120}
           required
-          placeholder={t`What this bot does`}
+          placeholder={t`What this tam does`}
           onChange={(event) => setSummary(event.target.value)}
         />
       </Field>
-      {error ? <ErrorNotice error={errorDetails(error, t`Could not share this bot`)} /> : null}
+      {error ? <ErrorNotice error={errorDetails(error, t`Could not share this tam`)} /> : null}
       <DialogFooter>
         {latest || listed ? (
           <Button

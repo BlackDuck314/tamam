@@ -233,7 +233,7 @@ function WalkthroughSignupSurvey({ onDone }: { onDone: () => void }) {
               <Trans>Meet your AI team</Trans>
             </SectionHeading>
             <p className="mt-3 max-w-[340px] text-body-lg text-muted-foreground">
-              <Trans>Bots that work in their own computer while you're away.</Trans>
+              <Trans>Tams that work in their own computer while you're away.</Trans>
             </p>
           </div>
         ) : null}

@@ -66,7 +66,7 @@ export function BrowserRoutingSetting({ botId }: { botId: string }) {
         description={
           available ? (
             <Trans>
-              If this computer is offline when a run starts, the bot browses from the cloud.
+              If this computer is offline when a run starts, the tam browses from the cloud.
             </Trans>
           ) : undefined
         }

@@ -93,7 +93,7 @@ export function RoutineModelSettings({
             value={draft.modelKey}
             onValueChange={(modelKey) => onChange({ ...draft, modelKey, thinkingLevel: "" })}
             options={[
-              { value: "", label: t`Bot's model` },
+              { value: "", label: t`Tam's model` },
               ...(draft.modelKey && !modelOptions.some((option) => option.key === draft.modelKey)
                 ? [{ value: draft.modelKey, label: selectedModel?.modelId ?? draft.modelKey }]
                 : []),

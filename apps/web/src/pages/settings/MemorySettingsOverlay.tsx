@@ -365,7 +365,7 @@ export function MemoryProviderSettings({
         <ConfirmDialog
           onCancel={() => setConfirmingDisconnect(false)}
           title={t`Disconnect your memory provider?`}
-          description={t`Bots in every Space without their own provider stop using it.`}
+          description={t`Tams in every Space without their own provider stop using it.`}
           busy={busy}
           onConfirm={() => change.run({ kind: "disconnect" })}
           confirmLabel={t`Disconnect`}

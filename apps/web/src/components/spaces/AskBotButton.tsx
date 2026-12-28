@@ -41,7 +41,7 @@ export function AskBotButton({
   const activeBots = bots.filter((bot) => !bot.archivedAt);
   if (activeBots.length === 0) return null;
 
-  const buttonLabel = label ?? <Trans>Ask a bot</Trans>;
+  const buttonLabel = label ?? <Trans>Ask a tam</Trans>;
 
   function openBotWithPrompt(bot: AskBotTarget) {
     const draftKey = chatThreadKey(composerDraftKey({ botId: bot.id }), bot.threadId);

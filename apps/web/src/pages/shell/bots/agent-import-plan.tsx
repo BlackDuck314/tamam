@@ -217,7 +217,7 @@ export function AgentImportPlanReview({
           value={name}
           maxLength={BOT_NAME_MAX_LENGTH}
           onChange={(event) => setName(event.target.value)}
-          placeholder={t`Name this bot`}
+          placeholder={t`Name this tam`}
           className="mt-2"
         />
       </label>
@@ -292,8 +292,8 @@ export function AgentImportPlanReview({
                           setDestinations((current) => ({ ...current, [entry.id]: value }))
                         }
                         options={[
-                          { value: "bot", label: t`Only this bot` },
-                          { value: "space", label: t`All bots` },
+                          { value: "bot", label: t`Only this tam` },
+                          { value: "space", label: t`All tams` },
                         ]}
                       />
                       {entry.containsKey || entry.stock

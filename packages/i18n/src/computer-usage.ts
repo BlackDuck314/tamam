@@ -47,9 +47,9 @@ export function tierComputerDescription(offer: NonNullable<BillingStatus["byokTi
 export function tierComputerSummary(offer: NonNullable<BillingStatus["byokTiers"]>[number]) {
   if (!offer.computerSizeChoice) return tierComputerDescription(offer);
   const hours = new Intl.NumberFormat(i18n.locale || "en").format(offer.computerHours);
-  if (offer.computerSize === "standard") return t`${hours} bot computer hours/month`;
+  if (offer.computerSize === "standard") return t`${hours} tam computer hours/month`;
   const size = offer.computerSize === "large" ? t`Large` : t`Extra large`;
-  return t`${hours} bot computer hours/month at Standard size · Up to ${size}`;
+  return t`${hours} tam computer hours/month at Standard size · Up to ${size}`;
 }
 
 /** Short computer size label for plan cards and tier pickers. */

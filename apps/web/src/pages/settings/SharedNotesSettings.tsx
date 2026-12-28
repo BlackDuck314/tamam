@@ -165,9 +165,9 @@ export function SharedNotesSettings({
         </SectionHeading>
         <p className="mt-1 text-body-sm text-muted-foreground">
           {singleSpace ? (
-            <Trans>Every bot reads this memory and keeps it up to date.</Trans>
+            <Trans>Every tam reads this memory and keeps it up to date.</Trans>
           ) : (
-            <Trans>Every bot in a space reads its memory and keeps it up to date.</Trans>
+            <Trans>Every tam in a space reads its memory and keeps it up to date.</Trans>
           )}
         </p>
       </div>

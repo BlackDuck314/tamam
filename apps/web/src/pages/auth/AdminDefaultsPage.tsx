@@ -61,7 +61,7 @@ export function AdminDefaultsPage() {
           {me.data?.computerSettingsEnabled ? (
             <section data-testid="deployment-computer-settings">
               <SectionHeading>
-                <Trans>Bot computers</Trans>
+                <Trans>Tam computers</Trans>
               </SectionHeading>
               <ComputerProviderSettings key={saved} scope="deployment" />
             </section>

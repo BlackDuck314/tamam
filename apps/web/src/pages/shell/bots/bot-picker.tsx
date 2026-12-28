@@ -42,7 +42,7 @@ export function BotCreatePicker({
     if (!needle) return bots;
     return bots.filter((bot) => bot.name.toLowerCase().includes(needle));
   }, [bots, needle]);
-  const createLabel = t`New bot`;
+  const createLabel = t`New tam`;
   const importLabel = t`Import an agent`;
   const terms = needle.split(/\s+/);
   const showCreate =
@@ -71,7 +71,7 @@ export function BotCreatePicker({
         />
         <CommandList className="flex min-h-0 max-h-none flex-col overflow-hidden p-1 [&>[cmdk-list-sizer]]:flex [&>[cmdk-list-sizer]]:min-h-0 [&>[cmdk-list-sizer]]:flex-col">
           <CommandEmpty>
-            <Trans>No bots match</Trans>
+            <Trans>No tams match</Trans>
           </CommandEmpty>
           <CommandGroup className="shrink-0">
             {showCreate ? (
@@ -138,7 +138,7 @@ export function BotCreatePicker({
               </span>
               <PickerInfo
                 testId="picker-info-space"
-                label={t`Private workspace with its own bots and groups.`}
+                label={t`Private workspace with its own tams and groups.`}
               />
             </CommandItem>
           </CommandGroup>

@@ -10,7 +10,7 @@ export function NewBotPrompt({ onCreate }: { onCreate: () => void }) {
     <div className="grid flex-1 place-items-center">
       <Button disabled={botsLocked} onClick={onCreate}>
         <Plus size={16} aria-hidden="true" />
-        <Trans>New bot</Trans>
+        <Trans>New tam</Trans>
       </Button>
     </div>
   );

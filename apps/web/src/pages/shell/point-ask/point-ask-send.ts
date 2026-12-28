@@ -120,8 +120,8 @@ function pointSendRefusal(
   send: { ownChat: boolean; current: boolean; attachmentRoom: number },
 ) {
   if (picked.sources.length && !send.ownChat)
-    return t`Things picked on screen can only be sent to your own chat with a bot.`;
-  if (!send.current) return t`Things picked on screen can only be sent to one bot.`;
+    return t`Things picked on screen can only be sent to your own chat with a tam.`;
+  if (!send.current) return t`Things picked on screen can only be sent to one tam.`;
   const crops = picked.sources.filter((pick) => pick.crop).length;
   if (crops && crops > send.attachmentRoom)
     return t`Too many attachments. Remove one and try again.`;

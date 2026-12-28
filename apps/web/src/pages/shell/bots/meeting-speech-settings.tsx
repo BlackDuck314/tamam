@@ -21,7 +21,7 @@ export function MeetingSpeechSettings({ botId, canEdit }: { botId: string; canEd
   return speech?.meetingVoiceAvailable ? (
     <SettingsCard>
       <p className="pt-2 text-body font-medium">
-        <Trans>Allow this bot to speak</Trans>
+        <Trans>Allow this tam to speak</Trans>
       </p>
       <SwitchRow
         id={`${ids}-internal-speech`}
@@ -39,7 +39,7 @@ export function MeetingSpeechSettings({ botId, canEdit }: { botId: string; canEd
       />
       <p className="pb-2 text-body-sm text-muted-foreground">
         <Trans>
-          Enable speech before the bot joins. Internal meetings invite only members of your
+          Enable speech before the tam joins. Internal meetings invite only members of your
           organization. Pasted links count as external.
         </Trans>
       </p>

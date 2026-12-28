@@ -639,24 +639,24 @@ export function MailPage() {
                 <MailIcon className="size-5" />
               </EmptyMedia>
               <EmptyTitle>
-                <Trans>No bot mailboxes yet</Trans>
+                <Trans>No tam mailboxes yet</Trans>
               </EmptyTitle>
               {emailAddressesQuery.isSuccess && emailAddressesQuery.data === null ? (
                 <EmptyDescription>
-                  <Trans>Bot email addresses aren't enabled on this server.</Trans>
+                  <Trans>Tam email addresses aren't enabled on this server.</Trans>
                 </EmptyDescription>
               ) : null}
             </EmptyHeader>
             {emailDomain && claimableBots.length > 0 ? (
               <EmptyContent>
                 <Button onClick={() => setClaimingMailbox(true)}>
-                  <Trans>Give a bot an email address</Trans>
+                  <Trans>Give a tam an email address</Trans>
                 </Button>
               </EmptyContent>
             ) : emailDomain && botsQuery.isSuccess && claimableBots.length === 0 ? (
               <EmptyContent>
                 <Link to="/app/new" className={buttonVariants()}>
-                  <Trans>Create a bot</Trans>
+                  <Trans>Create a tam</Trans>
                 </Link>
               </EmptyContent>
             ) : null}
@@ -934,17 +934,17 @@ function ClaimBotEmailDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            <Trans>Give a bot an email address</Trans>
+            <Trans>Give a tam an email address</Trans>
           </DialogTitle>
         </DialogHeader>
         <FieldGroup>
           {bots.length > 1 ? (
             <Field>
               <FieldLabel>
-                <Trans>Bot</Trans>
+                <Trans>Tam</Trans>
               </FieldLabel>
               <OptionSelect
-                aria-label={t`Bot`}
+                aria-label={t`Tam`}
                 value={selectedBot.id}
                 onValueChange={setSelectedBotId}
                 options={bots.map((bot) => ({ value: bot.id, label: bot.name }))}

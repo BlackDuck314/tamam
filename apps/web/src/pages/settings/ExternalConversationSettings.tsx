@@ -110,7 +110,7 @@ export function ExternalConversationSettings({
   ];
   const accessChoices: Array<{ value: TeamChatAccess; label: string }> = [
     { value: "channel", label: t`This room only` },
-    { value: "knowledge", label: t`Bot knowledge` },
+    { value: "knowledge", label: t`Tam knowledge` },
     { value: "knowledge_and_apps", label: t`Knowledge & apps` },
   ];
   const effectiveMode = (ambientValue(mode) ?? bot.teamChatAmbientEnabled) ? "listen" : "mentions";
@@ -139,7 +139,7 @@ export function ExternalConversationSettings({
       {botChoices.length > 1 ? (
         <div className="mb-4 flex items-center justify-between gap-3">
           <span id={`${fieldId}-bot`} className="text-body text-foreground">
-            <Trans>Bot</Trans>
+            <Trans>Tam</Trans>
           </span>
           <OptionSelect
             size="sm"

@@ -77,7 +77,7 @@ export function KnowledgeSection({
         key={botId}
         input={{ botId, scope: "bot" }}
         testId="bot-knowledge-memory"
-        label={privateChats ? <Trans>Bot memory</Trans> : undefined}
+        label={privateChats ? <Trans>Tam memory</Trans> : undefined}
         readOnly={!canEditBotMemory}
         compact
       />
@@ -183,7 +183,7 @@ function MemoryDocumentList({
             className="px-4 pt-3 pb-1 text-body-sm text-muted-foreground"
             data-testid="memory-budget-note"
           >
-            {t`About ${kb} KB of memory no longer reaches the bot.`}
+            {t`About ${kb} KB of memory no longer reaches the tam.`}
           </p>
         ) : null}
         {conflicted ? (

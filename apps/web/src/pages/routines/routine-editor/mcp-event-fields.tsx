@@ -36,7 +36,7 @@ export function useMcpEventCatalog(botId: string, watch: RoutineWatchDraft) {
     : servers.isPending
       ? t`Loading MCP servers…`
       : servers.data?.length === 0
-        ? t`Assign an MCP server to this bot first`
+        ? t`Assign an MCP server to this tam first`
         : serverId && !server
           ? t`The saved MCP server is unavailable`
           : null;

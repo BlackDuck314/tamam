@@ -731,7 +731,7 @@ function CalendarEntryDetailDialog({
                       onClick={onClose}
                     >
                       <ExternalLink data-icon="inline-start" aria-hidden="true" />
-                      <Trans>Open bot</Trans>
+                      <Trans>Open tam</Trans>
                     </Link>
                   ) : null}
                 </div>

@@ -62,7 +62,7 @@ export function SidebarHeader({
   const hasWindowChrome = chromeKind !== "none";
   // The rail holds the window controls from md up; the phone drawer still needs them.
   const rail = useAppRail();
-  const toggleLabel = mini ? t`Show bots` : t`Minimize bots`;
+  const toggleLabel = mini ? t`Show tams` : t`Minimize tams`;
   // In the icon rail the actions stack, so a label above or below covers its neighbour.
   const labelSide = mini ? "inline-end" : undefined;
   // In the rail the buttons share the bot tiles' box, so hover shapes line up. Elsewhere they
