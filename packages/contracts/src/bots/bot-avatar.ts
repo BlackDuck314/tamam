@@ -1,7 +1,17 @@
 import * as z from "zod";
 
 /** Per-bot set. Missing values belong to the original renderer. */
-export const BotAvatarSetSchema = z.enum(["mascot", "organic", "graphic", "matte", "birds", "rakazo"]);
+export const BotAvatarSetSchema = z.enum([
+  "mascot",
+  "mascot-matte",
+  "mascot-minimal",
+  "mascot-line",
+  "organic",
+  "graphic",
+  "matte",
+  "birds",
+  "rakazo",
+]);
 export type BotAvatarSet = z.infer<typeof BotAvatarSetSchema>;
 export const DEFAULT_NEW_BOT_AVATAR_SET: BotAvatarSet = "mascot";
 
@@ -20,8 +30,18 @@ export function canCreateAvatarDesigner(generation?: {
   return generation?.available && generation.canCreateDesigner !== false;
 }
 
+/** The Tamam mascot family — the full design plus its reduced variants. */
+export function isMascotSet(set?: string | null) {
+  return (
+    set === "mascot" ||
+    set === "mascot-matte" ||
+    set === "mascot-minimal" ||
+    set === "mascot-line"
+  );
+}
+
 export function isIllustratedSet(set?: string | null) {
-  return set === "graphic" || set === "matte" || set === "birds" || set === "mascot";
+  return set === "graphic" || set === "matte" || set === "birds" || isMascotSet(set);
 }
 
 export interface BotColorDef {

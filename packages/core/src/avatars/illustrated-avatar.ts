@@ -4,12 +4,14 @@ import {
   AVATAR_PROPS,
   BIRD_OUTFITS,
   isIllustratedSet,
+  isMascotSet,
   parseBotAvatarValue,
   parseWardrobe,
   wardrobeValue,
 } from "@rakazo/contracts";
 import { ellipse, group as g, line, pair, path } from "./avatar-svg.js";
 import { birdArt } from "./bird-art.js";
+import type { MascotVariant } from "./mascot-art.js";
 import { mascotAvatarSvg, mascotKeyFor } from "./mascot-art.js";
 import { resolvePersonaColorDef, shippedHash } from "./bot-avatar-colors.js";
 
@@ -40,7 +42,7 @@ export function restoredAvatarColor({
   color: string;
   avatarSet?: string | null;
 }) {
-  if (!isIllustratedSet(avatarSet) || avatarSet === "mascot" || parseWardrobe(color)) return color;
+  if (!isIllustratedSet(avatarSet) || isMascotSet(avatarSet) || parseWardrobe(color)) return color;
   const parsed = parseBotAvatarValue(color);
   return parsed.kind === "color" ? wardrobeValue(parsed.color, avatarWardrobe(id, color)) : color;
 }
@@ -115,8 +117,14 @@ export function illustratedAvatar(
   if (!isIllustratedSet(set)) return;
   const parsed = parseBotAvatarValue(value);
   if (parsed.kind !== "color") return;
-  if (set === "mascot") {
-    return mascotAvatarSvg(mascotKeyFor(identity), { animate, done, seed: shippedHash(identity) });
+  if (isMascotSet(set)) {
+    const variant = set === "mascot" ? "full" : (set!.slice("mascot-".length) as MascotVariant);
+    return mascotAvatarSvg(mascotKeyFor(identity), {
+      animate,
+      done,
+      seed: shippedHash(identity),
+      variant,
+    });
   }
   const { prop, hat, outfit } = avatarWardrobe(identity, value);
   const color = resolvePersonaColorDef(identity, parsed.color).hex;

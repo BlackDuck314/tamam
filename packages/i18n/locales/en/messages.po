@@ -2988,6 +2988,11 @@ msgstr "Birds"
 msgid "Mascot"
 msgstr "Mascot"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/avatar-messages.ts
+msgid "Line"
+msgstr "Line"
+
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: packages/i18n/src/approval-action.ts
 msgid "Block"

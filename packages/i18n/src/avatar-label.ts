@@ -1,14 +1,22 @@
 import { i18n } from "@lingui/core";
 import type { BotAvatarSet } from "@rakazo/contracts";
-import { BotAvatarSetSchema } from "@rakazo/contracts";
 import { avatarMessage } from "./avatar-messages.js";
 import { avatarSetRequest } from "./avatar-set-request.prompt.js";
+
+/** The Tam style menu: the Tamam mascot family (full, then its reduced looks) and Original. */
+const AVATAR_PACK_MENU: readonly BotAvatarSet[] = [
+  "mascot",
+  "mascot-matte",
+  "mascot-minimal",
+  "mascot-line",
+  "organic",
+];
 
 export function avatarPackOptions(
   value: BotAvatarSet | undefined,
   onChange: (set: BotAvatarSet) => void,
 ) {
-  const choices = BotAvatarSetSchema.options.map((key) => ({ key, label: avatarLabel(key) }));
+  const choices = AVATAR_PACK_MENU.map((key) => ({ key, label: avatarLabel(key) }));
   return {
     choices,
     value: value ?? "",

@@ -1,5 +1,8 @@
 const labels: Record<string, { id: string; message: string }> = {
   mascot: /* i18n */ { id: "Mascot", message: "Mascot" },
+  "mascot-matte": /* i18n */ { id: "Matte", message: "Matte" },
+  "mascot-minimal": /* i18n */ { id: "Minimal", message: "Minimal" },
+  "mascot-line": /* i18n */ { id: "Line", message: "Line" },
   organic: /* i18n */ { id: "Original", message: "Original" },
   rakazo: /* i18n */ { id: "Minimal", message: "Minimal" },
   graphic: /* i18n */ { id: "Graphic", message: "Graphic" },
