@@ -1,0 +1,16 @@
+{
+  "name": "@tamam/cop-mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Tamam cop (censor/auditor) as a Streamable HTTP MCP server: deterministic DLP first, then the Jev judge, then the broker verdict.",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "express": "^4.21.2",
+    "tsx": "^4.19.2",
+    "zod": "^3.24.1"
+  },
+  "scripts": {
+    "start": "tsx src/server.ts"
+  }
+}
