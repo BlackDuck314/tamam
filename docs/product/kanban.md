@@ -46,7 +46,7 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [ ] Auditor: weighted-random re-review + hash-chained receipt
 
 ## Sprint 7 — Ledger skin + demo/deck
-- [ ] Ledger skin (tokens, wordmark, Tam avatars) over the default Rakazo theme
+- [x] Ledger skin via `RAKAZO_THEME` (deploy/theme/ledger-theme.json, mounted `./theme:/theme:ro` via docker-compose.override.yml) — light paper #FBFAF7 + dark #17140F, brass ring/primary; verified
 - [ ] Demo video + pitch deck (submission, 4 Jan)
 
 ## Definition of done (uniform)
