@@ -99,7 +99,7 @@ server.registerTool(
         ORDER BY updated_at DESC LIMIT $4`,
       [TENANT, kind ?? null, q ?? null, limit ?? 50],
     );
-    const rows = res.rows.map((r) => ({ id: r.id, kind: r.kind, title: r.title, tier: r.tier, trusted: r.tier >= 1 && !r.quarantine, pointers: r.pointers, updatedAt: r.updated_at }));
+    const rows = res.rows.map((r) => ({ id: r.id, kind: r.kind, title: r.title, body: r.body, tier: r.tier, trusted: r.tier >= 1 && !r.quarantine, pointers: r.pointers, updatedAt: r.updated_at }));
     return { content: [{ type: "text", text: JSON.stringify(rows, null, 2) }] };
   },
 );
