@@ -42,8 +42,8 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [ ] Taint-lineage edges in the brain kernel; strictest-wins across tiers
 
 ## Sprint 6 — Vault + Auditor
-- [ ] Vault: Infisical JIT grants (approve → scoped+TLL secret → auto-expire + audit)
-- [ ] Auditor: weighted-random re-review + hash-chained receipt
+- [x] Auditor: moat/auditor/auditor.py — weighted hindsight re-sample of external_effects reviews → cop re-review → findings to the brain (hash-chained); cron daily 03:00 on Kiruna; ran: 3/6 sampled, 0 disagreements
+- [ ] Vault: Infisical JIT grants (approve → scoped+TLL secret → auto-expire + audit) — Rakazo SECRET_STORE=encrypted; needs an Infisical machine identity (decision)
 
 ## Sprint 7 — Ledger skin + demo/deck
 - [x] Ledger skin via `RAKAZO_THEME` (deploy/theme/ledger-theme.json, mounted `./theme:/theme:ro` via docker-compose.override.yml) — light paper #FBFAF7 + dark #17140F, brass ring/primary; verified
