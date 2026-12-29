@@ -22,14 +22,16 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [x] Wrap as Streamable HTTP MCP server (`brain_recall/remember/objects/get/promote`) — typechecks, proven vs pgvector
 - [x] Register in Rakazo + prove a bot recalls — bot recalled a tier-1 brain fact via MCP ("Tamam brain is live", provenance intact)
 
-## Sprint 3 — Knowledge Navigator drawer
-- [ ] Right drawer UI (browse `Mine / Organization`, search, filter by kind/tag/bundle)
-- [ ] Select → build/save a bundle
-- [ ] Admit inputs (file/link/image/audio→Whisper transcript/note)
+## Sprint 3 — Knowledge Navigator drawer (done, first cut)
+- [x] Right drawer UI — opens from the sidebar book button; lists brain objects, search (CSP: `RAKAZO_CSP_CONNECT_SRC=https://brain.tamamagents.ai`)
+- [x] Select → bundle (shared store, persisted) + add-note (brain_remember)
+- [~] Admit inputs — notes only; files/links/images/audio still to do
+- [ ] Filter by kind/tag; `Mine / Organization` scoping
 
-## Sprint 4 — Context injection
-- [ ] Bundle → scope chips (`focus · bundle · brain`) above the composer
-- [ ] Grounding + citations back to source items
+## Sprint 4 — Context injection (in progress)
+- [x] Bundle → chips above the composer (removable, clear)
+- [x] Grounded send — message text prefixed with a `<knowledge_bundle>` block (4k cap)
+- [ ] Citations back to source items; `focus · bundle · brain` chip; `Mine / Org` filter
 
 ## Sprint 5 — Cop (SOA monitor)
 - [ ] Tool Annotation (parse/map → primitive actions + resource labels)
