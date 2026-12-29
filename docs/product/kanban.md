@@ -28,9 +28,10 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [~] Admit inputs — notes only; files/links/images/audio still to do
 - [ ] Filter by kind/tag; `Mine / Organization` scoping
 
-## Sprint 4 — Context injection (in progress)
+## Sprint 4 — Context injection (done, first cut)
 - [x] Bundle → chips above the composer (removable, clear)
-- [x] Grounded send — message text prefixed with a `<knowledge_bundle>` block (4k cap)
+- [x] Grounded send — message text prefixed with a `<knowledge_bundle>` block (4k cap); brain_objects now returns body so the bundle grounds in it
+- [x] Verified live: select → chips → send → Tam answers from the bundle
 - [ ] Citations back to source items; `focus · bundle · brain` chip; `Mine / Org` filter
 
 ## Sprint 5 — Cop (SOA monitor)
