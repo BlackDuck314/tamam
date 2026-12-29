@@ -1,0 +1,14 @@
+{
+  "name": "@tamam/cop",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The censor/auditor (cop): local DLP + (later) external judge + broker decision. Quiet-by-default; the inline hop is deterministic and offline.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  }
+}
