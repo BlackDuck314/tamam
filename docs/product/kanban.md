@@ -11,7 +11,7 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 ## Sprint 1 — Rebrand completion (in progress)
 - [x] "Bot" → "Tam" in en / es / ar i18n catalogs + Lingui macros (fdca21f; identifiers/interpolation untouched)
 - [~] Logo/wordmark → Tamam mark (Ledger) — placeholder wordmark added; full mark in Sprint 7
-- [ ] Build our own images (`ghcr.io/blackduck314/tamam/*`) + repoint Kiruna from `ghcr.io/elie222/rakazo/*`
+- [x] Build our own image (`tamam-app:local`) + repoint Kiruna (RAKAZO_IMAGE=tamam-app, TAG=local) — branding live on app.tamamagents.ai
 - [ ] Rotate dead `GIT_PAT` (BD314_GITPAT works)
 
 ## Sprint 2 — Brain MCP (foundation for everything)
