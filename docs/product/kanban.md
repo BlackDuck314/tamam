@@ -37,7 +37,7 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 ## Sprint 5 — Cop (SOA monitor) (in progress)
 - [x] Port legacy cop → `moat/cop` (dlp · judge · broker) and `moat/cop-mcp` MCP server — live at `cop.tamamagents.ai` (`cop_review`, `cop_dlp`); registered in Rakazo
 - [x] Verified: Tam called `cop_review` on a credential text → **block** (credential.openai_key, non-overridable, never sent to the judge); benign text → Jev judge → allow
-- [x] `tamam-cop` AutoReviewProvider wired (kind plumbing + factory) — `RAKAZO_AUTO_REVIEW_PROVIDER=tamam-cop`; build11 deploying
+- [x] `tamam-cop` AutoReviewProvider wired + VERIFIED live: benign review → reviewModel `tamam-cop` decision pass; injection text → decision **ask** ("hazards above action threshold: injection, policy") → approval card
 - [ ] Tier 2 environment checks (URL / package / file verifiers)
 - [ ] Taint-lineage edges in the brain kernel; strictest-wins across tiers
 
