@@ -17,7 +17,7 @@ function rakazoId(actor: Actor) {
 function rakazoInput(actor: Actor) {
   return {
     id: rakazoId(actor),
-    name: "Tamam",
+    name: "Tam",
     description: "",
     instructions: "",
     notifyOnFinish: true,
