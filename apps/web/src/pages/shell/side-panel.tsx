@@ -35,6 +35,9 @@ const SideChatPanel = lazyComponent(() =>
 const BotSettings = lazyComponent(() =>
   import("./bots/bot-panel").then((module) => module.BotSettings),
 );
+const KnowledgeNavigator = lazyComponent(() =>
+  import("./knowledge/KnowledgeNavigator").then((module) => module.KnowledgeNavigator),
+);
 
 /** The panel beside the chat: a bot, a routine, a group, or an import. */
 export const ShellSidePanel = memo(function ShellSidePanel({
@@ -266,6 +269,7 @@ export const ShellSidePanel = memo(function ShellSidePanel({
                   onClose={() => setPanel(null)}
                 />
               ) : null}
+              {panel === "knowledge" ? <KnowledgeNavigator onClose={() => setPanel(null)} /> : null}
               {panel === "routine" && routineEditorProps ? (
                 <RoutineEditor {...routineEditorProps} />
               ) : null}

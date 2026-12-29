@@ -1,7 +1,7 @@
 import { useLingui } from "@lingui/react/macro";
 import type { Bot } from "@rakazo/contracts";
 import { Button, Popover, PopoverContent, PopoverTrigger } from "@rakazo/ui-web";
-import { Bell, PanelLeft, PanelLeftClose, Plus, Search } from "lucide-react";
+import { Bell, BookOpen, PanelLeft, PanelLeftClose, Plus, Search } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Suspense } from "react";
 import { ErrorBoundary, SectionLoadFailed } from "../../../components/ErrorBoundary";
@@ -139,6 +139,19 @@ export function SidebarHeader({
                 fill={activityMode ? "currentColor" : "none"}
                 aria-hidden="true"
               />
+            </Button>
+          </IconTooltip>
+        )}
+        {mini ? null : (
+          <IconTooltip label={t`Knowledge`} side={labelSide}>
+            <Button
+              variant="floating"
+              size="icon-lg"
+              aria-label={t`Knowledge`}
+              onClick={() => setPanel("knowledge")}
+              className="app-no-drag"
+            >
+              <BookOpen className={ICON} strokeWidth={STROKE} aria-hidden="true" />
             </Button>
           </IconTooltip>
         )}

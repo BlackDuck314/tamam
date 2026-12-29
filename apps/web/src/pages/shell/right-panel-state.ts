@@ -7,6 +7,7 @@ export type Panel =
   | "group-settings"
   | "side-chat"
   | "helper"
+  | "knowledge"
   | null;
 export type RightPanelState = { panel: Panel; routineId?: string };
 
