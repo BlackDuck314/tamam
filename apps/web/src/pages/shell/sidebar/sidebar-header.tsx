@@ -142,19 +142,17 @@ export function SidebarHeader({
             </Button>
           </IconTooltip>
         )}
-        {mini ? null : (
-          <IconTooltip label={t`Knowledge`} side={labelSide}>
-            <Button
-              variant="floating"
-              size="icon-lg"
-              aria-label={t`Knowledge`}
-              onClick={() => setPanel("knowledge")}
-              className="app-no-drag"
-            >
-              <BookOpen className={ICON} strokeWidth={STROKE} aria-hidden="true" />
-            </Button>
-          </IconTooltip>
-        )}
+        <IconTooltip label={t`Knowledge`} side={labelSide}>
+          <Button
+            variant="floating"
+            size="icon-lg"
+            aria-label={t`Knowledge`}
+            onClick={() => setPanel("knowledge")}
+            className="app-no-drag"
+          >
+            <BookOpen className={ICON} strokeWidth={STROKE} aria-hidden="true" />
+          </Button>
+        </IconTooltip>
         <Popover open={createMenuOpen} onOpenChange={setCreateMenuOpen}>
           <IconTooltip label={t`Create`} side={labelSide}>
             <PopoverTrigger
