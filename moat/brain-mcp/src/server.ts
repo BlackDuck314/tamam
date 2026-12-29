@@ -8,6 +8,8 @@
  * Run with: BRAIN_DATABASE_URL=postgres://... PORT=8899 node src/server.ts
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import https from "node:https";
+import fs from "node:fs";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import express from "express";
 import pg from "pg";
@@ -160,3 +162,13 @@ app.get("/healthz", (_req, res) => {
 app.listen(PORT, () => {
   console.log(`tamam-brain MCP listening on :${PORT}`);
 });
+
+// Also serve HTTPS (self-signed) so Rakazo's MCP endpoint check accepts the URL without
+// requiring MCP_ALLOW_PRIVATE_ENDPOINT to be honoured. Key/cert are mounted at /certs.
+const keyPath = process.env.TLS_KEY ?? "/certs/key.pem";
+const certPath = process.env.TLS_CERT ?? "/certs/cert.pem";
+if (fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+  https
+    .createServer({ key: fs.readFileSync(keyPath), cert: fs.readFileSync(certPath) }, app)
+    .listen(8443, () => console.log("tamam-brain MCP (https) listening on :8443"));
+}

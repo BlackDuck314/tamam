@@ -12,6 +12,6 @@ COPY moat/brain-mcp/migrations ./migrations
 RUN npm install --no-audit --no-fund
 
 ENV PORT=8899
-EXPOSE 8899
+EXPOSE 8899 8443
 
 CMD ["node_modules/.bin/tsx", "src/server.ts"]
