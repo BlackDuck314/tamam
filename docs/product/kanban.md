@@ -34,11 +34,12 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [x] Verified live: select → chips → send → Tam answers from the bundle
 - [ ] Citations back to source items; `focus · bundle · brain` chip; `Mine / Org` filter
 
-## Sprint 5 — Cop (SOA monitor)
-- [ ] Tool Annotation (parse/map → primitive actions + resource labels)
-- [ ] Tier 1 deterministic rules (allowlists / protected paths / secrets) — from `packages/cop`
+## Sprint 5 — Cop (SOA monitor) (in progress)
+- [x] Port legacy cop → `moat/cop` (dlp · judge · broker) and `moat/cop-mcp` MCP server — live at `cop.tamamagents.ai` (`cop_review`, `cop_dlp`); registered in Rakazo
+- [x] Verified: Tam called `cop_review` on a credential text → **block** (credential.openai_key, non-overridable, never sent to the judge); benign text → Jev judge → allow
+- [x] `tamam-cop` AutoReviewProvider wired (kind plumbing + factory) — `RAKAZO_AUTO_REVIEW_PROVIDER=tamam-cop`; build11 deploying
 - [ ] Tier 2 environment checks (URL / package / file verifiers)
-- [ ] Tier 3 Jev judge (targeted, read-only); strictest-wins verdict; enforcement
+- [ ] Taint-lineage edges in the brain kernel; strictest-wins across tiers
 
 ## Sprint 6 — Vault + Auditor
 - [ ] Vault: Infisical JIT grants (approve → scoped+TLL secret → auto-expire + audit)
