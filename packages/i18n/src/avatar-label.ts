@@ -3,13 +3,12 @@ import type { BotAvatarSet } from "@rakazo/contracts";
 import { avatarMessage } from "./avatar-messages.js";
 import { avatarSetRequest } from "./avatar-set-request.prompt.js";
 
-/** The Tam style menu: the Tamam mascot family (full, then its reduced looks) and Original. */
+/** The Tam style menu: the Tamam mascot family — the full look and its reduced variants. */
 const AVATAR_PACK_MENU: readonly BotAvatarSet[] = [
   "mascot",
   "mascot-matte",
   "mascot-minimal",
   "mascot-line",
-  "organic",
 ];
 
 export function avatarPackOptions(
@@ -20,7 +19,7 @@ export function avatarPackOptions(
   return {
     choices,
     value: value ?? "",
-    label: avatarLabel(value ?? "organic"),
+    label: avatarLabel(value ?? "mascot"),
     select(key: string) {
       const next = choices.find((choice) => choice.key === key);
       if (next && next.key !== value) onChange(next.key);
