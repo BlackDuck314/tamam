@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tamam · Avatar Designer</title>
+<style>
+  :root {
+    --paper:#FBFAF7; --ink:#1C1A16; --line:#C9C3B6; --soft:#F3F1EB;
+    --sealed:#9A7B2F; --urgent:#9E3A2E; --accent:#1C1A16;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    font:14px/1.45 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:radial-gradient(120% 100% at 50% 0%, #fbfaf7 0%, #ece9e1 60%, #dedad0 100%);
+    color:var(--ink); min-height:100vh;
+  }
+  .serif { font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif; }
+  header {
+    padding:22px 28px 10px; text-align:center;
+  }
+  header h1 { font-size:30px; font-weight:600; letter-spacing:.5px; }
+  header p { color:#6e675b; font-size:13px; margin-top:2px; }
+  .layout { display:flex; gap:22px; padding:10px 28px 40px; align-items:flex-start; flex-wrap:wrap; }
+  .stage { flex:0 0 auto; }
+  .stage svg {
+    border:1.5px solid var(--line); border-radius:20px; background:var(--paper);
+    box-shadow:0 20px 50px -24px rgba(0,0,0,.55); width:420px; height:540px;
+  }
+  .panel { flex:1 1 340px; min-width:320px; max-width:520px; }
+  .card {
+    background:var(--paper); border:1.5px solid var(--line); border-radius:16px;
+    padding:16px 18px; margin-bottom:14px; box-shadow:0 8px 24px -18px rgba(0,0,0,.4);
+  }
+  .card h2 { font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:#6e675b; margin-bottom:10px; }
+  .tams { display:flex; flex-wrap:wrap; gap:7px; }
+  .tam-chip {
+    display:flex; align-items:center; gap:6px; border:1.5px solid var(--line);
+    border-radius:999px; padding:5px 11px; cursor:pointer; background:var(--paper);
+    font-size:12.5px; transition:all .12s;
+  }
+  .tam-chip.on { border-width:2px; border-color:var(--ink); font-weight:600; }
+  .tam-chip .dot { width:11px; height:11px; border-radius:50%; }
+  .parts { display:flex; flex-wrap:wrap; gap:6px; }
+  .part {
+    border:1.5px solid var(--line); border-radius:10px; background:var(--paper);
+    padding:6px 9px; cursor:pointer; font-size:12px; transition:all .12s;
+  }
+  .part.on { border-width:2px; border-color:var(--ink); background:var(--soft); font-weight:600; }
+  .row { display:flex; align-items:center; gap:10px; margin:8px 0; }
+  .row label { width:74px; font-size:12px; color:#6e675b; }
+  input[type=range] { flex:1; accent-color:var(--ink); }
+  .swatches { display:flex; flex-wrap:wrap; gap:5px; }
+  .sw { width:22px; height:22px; border-radius:50%; cursor:pointer; border:1px solid rgba(0,0,0,.15); }
+  .sw.on { outline:2px solid var(--ink); outline-offset:2px; }
+  .actions { display:flex; gap:9px; margin-top:4px; }
+  button.btn {
+    border:1.5px solid var(--ink); background:var(--ink); color:var(--paper);
+    border-radius:10px; padding:9px 15px; font-size:13px; cursor:pointer; font-weight:600;
+  }
+  button.btn.ghost { background:var(--paper); color:var(--ink); }
+  .hint { color:#6e675b; font-size:11.5px; margin-top:8px; }
+  footer { text-align:center; color:#9a9386; font-size:11px; padding:0 28px 28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 class="serif">Tamam · Avatar Designer</h1>
+  <p>Gacha‑Life‑style chibi builder for the team of Tams — pick a Tam, swap parts, tune the identity hue, export.</p>
+</header>
+
+<div class="layout">
+  <div class="stage" id="stage"></div>
+
+  <div class="panel">
+    <div class="card">
+      <h2>Tams</h2>
+      <div class="tams" id="tams"></div>
+    </div>
+
+    <div class="card">
+      <h2>Identity hue</h2>
+      <div class="row"><label>Hue</label><input type="range" id="hue" min="0" max="360" step="1"></div>
+      <div class="swatches" id="swatches"></div>
+    </div>
+
+    <div class="card">
+      <h2>Hair</h2>
+      <div class="parts" id="hairParts"></div>
+    </div>
+
+    <div class="card">
+      <h2>Eyes</h2>
+      <div class="parts" id="eyeParts"></div>
+    </div>
+
+    <div class="card">
+      <h2>Expression</h2>
+      <div class="parts" id="exprParts"></div>
+    </div>
+
+    <div class="card">
+      <h2>Accessory</h2>
+      <div class="parts" id="accParts"></div>
+    </div>
+
+    <div class="card">
+      <h2>Export</h2>
+      <div class="actions">
+        <button class="btn" id="dlSvg">Download SVG</button>
+        <button class="btn ghost" id="dlPng">Download PNG</button>
+      </div>
+      <div class="hint">The SVG is the crisp source; PNG renders it at 2×.</div>
+    </div>
+  </div>
+</div>
+<footer>Tamam — the team of Tams. Ledger skin · warm ink on paper.</footer>
+
+<script>
+const TAMS = [
+  { id:"cos",  name:"CoS",   role:"chief of staff", hue:42,  acc:"halo"    },
+  { id:"ld",   name:"L&D",   role:"learning",       hue:210, acc:"book"    },
+  { id:"fin",  name:"FIN",   role:"finance",        hue:158, acc:"coin"    },
+  { id:"sec",  name:"SEC",   role:"security",       hue:352, acc:"shield"  },
+  { id:"sales",name:"Sales", role:"sales",          hue:18,  acc:"star"    },
+  { id:"mkt",  name:"Mkt",   role:"marketing",      hue:268, acc:"sparkle" },
+  { id:"lead", name:"Lead",  role:"lead mgmt",      hue:92,  acc:"flag"    },
+  { id:"res",  name:"R&D",   role:"research",       hue:30,  acc:"flask"   },
+  { id:"eng",  name:"Eng",   role:"engineering",    hue:200, acc:"gear"    },
+];
+const HAIRS = ["short","spiky","bob","long","buns"];
+const EYES  = ["round","sparkle","narrow","wide"];
+const EXPRS = ["smile","neutral","smirk","open"];
+const ACCS  = ["none","halo","book","coin","shield","star","sparkle","flag","flask","gear"];
+
+const state = { tam:"cos", hue:42, hair:"spiky", eyes:"round", expr:"smile", acc:"halo" };
+
+function hsl(h,s=58,l=42){ return `hsl(${h} ${s}% ${l}%)`; }
+function hsla(h,s=58,l=42,a=1){ return `hsl(${h} ${s}% ${l}% / ${a})`; }
+
+/* ---- chibi parts (each returns SVG markup) ---- */
+function hairPath(style, hue){
+  const c = hsl(hue,62,40), d = hsl(hue,62,26);
+  switch(style){
+    case "short": return `<path d="M96 178 Q96 74 200 66 Q304 74 304 178 Q292 118 262 104 Q246 130 200 132 Q154 130 138 104 Q108 118 96 178 Z" fill="${c}"/><path d="M200 66 Q206 74 214 76 Q220 84 218 96 Q214 108 200 108 Q186 108 182 96 Q180 84 186 76 Q194 74 200 66 Z" fill="${d}"/>`;
+    case "spiky": return `<path d="M92 178 Q90 72 200 62 Q310 72 308 178 L282 100 L260 132 L238 94 L216 130 L200 96 L184 130 L162 94 L140 132 L118 100 Z" fill="${c}"/><path d="M200 62 Q206 70 212 72 L216 78 L206 76 Q200 74 194 76 L184 78 L188 72 Q194 70 200 62 Z" fill="${d}"/>`;
+    case "bob": return `<path d="M88 176 Q84 78 200 68 Q316 78 312 176 Q318 232 304 268 Q286 254 284 214 Q252 240 200 240 Q148 240 116 214 Q114 254 96 268 Q82 232 88 176 Z" fill="${c}"/>`;
+    case "long": return `<path d="M88 174 Q86 74 200 66 Q314 74 312 174 Q312 210 300 244 Q296 280 272 308 Q266 262 262 222 Q232 258 200 258 Q168 258 138 222 Q134 262 128 308 Q104 280 100 244 Q88 210 88 174 Z" fill="${c}"/>`;
+    case "buns": return `<circle cx="120" cy="96" r="30" fill="${c}"/><circle cx="280" cy="96" r="30" fill="${c}"/><path d="M92 180 Q92 78 200 70 Q308 78 308 180 Q292 124 200 128 Q108 124 92 180 Z" fill="${c}"/>`;
+  }
+  return "";
+}
+
+function eyesPath(style){
+  const ink="#1C1A16";
+  switch(style){
+    case "round":  return `<circle cx="154" cy="206" r="16" fill="${ink}"/><circle cx="246" cy="206" r="16" fill="${ink}"/><circle cx="160" cy="200" r="5" fill="#fff"/><circle cx="252" cy="200" r="5" fill="#fff"/>`;
+    case "sparkle":return `<path d="M138 206 Q154 188 170 206 Q154 224 138 206 Z" fill="${ink}"/><path d="M230 206 Q246 188 262 206 Q246 224 230 206 Z" fill="${ink}"/><circle cx="160" cy="201" r="4" fill="#fff"/><circle cx="252" cy="201" r="4" fill="#fff"/><circle cx="150" cy="212" r="2" fill="#fff"/><circle cx="242" cy="212" r="2" fill="#fff"/>`;
+    case "narrow": return `<rect x="136" y="196" width="34" height="14" rx="7" fill="${ink}"/><rect x="230" y="196" width="34" height="14" rx="7" fill="${ink}"/><circle cx="154" cy="200" r="3.5" fill="#fff"/><circle cx="248" cy="200" r="3.5" fill="#fff"/>`;
+    case "wide":   return `<ellipse cx="154" cy="204" rx="17" ry="14" fill="${ink}"/><ellipse cx="246" cy="204" rx="17" ry="14" fill="${ink}"/><ellipse cx="158" cy="200" rx="6" ry="5" fill="#fff"/><ellipse cx="250" cy="200" rx="6" ry="5" fill="#fff"/>`;
+  }
+  return "";
+}
+
+function mouthPath(expr){
+  const ink="#1C1A16";
+  switch(expr){
+    case "smile":  return `<path d="M170 244 Q200 266 230 244" stroke="${ink}" stroke-width="7" stroke-linecap="round" fill="none"/>`;
+    case "neutral":return `<line x1="180" y1="248" x2="220" y2="248" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`;
+    case "smirk":  return `<path d="M172 242 Q196 256 220 244" stroke="${ink}" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M224 244 Q232 240 236 242" stroke="${ink}" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+    case "open":   return `<path d="M172 242 Q200 272 228 242 Z" fill="${ink}"/><path d="M190 254 Q200 262 210 254 Z" fill="#c96a5a"/>`;
+  }
+  return "";
+}
+
+function accessoryPath(acc, hue){
+  const c=hsl(hue,60,44);
+  switch(acc){
+    case "none": return "";
+    case "halo": return `<ellipse cx="200" cy="44" rx="44" ry="10" fill="none" stroke="${c}" stroke-width="8"/>`;
+    case "book": return `<g transform="translate(262,150) rotate(12)"><rect x="-8" y="-14" width="16" height="24" rx="2" fill="${c}" stroke="#1C1A16" stroke-width="2"/><rect x="-8" y="-14" width="7" height="24" fill="#fff" opacity=".35"/></g>`;
+    case "coin": return `<circle cx="276" cy="150" r="15" fill="${c}" stroke="#1C1A16" stroke-width="2"/><text x="276" y="156" text-anchor="middle" font-size="16" fill="#1C1A16">$</text>`;
+    case "shield": return `<path d="M120 150 l14 -6 v10 q0 10 -14 16 q-14 -6 -14 -16 v-10 Z" fill="${c}" stroke="#1C1A16" stroke-width="2"/>`;
+    case "star": return `<path d="M276 140 l6 12 13 2 -9 9 2 13 -12 -6 -12 6 2 -13 -9 -9 13 -2 Z" fill="${c}" stroke="#1C1A16" stroke-width="1.5"/>`;
+    case "sparkle": return `<g fill="${c}"><path d="M276 138 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4 Z"/><path d="M128 132 l2 6 6 2 -6 2 -2 6 -2 -6 -6 -2 6 -2 Z"/></g>`;
+    case "flag": return `<g transform="translate(120,150)"><line x1="0" y1="0" x2="0" y2="-26" stroke="#1C1A16" stroke-width="3"/><path d="M0 -26 l20 -5 v8 l-20 5 Z" fill="${c}" stroke="#1C1A16" stroke-width="1.5"/></g>`;
+    case "flask": return `<g transform="translate(268,150)"><path d="M-6 -16 h12 v6 l6 12 q1 4 -4 6 l-16 0 q-5 -2 -4 -6 l6 -12 Z" fill="${c}" stroke="#1C1A16" stroke-width="2"/><rect x="-4" y="-16" width="8" height="6" fill="#fff" opacity=".4"/></g>`;
+    case "gear": return `<g transform="translate(124,150)"><circle cx="0" cy="0" r="8" fill="${c}" stroke="#1C1A16" stroke-width="2"/><circle cx="0" cy="0" r="3" fill="#1C1A16"/><g stroke="${c}" stroke-width="4" stroke-linecap="round"><line x1="0" y1="-14" x2="0" y2="-10"/><line x1="0" y1="10" x2="0" y2="14"/><line x1="-14" y1="0" x2="-10" y2="0"/><line x1="10" y1="0" x2="14" y2="0"/><line x1="-10" y1="-10" x2="-7" y2="-7"/><line x1="7" y1="7" x2="10" y2="10"/><line x1="10" y1="-10" x2="7" y2="-7"/><line x1="-7" y1="7" x2="-10" y2="10"/></g></g>`;
+  }
+  return "";
+}
+
+function bodyPath(hue){
+  const c=hsl(hue,50,44), d=hsl(hue,50,30);
+  return `<path d="M200 286 Q200 282 214 282 L214 330 Q214 342 200 344 Q186 342 186 330 L186 282 Q200 282 200 286 Z" fill="${c}"/>
+    <path d="M156 284 L176 296 L176 318 Q166 316 156 300 Z" fill="${d}"/>
+    <path d="M244 284 L224 296 L224 318 Q234 316 244 300 Z" fill="${d}"/>
+    <circle cx="200" cy="286" r="7" fill="#fff" opacity=".5"/>`;
+}
+
+function render(){
+  const { hue, hair, eyes, expr, acc } = state;
+  const skin = "#f2c8a4";
+  const svg = `
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 520" width="420" height="540">
+  <rect width="400" height="520" rx="18" fill="#FBFAF7"/>
+  ${accessoryPath(acc, hue)}
+  <!-- body -->
+  ${bodyPath(hue)}
+  <!-- head -->
+  <ellipse cx="200" cy="196" rx="118" ry="104" fill="${skin}" stroke="#1C1A16" stroke-width="2"/>
+  <!-- ears -->
+  <circle cx="86" cy="196" r="11" fill="${skin}" stroke="#1C1A16" stroke-width="2"/>
+  <circle cx="314" cy="196" r="11" fill="${skin}" stroke="#1C1A16" stroke-width="2"/>
+  <!-- blush -->
+  <ellipse cx="138" cy="228" rx="13" ry="7" fill="#e89a86" opacity=".5"/>
+  <ellipse cx="262" cy="228" rx="13" ry="7" fill="#e89a86" opacity=".5"/>
+  <!-- eyes + mouth -->
+  ${eyesPath(eyes)}
+  ${mouthPath(expr)}
+  <!-- hair (on top) -->
+  ${hairPath(hair, hue)}
+  <!-- collar label -->
+  <g text-anchor="middle" font-family="Iowan Old Style, Georgia, serif" font-weight="600">
+    <text x="200" y="406" font-size="24" fill="#1C1A16">${currentTam().name}</text>
+    <text x="200" y="428" font-size="13" fill="#6e675b">${currentTam().role}</text>
+  </g>
+</svg>`;
+  document.getElementById("stage").innerHTML = svg;
+}
+
+function currentTam(){ return TAMS.find(t => t.id === state.tam) || TAMS[0]; }
+
+/* ---- controls ---- */
+function chipRow(elId, items, label, onPick){
+  const el = document.getElementById(elId);
+  el.innerHTML = "";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = "part" + (label === state[elId.replace("Parts","")] || label === "tam" ? "" : "");
+    b.textContent = it.label || it;
+    b.onclick = () => { onPick(it); el.querySelectorAll(".part").forEach(x=>x.classList.remove("on")); b.classList.add("on"); };
+    el.appendChild(b);
+  });
+}
+
+document.getElementById("tams").innerHTML = "";
+TAMS.forEach(t => {
+  const b = document.createElement("button");
+  b.className = "tam-chip" + (t.id === state.tam ? " on" : "");
+  b.innerHTML = `<span class="dot" style="background:${hsl(t.hue)}"></span>${t.name}`;
+  b.onclick = () => { state.tam = t.id; state.hue = t.hue; state.acc = t.acc; document.getElementById("hue").value = t.hue; syncChips(); render(); };
+  document.getElementById("tams").appendChild(b);
+});
+
+const hairParts = HAIRS.map(h=>({label:h}));
+const eyeParts  = EYES.map(e=>({label:e}));
+const exprParts = EXPRS.map(e=>({label:e}));
+const accParts  = ACCS.map(a=>({label:a}));
+
+function partRow(elId, items, key){
+  const el = document.getElementById(elId); el.innerHTML="";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.className = "part" + (state[key] === it ? " on" : "");
+    b.textContent = it;
+    b.onclick = () => { state[key] = it; syncChips(); render(); };
+    el.appendChild(b);
+  });
+}
+partRow("hairParts", HAIRS, "hair");
+partRow("eyeParts", EYES, "eyes");
+partRow("exprParts", EXPRS, "expr");
+partRow("accParts", ACCS, "acc");
+
+const sw = document.getElementById("swatches");
+TAMS.forEach(t => {
+  const s = document.createElement("div");
+  s.className = "sw" + (t.hue === state.hue ? " on" : "");
+  s.style.background = hsl(t.hue);
+  s.title = t.name;
+  s.onclick = () => { state.hue = t.hue; document.getElementById("hue").value = t.hue; syncChips(); render(); };
+  sw.appendChild(s);
+});
+
+document.getElementById("hue").oninput = e => { state.hue = +e.target.value; syncChips(); render(); };
+
+function syncChips(){
+  document.querySelectorAll("#tams .tam-chip").forEach(b=>b.classList.remove("on"));
+  const tb = [...document.querySelectorAll("#tams .tam-chip")].find(b=>b.textContent.trim()===currentTam().name);
+  if(tb) tb.classList.add("on");
+  document.querySelectorAll("#swatches .sw").forEach(s=>s.classList.remove("on"));
+  [...document.querySelectorAll("#swatches .sw")].forEach((s,i)=>{ if(TAMS[i].hue===state.hue) s.classList.add("on"); });
+  ["hairParts","eyeParts","exprParts","accParts"].forEach(id=>{
+    document.querySelectorAll(`#${id} .part`).forEach(b=>b.classList.remove("on"));
+  });
+  partRow("hairParts", HAIRS, "hair"); partRow("eyeParts", EYES, "eyes");
+  partRow("exprParts", EXPRS, "expr"); partRow("accParts", ACCS, "acc");
+}
+
+function svgMarkup(){
+  render(); return document.getElementById("stage").innerHTML;
+}
+
+document.getElementById("dlSvg").onclick = () => {
+  const blob = new Blob([svgMarkup()], {type:"image/svg+xml"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `tam-${currentTam().id}-${state.hue}.svg`; a.click();
+};
+document.getElementById("dlPng").onclick = () => {
+  const svg = svgMarkup();
+  const img = new Image();
+  const url = URL.createObjectURL(new Blob([svg], {type:"image/svg+xml"}));
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = 840; c.height = 1080;
+    const ctx = c.getContext("2d"); ctx.drawImage(img, 0, 0, 840, 1080);
+    const a = document.createElement("a"); a.href = c.toDataURL("image/png");
+    a.download = `tam-${currentTam().id}-${state.hue}.png`; a.click();
+    URL.revokeObjectURL(url);
+  };
+  img.src = url;
+};
+
+document.getElementById("hue").value = state.hue;
+render();
+</script>
+</body>
+</html>
