@@ -47,10 +47,11 @@ export type AutoReviewChecker = {
 
 export type AutoReviewJudgeResult = AutoReviewResult;
 
-export type AutoReviewProviderKind = "llm" | "jev" | "scripted";
+export type AutoReviewProviderKind = "llm" | "jev" | "scripted" | "tamam-cop";
 
 export const JEV_AUTO_REVIEW_PROVIDER = "jev";
 export const SCRIPTED_AUTO_REVIEW_PROVIDER = "scripted";
+export const TAMAM_COP_AUTO_REVIEW_PROVIDER = "tamam-cop";
 export const DEFAULT_JEV_MODEL = "jev-latest";
 
 export function autoReviewTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
@@ -80,7 +81,7 @@ export function autoReviewMinConfidence(env: NodeJS.ProcessEnv = process.env): n
   return value;
 }
 
-function isVerifierKind(value: string | undefined): value is "jev" | "scripted" {
+function isVerifierKind(value: string | undefined): value is "jev" | "scripted" | "tamam-cop" {
   const normalized = value?.trim().toLowerCase();
   return normalized === "jev" || normalized === "scripted";
 }
@@ -94,6 +95,7 @@ export function resolveAutoReviewProviderKind(
   env: NodeJS.ProcessEnv = process.env,
 ): AutoReviewProviderKind {
   const requested = env.RAKAZO_AUTO_REVIEW_PROVIDER?.trim().toLowerCase();
+  if (requested === "tamam-cop") return "tamam-cop";
   if (requested === "jev") return typesafeApiKey(env) ? "jev" : "llm";
   if (requested === "scripted" && env.AGENT_RUNTIME === "scripted") return "scripted";
   return "llm";
@@ -116,6 +118,9 @@ export function resolveAutoReviewChecker(
   }
   if (kind === "scripted") {
     return { provider: SCRIPTED_AUTO_REVIEW_PROVIDER, model: "scripted" };
+  }
+  if (kind === "tamam-cop") {
+    return { provider: TAMAM_COP_AUTO_REVIEW_PROVIDER, model: "tamam-cop" };
   }
 
   const overrideProvider = env.RAKAZO_AUTO_REVIEW_PROVIDER?.trim();
@@ -171,7 +176,8 @@ export function deploymentPaysForReview(
     creditsEnabled &&
     (Boolean(decisionModel(checker.provider, checker.model)) ||
       checker.provider === JEV_AUTO_REVIEW_PROVIDER ||
-      checker.provider === SCRIPTED_AUTO_REVIEW_PROVIDER) &&
+      checker.provider === SCRIPTED_AUTO_REVIEW_PROVIDER ||
+      checker.provider === TAMAM_COP_AUTO_REVIEW_PROVIDER) &&
     isAutoReviewCheckerConfigured({ env, checker })
   );
 }
@@ -190,6 +196,7 @@ export function isAutoReviewCheckerConfigured(input: {
   if (!checker) return false;
   if (checker.provider === JEV_AUTO_REVIEW_PROVIDER) return Boolean(typesafeApiKey(env));
   if (checker.provider === SCRIPTED_AUTO_REVIEW_PROVIDER) return true;
+  if (checker.provider === TAMAM_COP_AUTO_REVIEW_PROVIDER) return true;
   if (checker.provider === LOCAL_PROVIDER_ID) return localModelIds(env).length > 0;
 
   const decision = decisionModel(checker.provider, checker.model);

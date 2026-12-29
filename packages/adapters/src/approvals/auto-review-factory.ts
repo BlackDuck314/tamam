@@ -16,6 +16,7 @@ import {
 } from "./auto-review.js";
 import { AutoReviewSetupError } from "./auto-review-failures.js";
 import { ScriptedAutoReviewProvider } from "./scripted-auto-review.js";
+import { TamamCopAutoReviewProvider } from "./tamam-cop-auto-review.js";
 
 export type CreateAutoReviewProviderOptions = {
   env?: NodeJS.ProcessEnv;
@@ -55,6 +56,8 @@ export function createAutoReviewProvider(
     }
     case "scripted":
       return new ScriptedAutoReviewProvider(options.scripted);
+    case "tamam-cop":
+      return new TamamCopAutoReviewProvider();
     case "llm":
       if (!options.llm)
         throw new AutoReviewSetupError("LLM auto-review requires a runtime checker");

@@ -16,7 +16,8 @@ const NoulQuestion = (q: string) => ({
 });
 
 export function createTypeSafeClient(opts: { key?: string; fetchImpl?: typeof fetch } = {}): SystemOneClient {
-  const key = () => opts.key ?? process.env.TYPESAFE_AIS ?? "";
+  const key = () =>
+    opts.key ?? process.env.TYPESAFE_AIS ?? process.env.TYPESAFE_API_KEY ?? "";
   const f = opts.fetchImpl ?? fetch;
   return {
     async systemone(content: string, questions: Record<string, string>) {
