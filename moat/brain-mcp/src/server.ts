@@ -138,6 +138,18 @@ server.registerTool(
 
 const app = express();
 app.use(express.json());
+// CORS: allow the Tamam web app (app.tamamagents.ai / localhost dev) to call the brain directly.
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && /(tamamagents\.ai|localhost|127\.0\.0\.1)$/.test(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Vary", "Origin");
+  }
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
 
 // POST /mcp — the Streamable HTTP MCP endpoint.
 app.post("/mcp", async (req, res) => {
