@@ -1,4 +1,5 @@
 const labels: Record<string, { id: string; message: string }> = {
+  mascot: /* i18n */ { id: "Mascot", message: "Mascot" },
   organic: /* i18n */ { id: "Original", message: "Original" },
   rakazo: /* i18n */ { id: "Minimal", message: "Minimal" },
   graphic: /* i18n */ { id: "Graphic", message: "Graphic" },

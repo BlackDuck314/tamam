@@ -1,12 +1,12 @@
 import * as z from "zod";
 
 /** Per-bot set. Missing values belong to the original renderer. */
-export const BotAvatarSetSchema = z.enum(["organic", "graphic", "matte", "birds", "rakazo"]);
+export const BotAvatarSetSchema = z.enum(["mascot", "organic", "graphic", "matte", "birds", "rakazo"]);
 export type BotAvatarSet = z.infer<typeof BotAvatarSetSchema>;
-export const DEFAULT_NEW_BOT_AVATAR_SET: BotAvatarSet = "organic";
+export const DEFAULT_NEW_BOT_AVATAR_SET: BotAvatarSet = "mascot";
 
 export function resolveBotAvatarSet(value?: string | null): BotAvatarSet {
-  return BotAvatarSetSchema.options.find((set) => set === value) ?? "organic";
+  return BotAvatarSetSchema.options.find((set) => set === value) ?? DEFAULT_NEW_BOT_AVATAR_SET;
 }
 
 export function affectsAvatarGeneration(kind: unknown) {
@@ -21,7 +21,7 @@ export function canCreateAvatarDesigner(generation?: {
 }
 
 export function isIllustratedSet(set?: string | null) {
-  return set === "graphic" || set === "matte" || set === "birds";
+  return set === "graphic" || set === "matte" || set === "birds" || set === "mascot";
 }
 
 export interface BotColorDef {

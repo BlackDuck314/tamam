@@ -7,8 +7,9 @@ export default function IllustratedAvatar({
   identity = "",
   size = 36,
   animate,
-}: BotAvatarProps & { animate: boolean }) {
-  const svg = illustratedAvatar(avatarSet, color, identity, animate);
+  done = false,
+}: BotAvatarProps & { animate: boolean; done?: boolean }) {
+  const svg = illustratedAvatar(avatarSet, color, identity, animate, done);
   return svg ? (
     <img alt="" width={size} height={size} src={`data:image/svg+xml,${encodeURIComponent(svg)}`} />
   ) : null;

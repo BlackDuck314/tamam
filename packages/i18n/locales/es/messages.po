@@ -2983,6 +2983,11 @@ msgstr "Asígnalo en tu escritorio"
 msgid "Birds"
 msgstr "Pájaros"
 
+#. js-lingui-explicit-id
+#: packages/i18n/src/avatar-messages.ts
+msgid "Mascot"
+msgstr "Mascot"
+
 #: apps/web/src/components/settings/ApprovalRulesSettings.tsx
 #: packages/i18n/src/approval-action.ts
 msgid "Block"

@@ -27,7 +27,7 @@ import {
 } from "@rakazo/core";
 import { proactiveStar } from "@rakazo/ui-tokens";
 import type { ComponentProps, CSSProperties } from "react";
-import { lazy, memo, Suspense, useLayoutEffect, useMemo, useState } from "react";
+import { lazy, memo, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useBotAvatarActivity } from "./bot-avatar-activity.js";
 import { useAvatarGaze } from "./hooks/use-avatar-gaze.js";
 import { useAvatarMotionVisibility } from "./hooks/use-avatar-motion-visibility.js";
@@ -39,7 +39,7 @@ import "./styles.css";
 
 const IllustratedAvatar = lazy(() =>
   import("./illustrated-avatar.js").catch(() => ({
-    default: ({ color, identity, size }: BotAvatarProps) => (
+    default: ({ color, identity, size }: BotAvatarProps & { done?: boolean }) => (
       <BotAvatar color={color} identity={identity} size={size} activity="idle" />
     ),
   })),
@@ -132,6 +132,17 @@ function AvatarFace({
 }: BotAvatarProps) {
   const isWorking = isRunWorking(status);
   const [failedImage, setFailedImage] = useState<string>();
+  // A mascot flashes its gold "Tamam!" check right after its run finishes.
+  const [justDone, setJustDone] = useState(false);
+  const wasWorking = useRef(isWorking);
+  useEffect(() => {
+    const finished = wasWorking.current && !isWorking;
+    wasWorking.current = isWorking;
+    if (!finished) return;
+    setJustDone(true);
+    const timer = window.setTimeout(() => setJustDone(false), 2400);
+    return () => window.clearTimeout(timer);
+  }, [isWorking]);
 
   const parsed = useMemo(() => parseBotAvatar(color, identity), [color, identity]);
   const { imageUrl, shapeIndex } = parsed;
@@ -162,6 +173,7 @@ function AvatarFace({
               color={color}
               identity={effectiveId}
               size={size}
+              done={justDone}
             />
           </Suspense>
         ) : (
