@@ -24,6 +24,7 @@ import { lazyComponent } from "../../../lib/platform/preload-recovery";
 import { useMemberLimits } from "../../../lib/spaces/space-policy";
 import type { Panel } from "../right-panel-state";
 import type { SettingsSection } from "../shell-overlay-url";
+import { BundleChips } from "./bundle-chips";
 import { Composer } from "./composer";
 import { DiagnoseReply } from "./diagnose-reply";
 import type { useComposerActions } from "./use-composer-actions";
@@ -192,6 +193,7 @@ export function ChatComposerArea({
           <Trans>Teaching in progress. Stop teaching before sending a new message.</Trans>
         </div>
       ) : null}
+      <BundleChips />
       <Composer
         key={draftKey}
         draftKey={point ? "" : draftKey}

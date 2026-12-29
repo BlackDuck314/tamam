@@ -36,6 +36,7 @@ import {
   transitionSend,
 } from "@rakazo/core";
 import { bestEffort } from "@rakazo/logging/best-effort";
+import { bundleContextText } from "../../../lib/knowledge/bundle-store";
 import type { RefObject } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readSeenRunErrorIds, rememberSeenRunErrorId } from "../../../lib/chat/run-error-storage";
@@ -612,9 +613,12 @@ export function useComposerActions({
           ? pageSession.send(plan.trimmed, activeSnapshot?.messages ?? [], replyAtSend?.id)
           : { text: plan.trimmed, replyToMessageId: undefined };
       const trimmed = fromPage.text.trim();
+      // Ground the send in the Knowledge bundle, when the user has picked one.
+      const bundleContext = bundleContextText();
+      const messageText = bundleContext ? `${bundleContext}\n\n${trimmed}` : trimmed;
       const replyToMessageId = fromPage.replyToMessageId;
       const { sentQuotes, pendingText, fits, reply } = prepareSendReply({
-        text: trimmed,
+        text: messageText,
         reroutedToGroup,
         pageCardId: replyToMessageId,
         chainReplyId,
@@ -768,7 +772,7 @@ export function useComposerActions({
           ...(groupTarget ? { groupId: groupTarget } : { botId: botTarget! }),
           clientNonce,
           imageHandling: imageHandling ?? "confirm",
-          text: trimmed || undefined,
+          text: messageText || undefined,
           mentions: plan.mentionPayload.length ? plan.mentionPayload : undefined,
           artifactIds: artifactIds.length ? artifactIds : undefined,
           pointSources,

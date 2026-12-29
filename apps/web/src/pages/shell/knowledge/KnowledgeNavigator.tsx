@@ -1,7 +1,12 @@
 import { Trans, useLingui } from "@lingui/react/macro";
 import { Button } from "@rakazo/ui-web";
 import { Plus, Search, X } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import {
+  removeBundleItem,
+  toggleBundleItem,
+  useBundleItems,
+} from "../../../lib/knowledge/bundle-store";
 
 /**
  * Knowledge Navigator — the Tamam right drawer.
@@ -50,7 +55,7 @@ export function KnowledgeNavigator({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [items, setItems] = useState<BrainObject[]>([]);
   const [loading, setLoading] = useState(true);
-  const [selected, setSelected] = useState<Record<string, BrainObject>>({});
+  const bundle = useBundleItems();
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
 
@@ -76,12 +81,7 @@ export function KnowledgeNavigator({ onClose }: { onClose: () => void }) {
   }, [load, query]);
 
   const toggle = useCallback((obj: BrainObject) => {
-    setSelected((cur) => {
-      const next = { ...cur };
-      if (next[obj.id]) delete next[obj.id];
-      else next[obj.id] = obj;
-      return next;
-    });
+    toggleBundleItem({ id: obj.id, kind: obj.kind, title: obj.title, body: obj.body });
   }, []);
 
   const addNote = useCallback(async () => {
@@ -95,11 +95,8 @@ export function KnowledgeNavigator({ onClose }: { onClose: () => void }) {
         body: text,
       })) as { id?: string; tier?: number };
       if (created?.id) {
-        // Show it immediately as a selected (just-proposed) item.
-        setSelected((cur) => ({
-          ...cur,
-          [created.id!]: { id: created.id!, kind: "note", title: text.slice(0, 60), body: text, tier: 0, trusted: false },
-        }));
+        // Add it to the bundle at once (it is a just-proposed note).
+        toggleBundleItem({ id: created.id, kind: "note", title: text.slice(0, 60), body: text });
       }
       void load();
     } catch (e) {
@@ -107,7 +104,7 @@ export function KnowledgeNavigator({ onClose }: { onClose: () => void }) {
     }
   }, [note, load]);
 
-  const selectedList = useMemo(() => Object.values(selected), [selected]);
+  const selectedList = bundle;
 
   return (
     <div className="flex h-full flex-col">
@@ -135,7 +132,7 @@ export function KnowledgeNavigator({ onClose }: { onClose: () => void }) {
               <button
                 key={obj.id}
                 type="button"
-                onClick={() => toggle(obj)}
+                onClick={() => removeBundleItem(obj.id)}
                 className="flex items-center gap-1 rounded-full border border-foreground/30 bg-muted px-2 py-0.5 text-xs"
                 title={obj.body}
               >
@@ -183,7 +180,7 @@ export function KnowledgeNavigator({ onClose }: { onClose: () => void }) {
                 type="button"
                 onClick={() => toggle(obj)}
                 className={`flex items-start gap-2 rounded-lg border px-2.5 py-2 text-left text-sm ${
-                  selected[obj.id] ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/60"
+                  bundle.some((item) => item.id === obj.id) ? "border-foreground bg-muted" : "border-transparent hover:bg-muted/60"
                 }`}
               >
                 <span className="mt-0.5 text-xs uppercase tracking-wide text-muted-foreground">
