@@ -43,7 +43,8 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 
 ## Sprint 6 — Vault + Auditor
 - [x] Auditor: moat/auditor/auditor.py — weighted hindsight re-sample of external_effects reviews → cop re-review → findings to the brain (hash-chained); cron daily 03:00 on Kiruna; ran: 3/6 sampled, 0 disagreements
-- [ ] Vault: Infisical JIT grants (approve → scoped+TLL secret → auto-expire + audit) — Rakazo SECRET_STORE=encrypted; needs an Infisical machine identity (decision)
+- [x] Vault: Infisical wired (SECRET_STORE=infisical → estate keyvault, folder /tamam; verified a vault.put created a rakazo_… key in Infisical). Per-org project + JIT TTL grants still to do
+- [x] Multi-org: brain tenancy per organization (x-tamam-org + x-tamam-key; org-level MCP registration; /api/tamam/brain proxy) — docs/multi-org.md
 
 ## Sprint 7 — Ledger skin + demo/deck
 - [x] Ledger skin via `RAKAZO_THEME` (deploy/theme/ledger-theme.json, mounted `./theme:/theme:ro` via docker-compose.override.yml) — light paper #FBFAF7 + dark #17140F, brass ring/primary; verified
