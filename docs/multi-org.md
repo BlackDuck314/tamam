@@ -30,8 +30,11 @@ organization id is Tamam's tenant boundary.
   the signed-in user's organization from their Space and forwards the tool call to the brain MCP
   with that organization's headers. Only `brain_objects` / `brain_remember` are allowed. (The
   drawer never sees a brain key, and the brain is no longer a public unauthenticated URL.)
-- Provisioning one organization: generate a key → `BRAIN_TENANT_KEYS` (brain-mcp + api) →
-  `createForOrganization` with the two headers.
+- Provisioning one organization (automatic): `moat/provision/provision_orgs.py` (cron every 2 min
+  on Kiruna) gives every organization a brain tenant key (`POST /admin/tenants` on the brain MCP,
+  stored in `brain_tenants`) and org-level `tamam-brain` (endpoint `…/mcp?org=<id>&key=<key>`) and
+  `tamam-cop` MCP servers so every member's Tams get them. The drawer's API proxy also ensures a
+  tenant on demand (org key from `BRAIN_TENANT_KEYS`, else the brain admin endpoint).
 
 ## Vault / Infisical (wired)
 
