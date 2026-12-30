@@ -66,3 +66,8 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [ ] Per-org quotas / rate limits (per brain key + cop key counters)
 - [ ] Per-org data rights: export/delete (brain: delete by tenant_id)
 - [x] One-step org onboarding: provision_orgs.py cron (2 min) + brain admin ensure on demand — verified with a fresh signup (new org → brain+cop org servers → drawer note → bot cop_review allow)
+
+## Sprint 9 — Beta ops (first external testers)
+- [x] Email sending wired: Resend — domain tamamagents.ai verified (DKIM/SPF/CNAME in Cloudflare); EMAIL_PROVIDER=resend, EMAIL_API_KEY (RESEND_FER_G), EMAIL_FROM "Tamam <hello@tamamagents.ai>"; forgot-password flow verified (Resend sent "Reset your Tamam password"; bounce only for a non-existent test mailbox)
+- [ ] Restrict signups (SIGNUP_ALLOWLIST) after the first beta wave
+- [ ] Collect Fernando/kinakuta feedback + screenshots for the contest deck
