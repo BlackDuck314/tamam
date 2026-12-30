@@ -16,6 +16,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import https from "node:https";
 import fs from "node:fs";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import crypto from "node:crypto";
 import express from "express";
 import pg from "pg";
 import { z } from "zod";
@@ -29,7 +30,7 @@ const LEGACY_TENANT = process.env.BRAIN_TENANT ?? "default";
 const pool = new pg.Pool({ connectionString: DATABASE_URL });
 
 // Apply the kernel migrations on boot (idempotent CREATE TABLE IF NOT EXISTS).
-for (const f of ["0001_generic_graph.sql", "0002_embedding_vectors.sql"]) {
+for (const f of ["0001_generic_graph.sql", "0002_embedding_vectors.sql", "0003_brain_tenants.sql"]) {
   const sql = fs.readFileSync(new URL(`../migrations/${f}`, import.meta.url), "utf8");
   await pool.query(sql);
 }
@@ -177,20 +178,50 @@ app.use((req, res, next) => {
   next();
 });
 
-/** Resolves the tenant for a request: the org header + its key, or the legacy default. */
-function tenantFor(req: express.Request): { tenant: string } | { error: string } {
-  const org = String(req.headers["x-tamam-org"] ?? "").trim();
-  const key = String(req.headers["x-tamam-key"] ?? "").trim();
+/** Resolves the tenant for a request: the org + key (env map or brain_tenants table), or legacy. */
+const dbKeyCache = new Map<string, { key: string; at: number }>();
+const KEY_CACHE_MS = 30_000;
+
+async function tenantKeyFor(org: string): Promise<string | undefined> {
+  const fromEnv = tenantKeys()[org];
+  if (fromEnv) return fromEnv;
+  const cached = dbKeyCache.get(org);
+  if (cached && Date.now() - cached.at < KEY_CACHE_MS) return cached.key;
+  const res = await pool.query("SELECT key FROM brain_tenants WHERE tenant_id = $1", [org]);
+  const key = res.rows[0]?.key as string | undefined;
+  if (key) dbKeyCache.set(org, { key, at: Date.now() });
+  return key;
+}
+
+async function tenantFor(
+  req: express.Request,
+): Promise<{ tenant: string } | { error: string }> {
+  const org = String(req.headers["x-tamam-org"] ?? req.query.org ?? "").trim();
+  const key = String(req.headers["x-tamam-key"] ?? req.query.key ?? "").trim();
   if (!org) return { tenant: LEGACY_TENANT };
-  const keys = tenantKeys();
-  const expected = keys[org];
+  const expected = await tenantKeyFor(org);
   if (!expected || expected !== key) return { error: "unknown organization or bad key" };
   return { tenant: org };
 }
 
+// POST /admin/tenants { org } — ensure a brain tenant exists (create a key when new); returns it.
+const ADMIN_TOKEN = process.env.BRAIN_ADMIN_TOKEN ?? "";
+app.post("/admin/tenants", async (req, res) => {
+  if (!ADMIN_TOKEN || String(req.headers["x-tamam-admin"] ?? "") !== ADMIN_TOKEN)
+    return res.status(403).json({ error: "forbidden" });
+  const org = String((req.body as { org?: unknown } | undefined)?.org ?? "").trim();
+  if (!org) return res.status(400).json({ error: "org required" });
+  await pool.query(
+    "INSERT INTO brain_tenants (tenant_id, key) VALUES ($1, $2) ON CONFLICT (tenant_id) DO NOTHING",
+    [org, crypto.randomBytes(24).toString("hex")],
+  );
+  const row = await pool.query("SELECT key FROM brain_tenants WHERE tenant_id = $1", [org]);
+  return res.json({ org, key: row.rows[0].key });
+});
+
 // POST /mcp — the Streamable HTTP MCP endpoint.
 app.post("/mcp", async (req, res) => {
-  const resolved = tenantFor(req);
+  const resolved = await tenantFor(req);
   if ("error" in resolved) return res.status(401).json({ error: resolved.error });
   const server = brainServerFor(resolved.tenant);
   const transport = new StreamableHTTPServerTransport({

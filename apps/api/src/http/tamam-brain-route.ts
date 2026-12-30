@@ -13,6 +13,36 @@ import { crossSiteCookieRequest } from "./rpc-route.js";
 
 const ALLOWED_TOOLS = new Set(["brain_objects", "brain_remember"]);
 const BRAIN_TIMEOUT_MS = 20_000;
+const ADMIN_URL = process.env.BRAIN_ADMIN_URL ?? "http://brain-mcp:8899/admin/tenants";
+const ADMIN_TOKEN = process.env.BRAIN_ADMIN_TOKEN ?? "";
+/** Keys fetched from the brain's admin endpoint for organizations not in BRAIN_TENANT_KEYS. */
+const fetchedKeys = new Map<string, string>();
+
+/** The organization's brain key: env first, then the brain admin ensure call (creates on demand). */
+async function brainKeyFor(org: string): Promise<string | undefined> {
+  const fromEnv = tenantKeys()[org];
+  if (fromEnv) return fromEnv;
+  const cached = fetchedKeys.get(org);
+  if (cached) return cached;
+  if (!ADMIN_TOKEN) return undefined;
+  try {
+    const res = await fetch(ADMIN_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-tamam-admin": ADMIN_TOKEN },
+      body: JSON.stringify({ org }),
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) return undefined;
+    const body = (await res.json()) as { key?: string };
+    if (body.key) {
+      fetchedKeys.set(org, body.key);
+      return body.key;
+    }
+  } catch {
+    // fall through: no key
+  }
+  return undefined;
+}
 
 function tenantKeys(): Record<string, string> {
   try {
@@ -59,7 +89,7 @@ export function mountTamamBrainRoute(
       select: { organizationId: true },
     });
     const org = space?.organizationId;
-    const key = org ? tenantKeys()[org] : undefined;
+    const key = org ? await brainKeyFor(org) : undefined;
     if (!org || !key) return c.json({ error: "This organization has no brain yet." }, 403);
 
     const url = process.env.BRAIN_MCP_URL ?? "http://brain-mcp:8899/mcp";
