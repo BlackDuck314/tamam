@@ -65,4 +65,4 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 - [ ] Per-org cop policy (policy nodes in the org's brain: blocked tools, thresholds)
 - [ ] Per-org quotas / rate limits (per brain key + cop key counters)
 - [ ] Per-org data rights: export/delete (brain: delete by tenant_id)
-- [ ] One-step org onboarding (provision key, register org MCP server, create folder/project)
+- [x] One-step org onboarding: provision_orgs.py cron (2 min) + brain admin ensure on demand — verified with a fresh signup (new org → brain+cop org servers → drawer note → bot cop_review allow)
