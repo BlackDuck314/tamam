@@ -82,6 +82,7 @@ import { Hono } from "hono";
 import { finishStalledOrganizationDeletions } from "./account/account-deletion.js";
 import { mountAccountImportRoute } from "./account/account-import-route.js";
 import { mountExportRoutes } from "./account/export-routes.js";
+import { mountTamamBrainRoute } from "./http/tamam-brain-route.js";
 import { mountAuthCapabilities } from "./auth/auth-capabilities.js";
 import {
   authLibraryLogger,
@@ -818,6 +819,7 @@ async function buildApp(overrides: CreateAppOverrides): Promise<AppHandles> {
   await mountBotAccess(app, { ...routerDeps, router, encryptionKey: env.encryptionKey }, mcpAuth);
   mountExportRoutes(app, { prisma, auth, artifacts, home, sessionActor, env });
   mountArtifactHttpRoutes(app, routerDeps, sessionActor, env);
+  mountTamamBrainRoute(app, { prisma, authenticate: sessionActor, env });
   mountVoiceHttpRoutes(app, { prisma, secrets, env }, (c) => sessionActor(c.req.raw), env);
   const watch = watchCallAccess({ prisma, authSecret: env.authSecret, sessions });
   if (env.phoneCallsEnabled) mountWatchCallRoute(app, watch, env);

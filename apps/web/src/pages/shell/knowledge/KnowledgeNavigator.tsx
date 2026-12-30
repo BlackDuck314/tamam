@@ -16,8 +16,6 @@ import {
  * server (brain_objects / brain_remember), reached directly over the public HTTPS endpoint.
  */
 
-const BRAIN_URL = "https://brain.tamamagents.ai/mcp";
-
 type BrainObject = {
   id: string;
   kind: string;
@@ -29,19 +27,15 @@ type BrainObject = {
 };
 
 async function brainCall(name: string, args: Record<string, unknown>): Promise<unknown> {
-  const res = await fetch(BRAIN_URL, {
+  // Same-origin proxy: the API resolves this user's organization and calls its brain tenant.
+  const res = await fetch("/api/tamam/brain", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      method: "tools/call",
-      params: { name, arguments: args },
-      id: 1,
-    }),
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ tool: name, args }),
   });
-  if (!res.ok) throw new Error(`brain ${name} failed: HTTP ${res.status}`);
-  const payload = await res.json();
-  const text = (payload as { result?: { content?: { text?: string }[] } })?.result?.content?.[0]?.text;
+  const payload = (await res.json().catch(() => ({}))) as { text?: string; error?: string };
+  if (!res.ok || payload.error) throw new Error(payload.error ?? `brain ${name} failed: HTTP ${res.status}`);
+  const text = payload.text;
   if (!text) return null;
   try {
     return JSON.parse(text);
