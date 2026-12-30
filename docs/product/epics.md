@@ -57,3 +57,13 @@ The design pass and the submission artifacts.
 - Goal: Ledger skin (warm paper/ink/brass, anti-AI-slop) applied; demo video + pitch deck.
 - Accept: the workspace reads as Tamam (Ledger), not default Rakazo; demo + deck done for the
   4 Jan submission.
+
+## EPIC-8 — Multi-organization tenancy (real beta)
+Tamam is a real beta soon (kinakuta first, more organizations after): every organization is its own
+compartment. The tenant boundary is the Rakazo `organization.id` (an org owns its spaces and
+members; every user has a Personal org). Full model: [../multi-org.md](../multi-org.md).
+- Goal: every org gets its own brain tenant (done), its own vault project (folder now → project),
+  org-scoped cop policy, auditor and quotas; no data or capability crosses an org boundary.
+- Accept: org A's Tams and drawer read only org A's brain (org-scoped MCP registration with
+  `x-tamam-org` + `x-tamam-key`; bad key → 401; tenant-safe get/promote); vault projects per org;
+  auditor per org; bundle scoped by org; a new org is provisionable end-to-end in one step.

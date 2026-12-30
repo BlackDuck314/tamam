@@ -53,3 +53,16 @@ GitLab/GitHub board is wired; one brain line per closed card, docs updated in th
 ## Definition of done (uniform)
 1. Real (not mocked) where the card says so · 2. typecheck/lint/tests green · 3. committed as Daedalus
 · 4. one brain line · 5. high-stakes only → decision log.
+
+## Sprint 8 — Multi-organization tenancy (beta readiness)
+- [x] Brain per-org tenant: `x-tamam-org` + `x-tamam-key` (BRAIN_TENANT_KEYS), 401 on bad key, tenant-safe get/promote
+- [x] Org-level brain MCP registration (`createForOrganization`, tenant headers) + drawer via `POST /api/tamam/brain` proxy
+- [x] Infisical wired: `SECRET_STORE=infisical` → estate keyvault, folder `/tamam` (verified: vault.put → `rakazo_…` in Infisical)
+- [x] Provisioning runbook for an org (key → env → org MCP server) — docs/multi-org.md
+- [ ] Auditor: sample only the org's approvals; findings → that org's brain tenant
+- [ ] Knowledge bundle localStorage key scoped by org
+- [ ] Per-org Infisical project (`tamam-<org>` + own identity) + Rakazo picks the project per org
+- [ ] Per-org cop policy (policy nodes in the org's brain: blocked tools, thresholds)
+- [ ] Per-org quotas / rate limits (per brain key + cop key counters)
+- [ ] Per-org data rights: export/delete (brain: delete by tenant_id)
+- [ ] One-step org onboarding (provision key, register org MCP server, create folder/project)
